@@ -1,0 +1,3210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Zaylo play — Party Game &amp; Voice Chat</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============ ZAYLO PLAY — arcade prize-counter material system ============ */
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --cy:#00C2FF; --cy2:#0A7EA4; --cy3:#7FE3FF; --yl:#FFD23F;
+  --ink:#0E1B2C; --mut:#6B7A90; --line:#E7EDF5; --well:#F2F5FA;
+  --gr1:#22D07A; --gr2:#0FA968; --or1:#FF8A1E; --or2:#FF4D2D;
+  --bl1:#3B5BFF; --bl2:#1B1EFF; --pu:#7C3AED; --pink:#FF3D7F;
+  --sh:0 10px 26px rgba(14,27,44,.10); --sh-s:0 4px 12px rgba(14,27,44,.08);
+}
+html,body{overflow-x:hidden}
+body{
+  font-family:'Outfit',system-ui,sans-serif;color:var(--ink);
+  background:
+    radial-gradient(circle at 12% 8%, #E9F7FF 0, transparent 42%),
+    radial-gradient(circle at 88% 92%, #FFF2DC 0, transparent 46%),
+    #DCE5F0;
+  min-height:100vh;-webkit-font-smoothing:antialiased;
+}
+img{display:block;max-width:100%}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit;border:none;outline:none;background:none}
+button{cursor:pointer}
+.tab-num{font-variant-numeric:tabular-nums}
+.caps{font-family:'Outfit';font-weight:600;font-size:10px;letter-spacing:.14em;text-transform:uppercase}
+
+/* ---------- device slab ---------- */
+.app{max-width:440px;margin:0 auto;min-height:100vh;background:#fff;position:relative;overflow-x:hidden;
+  box-shadow:0 0 60px rgba(14,27,44,.18)}
+
+/* ---------- screens ---------- */
+.screen{display:none !important;width:100%;position:relative;background:#fff;min-height:100vh;padding-bottom:96px;animation:scr .28s ease both}
+.screen.active{display:block !important}
+.screen.nopad{padding-bottom:0}
+@keyframes scr{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ---------- the printed band that the sheet overlaps ---------- */
+.band{position:relative;padding:18px 18px 34px;overflow:hidden}
+.band .bandbg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.22;mix-blend-mode:luminosity}
+.sheet{background:#fff;border-radius:22px 22px 0 0;margin-top:-18px;position:relative;z-index:2;padding:16px 16px 8px;min-height:60vh}
+
+/* ---------- buttons ---------- */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:52px;border-radius:16px;
+  font-family:'Fredoka';font-weight:600;font-size:16px;letter-spacing:.01em;position:relative;overflow:hidden;
+  transition:transform .12s ease, box-shadow .12s ease, filter .12s ease;box-shadow:0 6px 0 rgba(0,0,0,.14), var(--sh)}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.14)}
+.btn.cy{background:linear-gradient(180deg,#37D2FF,#00A6E8);color:#fff}
+.btn.gr{background:linear-gradient(180deg,#2BDD88,#0FA968);color:#fff}
+.btn.or{background:linear-gradient(180deg,#FF9A32,#FF5A22);color:#fff}
+.btn.bl{background:linear-gradient(180deg,#5A74FF,#1B1EFF);color:#fff}
+.btn.pu{background:linear-gradient(180deg,#9257FF,#6D28D9);color:#fff}
+.btn.dark{background:linear-gradient(180deg,#22344C,#0E1B2C);color:#fff}
+.btn.white{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:0 5px 0 rgba(14,27,44,.10)}
+.btn.sm{height:40px;font-size:14px;border-radius:13px;box-shadow:0 4px 0 rgba(0,0,0,.12)}
+.btn.sm:active{transform:translateY(2px)}
+.btn:disabled{filter:grayscale(.65) opacity(.62);cursor:default}
+.btn .shine{position:absolute;top:0;left:0;right:0;height:46%;background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0));pointer-events:none}
+.chip{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 11px;border-radius:999px;background:var(--well);
+  font-size:12px;font-weight:600;color:var(--mut);white-space:nowrap}
+.chip.on{background:var(--ink);color:#fff}
+.pulse:active{animation:pop .22s ease}
+@keyframes pop{50%{transform:scale(.94)}}
+
+/* ---------- headers ---------- */
+.topbar{display:flex;align-items:center;gap:10px;padding:14px 16px 10px}
+.topbar .ttl{font-family:'Fredoka';font-weight:600;font-size:19px;flex:1}
+.iconbtn{width:38px;height:38px;border-radius:13px;background:var(--well);display:flex;align-items:center;justify-content:center;
+  box-shadow:var(--sh-s);transition:transform .12s}
+.iconbtn:active{transform:scale(.92)}
+.iconbtn.lite{background:rgba(255,255,255,.22);color:#fff;box-shadow:none}
+.iconbtn svg{width:19px;height:19px}
+
+/* ---------- coins / avatars ---------- */
+.coinpill{display:flex;align-items:center;gap:7px;height:38px;padding:0 6px 0 11px;border-radius:999px;background:var(--ink);color:#fff;
+  font-family:'Fredoka';font-weight:600;font-size:15px}
+.coinpill .plus{width:26px;height:26px;border-radius:50%;background:var(--yl);color:var(--ink);display:flex;align-items:center;
+  justify-content:center;font-size:18px;font-weight:700;line-height:1}
+.coin-dot{width:17px;height:17px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#FFF29B,#FFC224 62%,#E08D00);
+  box-shadow:0 0 0 2px rgba(255,255,255,.18) inset}
+.avatar{width:42px;height:42px;border-radius:50%;object-fit:cover;background:var(--well);flex:none}
+.avatar.lg{width:84px;height:84px;border:4px solid #fff;box-shadow:0 8px 22px rgba(14,27,44,.18)}
+.avatar.sm{width:32px;height:32px}
+.avatar.xs{width:26px;height:26px}
+
+/* ---------- cards / lists ---------- */
+.card{background:#fff;border:2px solid var(--line);border-radius:20px;padding:14px;box-shadow:var(--sh-s)}
+.row{display:flex;align-items:center;gap:12px}
+.rowline{display:flex;align-items:center;gap:12px;padding:14px 4px;border-bottom:1px solid var(--line)}
+.rowline:last-child{border-bottom:none}
+.rowline .ic{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
+.chev{margin-left:auto;color:#B7C2D0}
+.sec-title{font-family:'Fredoka';font-weight:600;font-size:20px;display:flex;align-items:center;gap:10px;margin:18px 2px 12px}
+
+/* ---------- sticker game tiles ---------- */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{position:relative;border-radius:20px;padding:14px 12px 13px;color:#fff;overflow:hidden;min-height:112px;
+  display:flex;flex-direction:column;justify-content:flex-end;box-shadow:0 8px 18px rgba(14,27,44,.16), 0 0 0 3px #fff inset;
+  transition:transform .14s ease}
+.tile:active{transform:scale(.96)}
+.tile .tilebg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.3;mix-blend-mode:overlay}
+.tile .glow{position:absolute;width:120px;height:120px;border-radius:50%;top:-46px;right:-32px;background:rgba(255,255,255,.26)}
+.tile .em{font-size:26px;line-height:1;margin-bottom:6px;filter:drop-shadow(0 3px 6px rgba(0,0,0,.28))}
+.tile h4{font-family:'Fredoka';font-weight:600;font-size:15px;letter-spacing:.01em}
+.tile p{font-size:10.5px;opacity:.9;font-weight:500;letter-spacing:.06em;text-transform:uppercase;margin-top:3px}
+.banner{position:relative;border-radius:22px;overflow:hidden;height:112px;margin-bottom:12px;display:flex;align-items:center;
+  padding:16px 18px;color:#fff;box-shadow:0 12px 26px rgba(14,27,44,.22)}
+.banner .bimg{position:absolute;inset:0;background-size:cover;background-position:center}
+.banner .bgrad{position:absolute;inset:0}
+.banner .btxt{position:relative;z-index:2}
+.banner h3{font-family:'Fredoka';font-size:23px;font-weight:600;line-height:1.05;letter-spacing:.01em}
+.banner .kicker{font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;opacity:.92;margin-bottom:5px}
+.banner .go{position:absolute;right:14px;bottom:14px;z-index:2;background:#fff;color:var(--ink);height:30px;padding:0 13px;
+  border-radius:999px;font-family:'Fredoka';font-weight:600;font-size:12.5px;display:flex;align-items:center;gap:5px}
+
+/* ---------- bottom nav ---------- */
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;z-index:70;
+  background:rgba(255,255,255,.94);backdrop-filter:blur(16px);border-top:1px solid var(--line);
+  display:flex;justify-content:space-around;align-items:flex-end;padding:9px 4px calc(11px + env(safe-area-inset-bottom))}
+.nav.hide{display:none}
+.navb{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;color:#96A3B4;padding:3px 0;transition:transform .14s,color .14s}
+.navb .ni{width:38px;height:32px;border-radius:11px;display:flex;align-items:center;justify-content:center;transition:background .18s}
+.navb svg{width:21px;height:21px}
+.navb span{font-family:'Outfit';font-weight:600;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase}
+.navb.on{color:var(--ink)}
+.navb.on .ni{background:var(--cy);color:#fff;box-shadow:0 6px 14px rgba(0,194,255,.45)}
+.navb.on span{color:var(--ink)}
+.navb:active{transform:translateY(2px)}
+
+/* ---------- modals ---------- */
+.modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:18px;z-index:300;
+  background:rgba(14,27,44,.55);backdrop-filter:blur(7px)}
+.modal.open{display:flex;animation:fade .2s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.mbox{width:100%;max-width:392px;max-height:88vh;overflow-y:auto;background:#fff;border-radius:24px;padding:20px;
+  box-shadow:0 30px 70px rgba(14,27,44,.36);animation:up .26s cubic-bezier(.2,1.3,.5,1) both}
+@keyframes up{from{transform:translateY(22px) scale(.96);opacity:0}to{transform:none;opacity:1}}
+.mhead{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.mhead h3{font-family:'Fredoka';font-weight:600;font-size:20px;flex:1}
+.mclose{width:32px;height:32px;border-radius:11px;background:var(--well);display:flex;align-items:center;justify-content:center;
+  font-size:17px;color:var(--mut);flex:none}
+.field{width:100%;height:50px;border-radius:15px;background:var(--well);padding:0 15px;font-size:15px;font-weight:500;
+  border:2px solid transparent;transition:border .16s}
+.field:focus{border-color:var(--cy);background:#fff}
+label.lb{display:block;font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:var(--mut);margin:12px 0 7px}
+
+/* ---------- toast ---------- */
+#toast{position:fixed;left:50%;top:18px;transform:translate(-50%,-24px);z-index:500;opacity:0;pointer-events:none;
+  background:var(--ink);color:#fff;padding:12px 18px;border-radius:15px;font-weight:600;font-size:14px;
+  box-shadow:0 16px 36px rgba(14,27,44,.32);transition:all .3s cubic-bezier(.2,1.2,.4,1);max-width:86vw;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- login ---------- */
+.login-wrap{padding:16px 20px 30px;display:flex;flex-direction:column;min-height:100vh}
+.mascot{width:112px;height:112px;filter:drop-shadow(0 14px 26px rgba(0,150,210,.32));animation:bob 3.2s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-9px) rotate(1.5deg)}}
+.brand{font-family:'Fredoka';font-weight:700;font-size:35px;letter-spacing:-.015em;line-height:1}
+.brand i{font-style:normal;color:var(--cy)}
+.authbtn{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:56px;border-radius:18px;
+  font-family:'Fredoka';font-weight:600;font-size:16.5px;box-shadow:0 6px 0 rgba(14,27,44,.13),var(--sh);transition:transform .12s}
+.authbtn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(14,27,44,.13)}
+.authbtn .badge{position:absolute;top:-9px;right:12px;height:21px;padding:0 9px;border-radius:999px;background:var(--cy);
+  color:#fff;font-family:'Outfit';font-weight:700;font-size:9px;letter-spacing:.13em;text-transform:uppercase;
+  display:flex;align-items:center;box-shadow:0 5px 12px rgba(0,194,255,.5)}
+.circle-auth{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:var(--well);border:2px solid var(--line);transition:transform .12s}
+.circle-auth:active{transform:scale(.9)}
+.circle-auth svg{width:23px;height:23px}
+
+/* ---------- tasks ---------- */
+.task-band{background:linear-gradient(160deg,#2BDD88,#0B9C60);padding:16px 16px 30px;position:relative;overflow:hidden;color:#fff}
+.task-band .bimg{position:absolute;inset:0;background-size:cover;opacity:.16;mix-blend-mode:luminosity}
+.tprogress{height:14px;border-radius:999px;background:rgba(255,255,255,.28);overflow:hidden;position:relative}
+.tprogress i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#FFF29B,#FFD23F);transition:width .5s cubic-bezier(.2,1,.4,1)}
+.chest{width:100%;display:flex;flex-direction:column;align-items:center;gap:5px}
+.chest .bx{width:34px;height:30px;border-radius:9px;background:rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;
+  font-size:16px;border:2px dashed rgba(255,255,255,.55)}
+.chest.done .bx{background:var(--yl);border:2px solid #fff;box-shadow:0 5px 14px rgba(255,210,63,.6)}
+.chest span{font-family:'Fredoka';font-size:11px}
+.tcard{display:flex;align-items:center;gap:12px;padding:13px;border-radius:18px;border:2px solid var(--line);margin-bottom:10px;background:#fff}
+.tcard .tic{width:42px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:20px;flex:none}
+.tcard h4{font-family:'Fredoka';font-weight:500;font-size:14.5px}
+.tcard p{font-size:11.5px;color:var(--mut);font-weight:500;margin-top:2px}
+
+/* ---------- invite ---------- */
+.invite-hero{background:linear-gradient(165deg,#FF9A32,#FF4D2D 62%,#E2331B);position:relative;overflow:hidden;color:#fff}
+.invite-hero .bimg{position:absolute;inset:0;background-size:cover;opacity:.2;mix-blend-mode:soft-light}
+.code-box{background:rgba(255,255,255,.16);border:2px dashed rgba(255,255,255,.65);border-radius:18px;padding:16px;text-align:center}
+.code-box .code{font-family:'Fredoka';font-weight:700;font-size:31px;letter-spacing:.12em}
+
+/* ---------- voice room ---------- */
+.vband{background:linear-gradient(165deg,#4B63FF,#1B1EFF 58%,#0B12B4);color:#fff;position:relative;overflow:hidden}
+.vband .bimg{position:absolute;inset:0;background-size:cover;opacity:.2;mix-blend-mode:soft-light}
+.seatrow{display:grid;gap:11px;margin-bottom:11px}
+.seatrow.two{grid-template-columns:repeat(2,1fr);max-width:230px;margin-left:auto;margin-right:auto}
+.seatrow.four{grid-template-columns:repeat(4,1fr)}
+.seat{position:relative;aspect-ratio:1/1.12;border-radius:18px;background:rgba(255,255,255,.09);
+  border:2px solid rgba(255,255,255,.18);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+  padding:6px 3px;overflow:hidden;transition:transform .14s}
+.seat:active{transform:scale(.93)}
+.seat.filled{background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.07))}
+.seat .nm{font-family:'Fredoka';font-size:11px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seat .uid{font-family:'Outfit';font-size:8px;letter-spacing:.11em;opacity:.75}
+.seat .mic{position:absolute;top:5px;right:5px;width:20px;height:20px;border-radius:50%;background:var(--gr1);
+  display:flex;align-items:center;justify-content:center;font-size:10px}
+.seat .mic.muted{background:#FF4D5E}
+.seat .crown{position:absolute;top:-2px;left:50%;transform:translateX(-50%);font-size:13px}
+.seat.empty{border-style:dashed;border-color:rgba(255,255,255,.3)}
+.seat.empty .plus{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;
+  justify-content:center;font-size:19px;font-weight:300;color:#fff}
+.chatbox{background:#fff;border-radius:20px 20px 0 0;height:238px;display:flex;flex-direction:column;overflow:hidden}
+.chatlog{flex:1;overflow-y:auto;padding:12px 13px;display:flex;flex-direction:column;gap:9px}
+.msg{display:flex;gap:8px;align-items:flex-start;animation:up .22s ease both}
+.msg .bub{background:var(--well);border-radius:5px 14px 14px 14px;padding:8px 11px;font-size:13px;line-height:1.35;max-width:76%}
+.msg .who{font-size:9.5px;letter-spacing:.11em;text-transform:uppercase;font-weight:600;color:var(--mut);margin-bottom:3px}
+.msg.sys .bub{background:linear-gradient(120deg,#FFF0D2,#FFE1E8);border:1.5px solid #FFD48A;font-weight:600;font-size:12px;border-radius:12px}
+.msg.me{flex-direction:row-reverse}
+.msg.me .bub{background:var(--cy);color:#fff;border-radius:14px 5px 14px 14px}
+.msg.me .who{text-align:right}
+.chatsend{display:flex;gap:8px;padding:9px;border-top:1px solid var(--line)}
+.chatsend input{flex:1;height:42px;border-radius:13px;background:var(--well);padding:0 13px;font-size:13.5px}
+#comboBanner{position:fixed;left:50%;top:22%;transform:translate(-50%,0) scale(.6);z-index:420;opacity:0;pointer-events:none;
+  background:linear-gradient(135deg,#9257FF,#FF3D7F);color:#fff;padding:14px 26px;border-radius:20px;text-align:center;
+  font-family:'Fredoka';font-weight:700;font-size:26px;letter-spacing:.04em;box-shadow:0 20px 50px rgba(124,58,237,.55)}
+#comboBanner.show{animation:comboPop 1.25s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes comboPop{0%{opacity:0;transform:translate(-50%,0) scale(.55)}22%{opacity:1;transform:translate(-50%,-8px) scale(1.12)}
+  62%{opacity:1;transform:translate(-50%,-14px) scale(1)}100%{opacity:0;transform:translate(-50%,-42px) scale(.92)}}
+#sendAgain{position:fixed;left:50%;bottom:118px;transform:translateX(-50%) translateY(20px);z-index:410;opacity:0;pointer-events:none;
+  background:var(--ink);color:#fff;height:44px;padding:0 18px;border-radius:999px;font-family:'Fredoka';font-weight:600;font-size:14px;
+  display:flex;align-items:center;gap:8px;box-shadow:0 16px 34px rgba(14,27,44,.36);transition:all .28s cubic-bezier(.2,1.3,.4,1)}
+#sendAgain.show{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto}
+.giftburst{position:fixed;z-index:430;pointer-events:none;font-size:36px;animation:burst 1.35s cubic-bezier(.2,1.1,.35,1) forwards}
+@keyframes burst{0%{opacity:0;transform:translate(0,0) scale(.3) rotate(0)}
+  25%{opacity:1;transform:translate(var(--dx),var(--dy)) scale(1.15) rotate(12deg)}
+  100%{opacity:0;transform:translate(calc(var(--dx)*1.7),calc(var(--dy) - 90px)) scale(.55) rotate(-18deg)}}
+
+/* ---------- gift grid ---------- */
+.giftgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.gift{border:2px solid var(--line);border-radius:15px;padding:8px 3px 7px;text-align:center;transition:transform .12s,border .15s;background:#fff}
+.gift:active{transform:scale(.91)}
+.gift.sel{border-color:var(--pu);background:#F6F0FF;box-shadow:0 7px 16px rgba(124,58,237,.24)}
+.gift .ge{font-size:23px;line-height:1.1}
+.gift .gn{font-size:8.5px;font-weight:600;letter-spacing:.04em;color:var(--mut);margin-top:3px;text-transform:uppercase}
+.gift .gp{display:flex;align-items:center;justify-content:center;gap:3px;font-family:'Fredoka';font-size:11px;font-weight:600;margin-top:3px}
+
+/* ---------- games ---------- */
+.gscreen{padding:0 16px 24px}
+.plate{background:var(--well);border-radius:18px;padding:14px;border:2px solid var(--line)}
+.plate.dark{background:linear-gradient(160deg,#16233A,#0B1421);color:#fff;border-color:#25344C}
+.wordcard{background:linear-gradient(150deg,#37D2FF,#0A7EA4);color:#fff;border-radius:20px;padding:18px;text-align:center;
+  box-shadow:0 12px 26px rgba(0,150,215,.34)}
+.wordcard .w{font-family:'Fredoka';font-size:33px;font-weight:600;letter-spacing:.02em}
+.clue{display:flex;gap:9px;align-items:center;padding:10px 11px;border-radius:14px;background:#fff;border:2px solid var(--line);margin-bottom:8px}
+.track{display:flex;gap:4px;overflow-x:auto;padding:4px 0 10px}
+.track .step{width:26px;height:34px;border-radius:8px;background:var(--well);flex:none;display:flex;align-items:center;justify-content:center;
+  font-family:'Fredoka';font-size:11px;position:relative}
+.track .step.on-you{background:var(--bl1);color:#fff}
+.track .step.on-bot{background:var(--or2);color:#fff}
+.track .step.fin{background:var(--yl)}
+.dice{width:78px;height:78px;border-radius:22px;background:linear-gradient(150deg,#fff,#E9EFF8);box-shadow:0 10px 24px rgba(14,27,44,.18),0 0 0 3px #fff inset;
+  display:flex;align-items:center;justify-content:center;font-family:'Fredoka';font-size:38px;font-weight:600;transition:transform .25s}
+.dice.rolling{animation:spin .55s ease}
+@keyframes spin{50%{transform:rotate(20deg) scale(1.12)}100%{transform:rotate(0)}}
+#drawCanvas{width:100%;height:260px;border-radius:18px;background:#fff;border:2px solid var(--line);touch-action:none;display:block}
+.cardhand{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.ucard{width:56px;height:82px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-family:'Fredoka';
+  font-size:23px;font-weight:600;color:#fff;box-shadow:0 6px 14px rgba(14,27,44,.2),0 0 0 2.5px #fff inset;transition:transform .14s}
+.ucard:active{transform:translateY(-8px) scale(1.06)}
+.ucard.red{background:linear-gradient(160deg,#FF6B72,#D9202C)}
+.ucard.yellow{background:linear-gradient(160deg,#FFD24A,#E08D00)}
+.ucard.green{background:linear-gradient(160deg,#3FE38F,#0B9C60)}
+.ucard.blue{background:linear-gradient(160deg,#57C7FF,#0A62C4)}
+.ucard.back{background:linear-gradient(160deg,#2B3B52,#101B2A);font-size:25px}
+.door{aspect-ratio:1/1.35;border-radius:16px;background:linear-gradient(170deg,#2B3B52,#111C2B);color:#fff;display:flex;
+  align-items:center;justify-content:center;font-family:'Fredoka';font-size:26px;box-shadow:0 8px 18px rgba(14,27,44,.2);
+  transition:transform .14s;border:3px solid #3D4F6B}
+.door:active{transform:scale(.93)}
+.door.safe{background:linear-gradient(170deg,#2BDD88,#0B8B55);border-color:#fff}
+.door.trap{background:linear-gradient(170deg,#FF5A5A,#B41616);border-color:#fff}
+.heart{font-size:22px;filter:drop-shadow(0 3px 6px rgba(255,60,110,.4))}
+.heart.off{filter:grayscale(1);opacity:.32}
+.micq{background:#fff;border:2px solid var(--line);border-radius:18px;padding:16px;text-align:center}
+.blank{font-family:'Fredoka';font-size:23px;font-weight:600;color:var(--cy2)}
+.optbtn{width:100%;height:48px;border-radius:14px;background:#fff;border:2px solid var(--line);font-family:'Fredoka';font-size:16px;
+  margin-bottom:9px;transition:transform .12s,border .15s}
+.optbtn:active{transform:scale(.97)}
+.optbtn.right{border-color:var(--gr1);background:#E9FBF1;color:#0B8B55}
+.optbtn.wrong{border-color:#FF5A5A;background:#FFEDED;color:#C31A1A}
+#alpacaCanvas{width:100%;height:230px;border-radius:18px;display:block;touch-action:none;
+  background:linear-gradient(180deg,#7FE3FF 0%,#C8F1FF 52%,#FFE9A8 52.5%,#FFD87A 100%);border:2px solid var(--line)}
+.heartbar{display:flex;gap:6px}
+.bigscore{font-family:'Fredoka';font-size:44px;font-weight:700;line-height:.95;letter-spacing:-.02em}
+
+/* ---------- misc ---------- */
+.scrollx{display:flex;gap:9px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none}
+.scrollx::-webkit-scrollbar{display:none}
+.avstack{display:flex}
+.avstack img{width:32px;height:32px;border-radius:50%;border:2.5px solid #fff;margin-left:-11px;object-fit:cover}
+.avstack img:first-child{margin-left:0}
+.xpline{height:11px;border-radius:999px;background:rgba(255,255,255,.35);overflow:hidden}
+.xpline i{display:block;height:100%;background:linear-gradient(90deg,#FFF29B,#FFD23F);border-radius:999px;transition:width .5s}
+.songrow{display:flex;align-items:center;gap:10px;padding:10px 11px;border-radius:14px;border:2px solid var(--line);margin-bottom:8px;background:#fff}
+.songrow.playing{border-color:var(--bl1);background:#EEF1FF}
+.songrow .si{width:36px;height:36px;border-radius:11px;background:linear-gradient(150deg,#5A74FF,#1B1EFF);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-size:15px;flex:none}
+.songrow .sn{font-family:'Fredoka';font-size:13px;font-weight:500;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.songrow .sm{font-size:9.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--mut);font-weight:600}
+.pillfilter{height:34px;padding:0 15px;border-radius:999px;background:rgba(255,255,255,.2);color:#fff;font-weight:600;font-size:13px;
+  border:1.5px solid rgba(255,255,255,.32);white-space:nowrap}
+.pillfilter.on{background:#fff;color:var(--bl2);border-color:#fff}
+.audio-bar{background:#fff;border:2px solid var(--line);border-radius:16px;padding:11px 13px}
+.audio-bar audio{width:100%;height:34px;margin-top:8px}
+.divider{height:1px;background:var(--line);margin:14px 0}
+.center{text-align:center}
+.glow-text{text-shadow:0 4px 16px rgba(0,0,0,.22)}
+@media (prefers-reduced-motion: reduce){*{animation-duration:.01ms !important;transition-duration:.01ms !important}}
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+</head>
+<body>
+<div class="app" id="app">
+
+<!-- ============================ LOGIN ============================ -->
+<section class="screen active nopad" id="loginScreen">
+  <div class="login-wrap">
+    <div class="row" style="justify-content:flex-end;gap:9px">
+      <button class="iconbtn" id="soundBtn" onclick="toggleSound()" title="Sound">
+        <svg id="soundIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg>
+      </button>
+      <button class="iconbtn" onclick="openModal('helpModal')" title="Help">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.2 9.2a2.8 2.8 0 1 1 3.6 2.7c-.7.25-.8.8-.8 1.6"/><circle cx="12" cy="17" r="1" fill="currentColor" stroke="none"/></svg>
+      </button>
+    </div>
+
+    <div style="display:flex;flex-direction:column;align-items:center;margin:26px 0 8px">
+      <svg class="mascot" viewBox="0 0 120 120" aria-label="Zaylo play mascot">
+        <rect x="5" y="5" width="110" height="110" rx="31" fill="#FFD23F"/>
+        <rect x="5" y="5" width="110" height="110" rx="31" fill="none" stroke="#fff" stroke-width="4"/>
+        <circle cx="57" cy="59" r="37" fill="#00C2FF"/>
+        <path d="M36 52q6.5-9 13 0" stroke="#0E1B2C" stroke-width="5.4" fill="none" stroke-linecap="round"/>
+        <circle cx="74" cy="51" r="7.4" fill="#0E1B2C"/>
+        <circle cx="76.6" cy="48.2" r="2.5" fill="#fff"/>
+        <path d="M42 71q15 15 30 0" stroke="#0E1B2C" stroke-width="5.4" fill="none" stroke-linecap="round"/>
+        <circle cx="26" cy="70" r="6" fill="#FF7BA8" opacity=".8"/>
+        <circle cx="88" cy="70" r="6" fill="#FF7BA8" opacity=".8"/>
+        <g>
+          <rect x="76" y="76" width="38" height="38" rx="13" fill="#0E1B2C"/>
+          <text x="95" y="103" font-family="Fredoka, sans-serif" font-size="26" font-weight="700" fill="#FFD23F" text-anchor="middle">Z</text>
+        </g>
+      </svg>
+      <div class="brand" style="margin-top:18px">Zaylo <i>play</i></div>
+      <div class="caps" style="color:var(--mut);margin-top:8px">Party Game &amp; Voice Chat</div>
+    </div>
+
+    <div style="flex:1"></div>
+
+    <button class="authbtn" style="background:#fff;border:2px solid var(--line);margin-bottom:16px" onclick="login('google')">
+      <span class="badge">Last Sign</span>
+      <svg viewBox="0 0 24 24" width="22" height="22"><path fill="#4285F4" d="M23 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.2a5.3 5.3 0 0 1-2.3 3.5v2.9h3.7c2.2-2 3.4-5 3.4-8.6z"/><path fill="#34A853" d="M12 23.5c3.1 0 5.7-1 7.6-2.8l-3.7-2.9c-1 .7-2.3 1.1-3.9 1.1-3 0-5.5-2-6.4-4.7H1.8v3a11.5 11.5 0 0 0 10.2 6.3z"/><path fill="#FBBC05" d="M5.6 14.2a6.9 6.9 0 0 1 0-4.4v-3H1.8a11.5 11.5 0 0 0 0 10.4l3.8-3z"/><path fill="#EA4335" d="M12 5.4c1.7 0 3.2.6 4.4 1.7l3.3-3.3A11.5 11.5 0 0 0 1.8 6.8l3.8 3c.9-2.8 3.4-4.4 6.4-4.4z"/></svg>
+      Sign in with Google
+    </button>
+
+    <button class="authbtn" style="background:#1877F2;color:#fff;margin-bottom:24px" onclick="login('facebook')">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="#fff"><path d="M22 12a10 10 0 1 0-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.7-3.9 1.1 0 2.2.2 2.2.2v2.4h-1.2c-1.2 0-1.6.8-1.6 1.6V12h2.7l-.4 2.9h-2.3v7A10 10 0 0 0 22 12z"/></svg>
+      Sign in with Facebook
+    </button>
+
+    <div class="row" style="justify-content:center;gap:22px;margin-bottom:26px">
+      <button class="circle-auth" onclick="openModal('otpModal')" title="Phone sign in">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#0E1B2C" stroke-width="2" stroke-linecap="round"><rect x="6.5" y="2.5" width="11" height="19" rx="3"/><path d="M11 18.5h2"/></svg>
+      </button>
+      <button class="circle-auth" onclick="login('x')" title="Continue with X">
+        <svg viewBox="0 0 24 24" fill="#0E1B2C"><path d="M17.5 3h3l-6.6 7.6L21.8 21h-5.9l-4.3-5.6L6.5 21H3.4l7-8L2.6 3h6l3.9 5.2L17.5 3zm-1.1 16.2h1.7L7.7 4.7H5.9l10.5 14.5z"/></svg>
+      </button>
+      <button class="circle-auth" onclick="login('guest')" title="Continue as Guest">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#0E1B2C" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.7"/><path d="M4.8 20c.9-3.6 3.8-5.6 7.2-5.6s6.3 2 7.2 5.6"/></svg>
+      </button>
+    </div>
+
+    <div class="center" style="font-size:12px;color:var(--mut);line-height:1.7">
+      By continuing you agree to our
+      <a onclick="openModal('termsModal')" style="color:var(--cy2);font-weight:600;text-decoration:underline">Terms of Service</a> and
+      <a onclick="openModal('privacyModal')" style="color:var(--cy2);font-weight:600;text-decoration:underline">Privacy Policy</a>
+    </div>
+    <div class="center caps" style="color:#B7C2D0;margin-top:14px">Zaylo play · v1.0 · Party Game &amp; Voice Chat</div>
+  </div>
+</section>
+
+<!-- ============================ HOME ============================ -->
+<section class="screen" id="homeScreen">
+  <div class="band" style="background:linear-gradient(165deg,#EAF7FF,#FFFFFF);padding-bottom:28px">
+    <div class="bandbg" style="background-image:url('https://images.pexels.com/photos/23363840/pexels-photo-23363840.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940')"></div>
+    <div class="row" style="position:relative;z-index:2">
+      <img class="avatar" id="homeAvatar" alt="avatar">
+      <div style="flex:1;min-width:0">
+        <div class="caps" style="color:var(--cy2)">Welcome back</div>
+        <div style="font-family:'Fredoka';font-size:18px;font-weight:600" id="homeName">Player</div>
+      </div>
+      <button class="coinpill" onclick="openDaily()">
+        <span class="coin-dot"></span><span class="coin-val tab-num">500</span><span class="plus">+</span>
+      </button>
+      <button class="iconbtn" style="background:var(--ink);color:#fff" onclick="toast('Roar! Your party shout is live 🎉')" title="Roar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M3 11v2a2 2 0 0 0 2 2h2l4 4V5L7 9H5a2 2 0 0 0-2 2z"/><path d="M16 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+      </button>
+      <button class="iconbtn" onclick="openModal('eventsModal')" title="Events">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>
+      </button>
+    </div>
+
+    <div class="row" style="position:relative;z-index:2;gap:12px;margin-top:16px">
+      <button class="card pulse" style="flex:1;text-align:center;padding:12px 6px" onclick="openRanking()">
+        <div style="font-size:22px">🏆</div><div class="caps" style="margin-top:5px">Ranking</div></button>
+      <button class="card pulse" style="flex:1;text-align:center;padding:12px 6px" onclick="go('tasksScreen')">
+        <div style="font-size:22px">✅</div><div class="caps" style="margin-top:5px">Tasks</div></button>
+      <button class="card pulse" style="flex:1;text-align:center;padding:12px 6px" onclick="openModal('friendsModal')">
+        <div style="font-size:22px">🧑‍🤝‍🧑</div><div class="caps" style="margin-top:5px">Friends</div></button>
+    </div>
+  </div>
+
+  <div class="sheet">
+    <div class="sec-title">Games
+      <button class="chip on" style="margin-left:auto" onclick="openModal('gameRoomModal')">🎮 Game Room</button>
+    </div>
+
+    <button class="banner" style="width:100%;text-align:left" onclick="startGame('spy')">
+      <div class="bimg" style="background-image:url('https://images.pexels.com/photos/11880865/pexels-photo-11880865.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940')"></div>
+      <div class="bgrad" style="background:linear-gradient(100deg,#0B2A4A 8%,rgba(0,150,215,.86) 62%,rgba(0,194,255,.42))"></div>
+      <div class="btxt">
+        <div class="kicker">Featured · 4 Players</div>
+        <h3>Who's the Spy</h3>
+        <div style="font-size:12px;opacity:.92;margin-top:5px;font-weight:500">One word, one liar. Find the spy before they find you.</div>
+      </div>
+      <div class="go">Play <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></div>
+    </button>
+
+    <button class="banner" style="width:100%;text-align:left" onclick="startGame('wolf')">
+      <div class="bimg" style="background-image:url('https://images.pexels.com/photos/5280905/pexels-photo-5280905.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940')"></div>
+      <div class="bgrad" style="background:linear-gradient(100deg,#2A0B4F 8%,rgba(124,58,237,.88) 62%,rgba(255,61,127,.4))"></div>
+      <div class="btxt">
+        <div class="kicker">Trending · Social Deduction</div>
+        <h3>Space Werewolf</h3>
+        <div style="font-size:12px;opacity:.92;margin-top:5px;font-weight:500">Fix the ship, hold the meeting, eject the impostor.</div>
+      </div>
+      <div class="go">Play <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></div>
+    </button>
+
+    <div class="grid2" id="gameGrid"></div>
+
+    <div class="sec-title" style="margin-top:22px">Explore</div>
+    <div class="caps" style="color:var(--mut);margin:-4px 2px 10px">Friends in voice rooms</div>
+    <div id="exploreList"></div>
+    <div style="height:6px"></div>
+  </div>
+</section>
+
+<!-- ============================ VOICE LIST ============================ -->
+<section class="screen" id="voiceScreen">
+  <div class="vband" style="padding:16px 16px 26px">
+    <div class="bimg" style="background-image:url('https://images.pexels.com/photos/5743694/pexels-photo-5743694.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940')"></div>
+    <div class="row" style="position:relative;z-index:2">
+      <div style="flex:1">
+        <div class="caps" style="opacity:.85">Live now · 10 seats</div>
+        <div style="font-family:'Fredoka';font-size:26px;font-weight:600" class="glow-text">Voice Rooms</div>
+      </div>
+      <button class="coinpill" style="background:rgba(255,255,255,.18)"><span class="coin-dot"></span><span class="coin-val tab-num">500</span></button>
+    </div>
+    <div class="scrollx" style="position:relative;z-index:2;margin-top:14px" id="voiceFilters">
+      <button class="pillfilter on" onclick="filterRooms('All',this)">All</button>
+      <button class="pillfilter" onclick="filterRooms('Friends',this)">Friends</button>
+      <button class="pillfilter" onclick="filterRooms('Music',this)">Music</button>
+      <button class="pillfilter" onclick="filterRooms('Game',this)">Game</button>
+    </div>
+    <button class="btn or sm" style="width:100%;margin-top:12px;position:relative;z-index:2" onclick="openModal('createRoomModal')">
+      <span class="shine"></span>＋ Create Voice Room (Admin)
+    </button>
+  </div>
+  <div class="sheet" id="roomList"></div>
+</section>
+
+<!-- ============================ LIVE VOICE ROOM ============================ -->
+<section class="screen nopad" id="roomScreen" style="background:#0B12B4">
+  <div class="vband" style="padding:14px 16px 22px">
+    <div class="bimg" style="background-image:url('https://images.pexels.com/photos/41430340/pexels-photo-41430340.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940')"></div>
+    <div class="row" style="position:relative;z-index:2">
+      <button class="iconbtn lite" onclick="leaveRoom()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div style="flex:1;min-width:0">
+        <div style="font-family:'Fredoka';font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="roomTitle">Neon Chill Lounge</div>
+        <div class="caps" style="opacity:.82;margin-top:3px"><span id="roomCat">Music</span> · <span id="roomSeats">4</span>/10 seated</div>
+      </div>
+      <button class="btn sm" id="closeRoomBtn" style="width:auto;padding:0 13px;background:rgba(255,77,94,.92);color:#fff;display:none" onclick="closeRoom()">Close Room</button>
+    </div>
+    <div style="position:relative;z-index:2;margin-top:14px">
+      <div class="seatrow two" id="seatRow1"></div>
+      <div class="seatrow four" id="seatRow2"></div>
+      <div class="seatrow four" id="seatRow3"></div>
+    </div>
+    <div class="row" style="position:relative;z-index:2;gap:9px;margin-top:6px">
+      <button class="btn sm white" style="flex:1" onclick="toggleMyMic()" id="myMicBtn">🎙 Unmute</button>
+      <button class="btn sm pu" style="flex:1" onclick="openGift()"><span class="shine"></span>🎁 Gift</button>
+      <button class="btn sm" style="flex:1;background:rgba(255,255,255,.2);color:#fff" onclick="document.getElementById('chatInput').focus()">💬 Chat</button>
+    </div>
+  </div>
+
+  <div style="background:#0B12B4;padding:0 12px 12px">
+    <div class="chatbox">
+      <div class="chatlog" id="chatLog"></div>
+      <div class="chatsend">
+        <input id="chatInput" placeholder="Say something nice…" maxlength="90" onkeydown="if(event.key==='Enter')sendChat()">
+        <button class="btn sm cy" style="width:82px" onclick="sendChat()">Send</button>
+      </div>
+    </div>
+
+    <div style="background:#fff;border-radius:20px 20px 0 0;margin-top:10px;padding:14px 13px 16px">
+      <div class="row" style="margin-bottom:11px">
+        <div style="flex:1">
+          <div class="caps" style="color:var(--bl1)">Zaylo play Jukebox</div>
+          <div style="font-family:'Fredoka';font-size:17px;font-weight:600">Auto-Loaded MP3 Library</div>
+        </div>
+        <button class="chip on" onclick="loadSongs(true)">⟳ Refresh</button>
+      </div>
+      <input class="field" id="songSearch" placeholder="Search songs…" oninput="renderSongs()" style="height:44px;margin-bottom:11px">
+      <div class="audio-bar" style="margin-bottom:11px">
+        <div class="row">
+          <button class="iconbtn" onclick="songPrev()">⏮</button>
+          <button class="iconbtn" onclick="songStop()">⏹</button>
+          <button class="iconbtn" onclick="songNext()">⏭</button>
+          <div style="flex:1;min-width:0;padding-left:4px">
+            <div class="sn" id="nowPlaying" style="font-family:'Fredoka';font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Nothing playing</div>
+            <div class="sm" id="nowMeta" style="color:var(--mut);font-size:9.5px;letter-spacing:.11em;text-transform:uppercase;font-weight:600">Pick a track</div>
+          </div>
+        </div>
+        <audio id="audioPlayer" controls></audio>
+      </div>
+      <div class="caps" style="color:var(--mut);margin-bottom:9px">Built-in instrumental loops</div>
+      <div class="row" style="gap:8px;margin-bottom:13px">
+        <button class="chip" onclick="startLoop('chill',this)">🎧 Chill Lo-Fi</button>
+        <button class="chip" onclick="startLoop('party',this)">🎉 Party Beat</button>
+        <button class="chip" onclick="startLoop('piano',this)">🎹 Soft Piano</button>
+        <button class="chip on" onclick="stopLoop()">■ Stop</button>
+      </div>
+      <div id="songList"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ TASKS ============================ -->
+<section class="screen" id="tasksScreen">
+  <div class="task-band">
+    <div class="bimg" style="background-image:url('https://images.pexels.com/photos/5192503/pexels-photo-5192503.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940')"></div>
+    <div class="row" style="position:relative;z-index:2">
+      <button class="iconbtn lite" onclick="go('homeScreen')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div style="flex:1">
+        <div class="caps" style="opacity:.9">Zaylo play</div>
+        <div style="font-family:'Fredoka';font-size:24px;font-weight:600" class="glow-text">Tasks</div>
+      </div>
+      <button class="coinpill" style="background:rgba(255,255,255,.2)"><span class="coin-dot"></span><span class="coin-val tab-num">500</span></button>
+    </div>
+    <div class="row" style="position:relative;z-index:2;gap:9px;margin-top:14px" id="taskTabs">
+      <button class="pillfilter on" onclick="taskTab('daily',this)">Daily</button>
+      <button class="pillfilter" onclick="taskTab('growth',this)">Growth</button>
+      <button class="pillfilter" onclick="taskTab('family',this)">Family</button>
+    </div>
+    <div style="position:relative;z-index:2;margin-top:16px">
+      <div class="row" style="margin-bottom:9px">
+        <div class="caps" style="flex:1;opacity:.92">Activeness</div>
+        <div style="font-family:'Fredoka';font-size:16px;font-weight:600"><span id="actVal">0</span>/100</div>
+      </div>
+      <div class="tprogress"><i id="actBar" style="width:0%"></i></div>
+      <div class="row" style="justify-content:space-between;margin-top:12px" id="chestRow"></div>
+    </div>
+  </div>
+  <div class="sheet" style="padding-top:20px">
+    <div id="taskList"></div>
+    <div class="card" style="background:linear-gradient(150deg,#EAFBF2,#fff);border-color:#BEEBD5;text-align:center">
+      <div class="caps" style="color:var(--gr2)">Keep the streak</div>
+      <div style="font-family:'Fredoka';font-size:17px;font-weight:600;margin:7px 0 4px">Every task feeds your activeness chest</div>
+      <div style="font-size:12.5px;color:var(--mut)">Come back daily to reach 100 and unlock the Mystery Chest.</div>
+    </div>
+    <div style="height:8px"></div>
+  </div>
+</section>
+
+<!-- ============================ CHATS ============================ -->
+<section class="screen" id="chatsScreen">
+  <div class="band" style="background:linear-gradient(165deg,#EAF7FF,#fff);padding-bottom:26px">
+    <div class="row">
+      <div style="flex:1">
+        <div class="caps" style="color:var(--cy2)">Zaylo play</div>
+        <div style="font-family:'Fredoka';font-size:26px;font-weight:600">Chats</div>
+      </div>
+      <button class="iconbtn" onclick="toast('New chat coming right up ✨')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+    </div>
+    <div class="card row" style="margin-top:14px;background:linear-gradient(120deg,#fff,#EAF7FF);border-color:#CBE9FA">
+      <div style="width:44px;height:44px;border-radius:14px;background:var(--cy);display:flex;align-items:center;justify-content:center;font-size:20px">📣</div>
+      <div style="flex:1">
+        <div style="font-family:'Fredoka';font-size:15px;font-weight:600">Zaylo Official</div>
+        <div style="font-size:12px;color:var(--mut)">Welcome! Tap to read your starter guide →</div>
+      </div>
+      <div class="caps" style="color:var(--cy2)">Now</div>
+    </div>
+  </div>
+  <div class="sheet">
+    <div class="caps" style="color:var(--mut);margin:2px 2px 8px">Friend messages</div>
+    <div id="chatList"></div>
+    <div style="height:8px"></div>
+  </div>
+</section>
+
+<!-- ============================ DISCOVER ============================ -->
+<section class="screen" id="discoverScreen">
+  <div class="band" style="background:linear-gradient(165deg,#FFF1DC,#fff);padding-bottom:26px">
+    <div class="row">
+      <div style="flex:1">
+        <div class="caps" style="color:var(--or2)">Zaylo play</div>
+        <div style="font-family:'Fredoka';font-size:26px;font-weight:600">Discover</div>
+      </div>
+      <button class="iconbtn" onclick="toast('Search is warming up 🔎')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg></button>
+    </div>
+  </div>
+  <div class="sheet" id="discoverList"></div>
+</section>
+
+<!-- ============================ ME ============================ -->
+<section class="screen" id="meScreen">
+  <div class="band" style="background:linear-gradient(165deg,#63C6FF,#2E9BF0 58%,#1B7FD6);padding-bottom:34px">
+    <div class="bandbg" style="background-image:url('https://images.pexels.com/photos/12752962/pexels-photo-12752962.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940');opacity:.16"></div>
+    <div class="row" style="position:relative;z-index:2">
+      <div class="caps" style="flex:1;opacity:.9">Zaylo play · Me</div>
+      <button class="iconbtn lite" onclick="openModal('settingsModal')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v2.2M12 18.8V21M21 12h-2.2M5.2 12H3M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6M18.4 18.4l-1.6-1.6M7.2 7.2L5.6 5.6"/></svg></button>
+      <button class="iconbtn lite" onclick="openModal('visitorsModal')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 19.5c.9-3.4 3.7-5.3 7-5.3s6.1 1.9 7 5.3"/></svg></button>
+    </div>
+    <div class="row" style="position:relative;z-index:2;gap:14px;margin-top:10px">
+      <div style="position:relative">
+        <img class="avatar lg" id="meAvatar" alt="avatar">
+        <button class="iconbtn" style="position:absolute;right:-2px;bottom:-2px;width:29px;height:29px;background:var(--yl);color:var(--ink);border:2.5px solid #fff" onclick="openModal('settingsModal')">✎</button>
+      </div>
+      <div style="flex:1;min-width:0">
+        <div style="font-family:'Fredoka';font-size:23px;font-weight:600" class="glow-text" id="meName">Player</div>
+        <div class="row" style="gap:7px;margin-top:8px;flex-wrap:wrap">
+          <button class="chip" style="background:rgba(255,255,255,.22);color:#fff" onclick="copyUid()">
+            UID <b class="tab-num" id="meUid">000000</b> ⧉
+          </button>
+          <span class="chip" style="background:var(--yl);color:#7A4B00">💎 Charm <b class="tab-num" id="meCharm">0</b></span>
+        </div>
+        <div style="margin-top:11px">
+          <div class="row" style="margin-bottom:5px">
+            <div class="caps" style="flex:1;opacity:.92">Lv.<span id="meLevel">1</span> · XP</div>
+            <div class="caps tab-num" style="opacity:.92"><span id="meXp">0</span>/<span id="meXpNeed">100</span></div>
+          </div>
+          <div class="xpline"><i id="meXpBar" style="width:0%"></i></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet">
+    <div class="row" style="gap:9px">
+      <button class="card pulse" style="flex:1;text-align:center;padding:13px 4px" onclick="toast('VIP Center unlocks at Lv.5 🌟')">
+        <div style="font-size:21px">👑</div><div class="caps" style="margin-top:5px">VIP Center</div></button>
+      <button class="card pulse" style="flex:1;text-align:center;padding:13px 4px" onclick="openShop()">
+        <div style="font-size:21px">🛍️</div><div class="caps" style="margin-top:5px">Shop</div></button>
+      <button class="card pulse" style="flex:1;text-align:center;padding:13px 4px" onclick="toast('Your PLAY Show stage is booked 🎤')">
+        <div style="font-size:21px">🎤</div><div class="caps" style="margin-top:5px">PLAY Show</div></button>
+      <button class="card pulse" style="flex:1;text-align:center;padding:13px 4px" onclick="toast('My Home decorated with 3 items 🏡')">
+        <div style="font-size:21px">🏡</div><div class="caps" style="margin-top:5px">My Home</div></button>
+    </div>
+
+    <div class="sec-title">My Zaylo play</div>
+    <div class="card" style="padding:2px 12px">
+      <div class="rowline" onclick="toast('Moments: 12 posts this week ✨')"><div class="ic" style="background:#EAF7FF;color:#0A7EA4">📸</div><div><div style="font-weight:600;font-size:14.5px">Moments</div><div style="font-size:11px;color:var(--mut)">12 posts · 348 likes</div></div><div class="chev">›</div></div>
+      <div class="rowline" onclick="toast('You played 27 games this month 📊')"><div class="ic" style="background:#EAFBF2;color:#0B8B55">📊</div><div><div style="font-weight:600;font-size:14.5px">Stats</div><div style="font-size:11px;color:var(--mut)">27 games · 61% win rate</div></div><div class="chev">›</div></div>
+      <div class="rowline" onclick="openModal('visitorsModal')"><div class="ic" style="background:#FFF1E4;color:#D96A00">👀</div><div><div style="font-weight:600;font-size:14.5px">Visitors</div><div style="font-size:11px;color:var(--mut)">9 people viewed your profile</div></div><div class="chev">›</div></div>
+      <div class="rowline" onclick="go('inviteScreen')"><div class="ic" style="background:#FFE9E4;color:#E2331B">🎁</div><div><div style="font-weight:600;font-size:14.5px">Invite Friends</div><div style="font-size:11px;color:var(--mut)">Earn +50 coins per invite</div></div><div class="chev">›</div></div>
+      <div class="rowline" onclick="toast('Language: English (US) 🌐')"><div class="ic" style="background:#EFEBFF;color:#6D28D9">🌐</div><div><div style="font-weight:600;font-size:14.5px">Language</div><div style="font-size:11px;color:var(--mut)">English (US)</div></div><div class="chev">›</div></div>
+      <div class="rowline" onclick="openModal('settingsModal')"><div class="ic" style="background:#EAF1FA;color:#2B3B52">⚙️</div><div><div style="font-weight:600;font-size:14.5px">Settings</div><div style="font-size:11px;color:var(--mut)">Edit name &amp; avatar</div></div><div class="chev">›</div></div>
+      <div class="rowline" onclick="logout()"><div class="ic" style="background:#FFECEC;color:#C31A1A">🚪</div><div><div style="font-weight:600;font-size:14.5px">Logout</div><div style="font-size:11px;color:var(--mut)">Return to sign in</div></div><div class="chev">›</div></div>
+    </div>
+    <div class="center caps" style="color:#B7C2D0;margin:18px 0 8px">Zaylo play · Party Game &amp; Voice Chat</div>
+  </div>
+</section>
+
+<!-- ============================ INVITE ============================ -->
+<section class="screen nopad" id="inviteScreen">
+  <div class="invite-hero" style="padding:18px 18px 34px">
+    <div class="bimg" style="background-image:url('https://images.pexels.com/photos/23363840/pexels-photo-23363840.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940')"></div>
+    <div class="row" style="position:relative;z-index:2">
+      <button class="iconbtn lite" onclick="go('meScreen')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div style="flex:1">
+        <div class="caps" style="opacity:.9">Zaylo play rewards</div>
+        <div style="font-family:'Fredoka';font-size:25px;font-weight:600" class="glow-text">Invite Friends</div>
+      </div>
+    </div>
+    <div class="center" style="position:relative;z-index:2;margin-top:22px">
+      <div style="font-size:52px;filter:drop-shadow(0 12px 22px rgba(0,0,0,.25))">🎁</div>
+      <div style="font-family:'Fredoka';font-size:27px;font-weight:600;margin-top:10px;line-height:1.18">Give 50, Get 50<br>coins every time</div>
+      <div style="font-size:13px;opacity:.94;margin-top:9px">Share your code. When a friend joins Zaylo play,<br>you both pocket 50 coins instantly.</div>
+    </div>
+    <div class="code-box" style="position:relative;z-index:2;margin-top:22px">
+      <div class="caps" style="opacity:.9">Your invite code</div>
+      <div class="code" style="margin:8px 0 13px">ZAYLO-7842</div>
+      <button class="btn white" onclick="copyCode()"><span class="shine"></span>⧉ Copy Invite Code</button>
+    </div>
+    <button class="btn" id="inviteClaimBtn" style="position:relative;z-index:2;margin-top:12px;background:#fff;color:#FF4D2D" onclick="claimInvite()">
+      <span class="shine"></span>Claim +50 Bonus Coins
+    </button>
+    <div class="row" style="position:relative;z-index:2;gap:9px;margin-top:14px">
+      <div class="card" style="flex:1;background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.32);color:#fff">
+        <div class="caps" style="opacity:.85">Invited</div>
+        <div style="font-family:'Fredoka';font-size:24px;font-weight:600" id="invitedCount">3</div>
+      </div>
+      <div class="card" style="flex:1;background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.32);color:#fff">
+        <div class="caps" style="opacity:.85">Coins earned</div>
+        <div style="font-family:'Fredoka';font-size:24px;font-weight:600"><span id="invitedCoins">150</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="sheet" style="padding-top:20px">
+    <div class="caps" style="color:var(--mut);margin:0 2px 10px">Friends who joined with your code</div>
+    <div id="inviteFriends"></div>
+    <div class="card" style="margin-top:12px;background:linear-gradient(150deg,#FFF3E6,#fff);border-color:#FFD9B8">
+      <div class="caps" style="color:var(--or2)">Tip</div>
+      <div style="font-size:13px;line-height:1.6;margin-top:6px">Invite friends before your next voice room — a full 10-seat room earns the host a <b>+100 coin</b> house bonus.</div>
+    </div>
+    <div style="height:10px"></div>
+  </div>
+</section>
+
+<!-- ============================ GAME SCREENS ============================ -->
+<section class="screen nopad" id="gSpy">
+  <div class="band" style="background:linear-gradient(150deg,#0B2A4A,#00A6E8);padding-bottom:28px">
+    <div class="row">
+      <button class="iconbtn lite" onclick="go('homeScreen')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div style="flex:1"><div class="caps" style="opacity:.9">Zaylo play</div><div style="font-family:'Fredoka';font-size:22px;font-weight:600" class="glow-text">Who's the Spy</div></div>
+      <button class="coinpill" style="background:rgba(255,255,255,.2)"><span class="coin-dot"></span><span class="coin-val tab-num">500</span></button>
+    </div>
+    <div class="row" style="position:relative;z-index:2;margin-top:12px;gap:9px">
+      <div class="chip" style="background:rgba(255,255,255,.22);color:#fff">Round <b id="spyRound" class="tab-num">1</b></div>
+      <div class="chip" style="background:rgba(255,255,255,.22);color:#fff">Score <b id="spyScore" class="tab-num">0</b></div>
+      <div class="chip" style="background:rgba(255,255,255,.22);color:#fff">Level <b id="spyLevel" class="tab-num">1</b></div>
+    </div>
+  </div>
+  <div class="gscreen" style="margin-top:-18px;background:#fff;border-radius:22px 22px 0 0;padding-top:18px">
+    <div class="wordcard" id="spyWordCard">
+      <div class="caps" style="opacity:.9">Your secret word</div>
+      <div class="w" id="spyWord">PIZZA</div>
+      <div style="font-size:12px;opacity:.92;margin-top:6px">Give a clue. Don't expose yourself.</div>
+    </div>
+    <div class="sec-title" style="font-size:17px">Clues from the table</div>
+    <div id="spyClues"></div>
+    <div class="sec-title" style="font-size:17px">Vote out the spy</div>
+    <div class="grid2" id="spyVotes"></div>
+    <div class="plate" id="spyResult" style="margin-top:14px;display:none"></div>
+    <button class="btn cy" id="spyNextBtn" style="margin-top:14px;display:none" onclick="spyNewRound()"><span class="shine"></span>New Round</button>
+  </div>
+</section>
+
+<section class="screen nopad" id="gWolf">
+  <div class="band" style="background:linear-gradient(150deg,#2A0B4F,#7C3AED);padding-bottom:28px">
+    <div class="bimg" style="background-image:url('https://images.pexels.com/photos/41430340/pexels-photo-41430340.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940');opacity:.22"></div>
+    <div class="row" style="position:relative;z-index:2">
+      <button class="iconbtn lite" onclick="go('homeScreen')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div style="flex:1"><div class="caps" style="opacity:.9">Zaylo play</div><div style="font-family:'Fredoka';font-size:22px;font-weight:600" class="glow-text">Space Werewolf</div></div>
+      <button class="coinpill" style="background:rgba(255,255,255,.2)"><span class="coin-dot"></span><span class="coin-val tab-num">500</span></button>
+    </div>
+    <div class="row" style="position:relative;z-index:2;margin-top:12px;gap:9px">
+      <div class="chip" style="background:rgba(255,255,255,.22);color:#fff">Stage <b id="wolfStage" class="tab-num">1</b>/3</div>
+      <div class="chip" style="background:rgba(255,255,255,.22);color:#fff">Score <b id="wolfScore" class="tab-num">0</b></div>
+    </div>
+  </div>
+  <div class="gscreen" style="margin-top:-18px;background:#fff;border-radius:22px 22px 0 0;padding-top:18px">
+    <div class="plate dark">
+      <div class="caps" style="opacity:.7">Ship status</div>
+      <div style="font-family:'Fredoka';font-size:18px;font-weight:600;margin:5px 0 10px">Complete 3 crew tasks to unlock the meeting</div>
+      <div class="tprogress" style="background:rgba(255,255,255,.16)"><i id="wolfBar" style="width:0%"></i></div>
+    </div>
+    <div class="sec-title" style="font-size:17px">Crew tasks</div>
+    <div id="wolfTasks"></div>
+    <button class="btn pu" id="wolfMeetingBtn" style="margin-top:8px" disabled onclick="wolfMeeting()"><span class="shine"></span>🚨 Emergency Meeting</button>
+    <div id="wolfMeeting" style="display:none;margin-top:16px">
+      <div class="sec-title" style="font-size:17px">Suspect logs</div>
+      <div id="wolfSuspects"></div>
+    </div>
+    <div class="plate" id="wolfResult" style="margin-top:14px;display:none"></div>
+    <button class="btn cy" id="wolfNextBtn" style="margin-top:14px;display:none" onclick="wolfNew()"><span class="shine"></span>Play Again</button>
+  </div>
+</section>
+
+<section class="screen nopad" id="gLudo">
+  <div class="band" style="background:linear-gradient(150deg,#FF8A1E,#FF4D2D);padding-bottom:28px">
+    <div class="row">
+      <button class="iconbtn lite" onclick="go('homeScreen')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div style="flex:1"><div class="caps" style="opacity:.9">Zaylo play</div><div style="font-family:'Fredoka';font-size:22px;font-weight:600" class="glow-text">Ludo Race</div></div>
+      <button class="coinpill" style="background:rgba(255,255,255,.2)"><span class="coin-dot"></span><span class="coin-val tab-num">500</span></button>
+    </div>
+    <div class="row" style="position:relative;z-index:2;margin-top:12px;gap:9px">
+      <div class="chip" style="background:rgba(255,255,255,.22);color:#fff">Score <b id="ludoScore" class="tab-num">0</b></div>
+      <div class="chip" style="background:rgba(255,255,255,.22);color:#fff">Level <b id="ludoLevel" class="tab-num">1</b></div>
+    </div>
+  </div>
+  <div class="gscreen" style="margin-top:-18px;background:#fff;border-radius:22px 22px 0 0;padding-top:18px">
+    <div class="track" id="ludoTrack"></div>
+    <div class="row" style="gap:12px;margin:10px 0 14px">
+      <div class="plate" style="flex:1;text-align:center;border-color:#BBD3FF"><div class="caps" style="color:var(--bl1)">You · Blue</div><div class="bigscore tab-num" id="ludoYou">0</div></div>
+      <div class="dice" id="ludoDice">1</div>
+      <div class="plate" style="flex:1;text-align:center;border-color:#FFC6C6"><div class="caps" style="color:var(--or2)">Bot · Red</div><div class="bigscore tab-num" id="ludoBot">0</div></div>
+    </div>
+    <button class="btn cy" id="ludoRoll" onclick="ludoRoll()"><span class="shine"></span>🎲 Roll Dice (Space)</button>
+    <div class="plate" id="ludoResult" style="margin-top:14px;display:none"></div>
+    <button class="btn or" id="ludoRestart" style="margin-top:14px;display:none" onclick="ludoNew()"><span class="shine"></span>Restart Race</button>
+  </div>
+</section>
+
+<section class="screen nopad" id="gDraw">
+  <div class="band" style="background:linear-gradient(150deg,#22D07A,#0A7EA4);padding-bottom:28px">
+    <div class="row">
+      <button class="iconbtn lite" onclick="go('homeScreen')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div style="flex:1"><div class="caps" style="opacity:.9">Zaylo play</div><div style="font-family:'Fredoka';font-size:22px;font-weight:600" class="glow-text">Guess My Drawing</div></div>
+      <button class="coinpill" style="background:rgba(255,255,255,.2)"><span class="coin-dot"></span><span class="coin-val tab-num">500</span></button>
+    </div>
+  </div>
+  <div class="gscreen" style="margin-top:-18px;background:#fff;border-radius:22px 22px 0 0;padding-top:18px">
+    <div class="plate" style="margin-bottom:12px">
+      <div class="caps" style="color:var(--mut)">Your prompt</div>
+      <div style="font-family:'Fredoka';font-size:22px;font-weight:600;margin-top:4px">Draw a <span style="color:var(--cy2)">fruit</span> 🍎</div>
+    </div>
+    <canvas id="drawCanvas"></canvas>
+    <div class="row" style="gap:9px;margin:12px 0">
+      <div class="row" style="gap:7px;flex:1">
+        <button class="iconbtn" style="background:#0E1B2C" onclick="drawColor('#0E1B2C',this)"></button>
+        <button class="iconbtn" style="background:#FF3D7F" onclick="drawColor('#FF3D7F',this)"></button>
+        <button class="iconbtn" style="background:#FF8A1E" onclick="drawColor('#FF8A1E',this)"></button>
+        <button class="iconbtn" style="background:#22D07A" onclick="drawColor('#22D07A',this)"></button>
+        <button class="iconbtn" style="background:#00C2FF" onclick="drawColor('#00C2FF',this)"></button>
+      </div>
+      <button class="btn sm white" style="width:96px" onclick="drawClear()">Clear</button>
+    </div>
+    <div class="row" style="gap:9px">
+      <input class="field" id="drawGuess" placeholder="Type your guess…" onkeydown="if(event.key==='Enter')drawSubmit()" style="flex:1">
+      <button class="btn sm gr" style="width:110px" onclick="drawSubmit()">Guess</button>
+    </div>
+    <div class="plate" id="drawResult" style="margin-top:12px;display:none"></div>
+  </div>
+</section>
+
+<section class="screen nopad" id="gCard">
+  <div class="band" style="background:linear-gradient(150deg,#FF3D7F,#7C3AED);padding-bottom:28px">
+    <div class="row">
+      <button class="iconbtn lite" onclick="go('homeScreen')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div style="flex:1"><div class="caps" style="opacity:.9">Zaylo play</div><div style="font-family:'Fredoka';font-size:22px;font-weight:600" class="glow-text">Oh My Card</div></div>
+      <button class="coinpill" style="background:rgba(255,255,255,.2)"><span class="coin-dot"></span><span class="coin-val tab-num">500</span></button>
+    </div>
+    <div class="row" style="position:relative;z-index:2;margin-top:12px;gap:9px">
+      <div class="chip" style="background:rgba(255,255,255,.22);color:#fff">Score <b id="cardScore" class="tab-num">0</b></div>
+      <div class="chip" style="background:rgba(255,255,255,.22);color:#fff">Level <b id="cardLevel" class="tab-num">1</b></div>
+    </div>
+  </div>
+  <div class="gscreen" style="margin-top:-18px;background:#fff;border-radius:22px 22px 0 0;padding-top:18px">
+    <div class="plate center" style="margin-bottom:14px">
+      <div class="caps" style="color:var(--mut)">Bot hand</div>
+      <div class="row" style="justify-content:center;margin-top:9px">
+        <div class="ucard back" id="cardBotCount">5</div>
+        <div style="margin-left:12px;text-align:left">
+          <div style="font-family:'Fredoka';font-size:15px;font-weight:600">Bot's turn</div>
+          <div style="font-size:11.5px;color:var(--mut)" id="cardStatus">Match the colour or the number.</div>
+        </div>
+      </div>
+    </div>
+    <div class="row" style="justify-content:center;gap:14px;margin-bottom:16px">
+      <div>
+        <div class="caps center" style="color:var(--mut);margin-bottom:7px">Discard pile</div>
+        <div class="ucard" id="cardTop">R5</div>
+      </div>
+      <div>
+        <div class="caps center" style="color:var(--mut);margin-bottom:7px">Draw deck</div>
+        <button class="ucard back" onclick="cardDraw()">＋</button>
+      </div>
+    </div>
+    <div class="caps" style="color:var(--mut);margin-bottom:9px">Your hand — tap a card to play</div>
+    <div class="cardhand" id="cardHand"></div>
+    <div class="plate" id="cardResult" style="margin-top:14px;display:none"></div>
+    <button class="btn or" id="cardRestart" style="margin-top:14px;display:none" onclick="cardNew()"><span class="shine"></span>Deal New Hand</button>
+  </div>
+</section>
+
+<section class="screen nopad" id="gMic">
+  <div class="band" style="background:linear-gradient(150deg,#00C2FF,#1B1EFF);padding-bottom:28px">
+    <div class="row">
+      <button class="iconbtn lite" onclick="go('homeScreen')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div style="flex:1"><div class="caps" style="opacity:.9">Zaylo play</div><div style="font-family:'Fredoka';font-size:22px;font-weight:600" class="glow-text">Mic Grab</div></div>
+      <button class="coinpill" style="background:rgba(255,255,255,.2)"><span class="coin-dot"></span><span class="coin-val tab-num">500</span></button>
+    </div>
+    <div class="row" style="position:relative;z-index:2;margin-top:12px;gap:9px">
+      <div class="chip" style="background:rgba(255,255,255,.22);color:#fff">Question <b id="micIndex" class="tab-num">1</b>/5</div>
+      <div class="chip" style="background:rgba(255,255,255,.22);color:#fff">Score <b id="micScore" class="tab-num">0</b></div>
+    </div>
+  </div>
+  <div class="gscreen" style="margin-top:-18px;background:#fff;border-radius:22px 22px 0 0;padding-top:18px">
+    <div class="micq">
+      <div class="caps" style="color:var(--mut)">Fill in the lyric blank</div>
+      <div class="blank" id="micLine" style="margin:12px 0 4px">Shape of ___</div>
+      <div style="font-size:12px;color:var(--mut)" id="micHint">Hit the buzzer with the right word.</div>
+    </div>
+    <div style="margin-top:14px" id="micOptions"></div>
+    <button class="btn or" onclick="micBuzz()" style="margin-top:6px"><span class="shine"></span>🔔 Slam the Buzzer</button>
+    <div class="plate" id="micResult" style="margin-top:14px;display:none"></div>
+  </div>
+</section>
+
+<section class="screen nopad" id="gSurv">
+  <div class="band" style="background:linear-gradient(150deg,#B41616,#FF5A5A);padding-bottom:28px">
+    <div class="row">
+      <button class="iconbtn lite" onclick="go('homeScreen')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div style="flex:1"><div class="caps" style="opacity:.9">Zaylo play</div><div style="font-family:'Fredoka';font-size:22px;font-weight:600" class="glow-text">Survival Challenge</div></div>
+      <button class="coinpill" style="background:rgba(255,255,255,.2)"><span class="coin-dot"></span><span class="coin-val tab-num">500</span></button>
+    </div>
+    <div class="row" style="position:relative;z-index:2;margin-top:12px">
+      <div class="heartbar" id="survHearts"></div>
+      <div style="flex:1"></div>
+      <div class="chip" style="background:rgba(255,255,255,.22);color:#fff">Stage <b id="survStage" class="tab-num">1</b>/5</div>
+    </div>
+  </div>
+  <div class="gscreen" style="margin-top:-18px;background:#fff;border-radius:22px 22px 0 0;padding-top:18px">
+    <div class="plate" style="margin-bottom:13px">
+      <div class="caps" style="color:var(--or2)">Trap corridor</div>
+      <div style="font-family:'Fredoka';font-size:18px;font-weight:600;margin-top:5px" id="survMsg">Pick a door. Only one is safe.</div>
+      <div style="font-size:12px;color:var(--mut);margin-top:5px">Survive all 5 stages to bank the reward. The odds get worse each stage.</div>
+    </div>
+    <div class="grid2" id="survDoors" style="grid-template-columns:repeat(4,1fr);gap:9px"></div>
+    <div class="plate" id="survResult" style="margin-top:14px;display:none"></div>
+    <button class="btn or" id="survRestart" style="margin-top:14px;display:none" onclick="survNew()"><span class="shine"></span>Try Again</button>
+  </div>
+</section>
+
+<section class="screen nopad" id="gAlpaca">
+  <div class="band" style="background:linear-gradient(150deg,#FFD23F,#FF8A1E);padding-bottom:28px">
+    <div class="row">
+      <button class="iconbtn lite" onclick="go('homeScreen')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div style="flex:1"><div class="caps" style="opacity:.9">Zaylo play</div><div style="font-family:'Fredoka';font-size:22px;font-weight:600" class="glow-text">Crazy Alpaca</div></div>
+      <button class="coinpill" style="background:rgba(255,255,255,.2)"><span class="coin-dot"></span><span class="coin-val tab-num">500</span></button>
+    </div>
+    <div class="row" style="position:relative;z-index:2;margin-top:12px;gap:9px">
+      <div class="chip" style="background:rgba(255,255,255,.22);color:#fff">Score <b id="alpScore" class="tab-num">0</b>/10</div>
+      <div class="chip" style="background:rgba(255,255,255,.22);color:#fff">Level <b id="alpLevel" class="tab-num">1</b></div>
+      <div class="chip" style="background:rgba(255,255,255,.22);color:#fff">Best <b id="alpBest" class="tab-num">0</b></div>
+    </div>
+  </div>
+  <div class="gscreen" style="margin-top:-18px;background:#fff;border-radius:22px 22px 0 0;padding-top:18px">
+    <canvas id="alpacaCanvas"></canvas>
+    <div class="row" style="gap:10px;margin-top:13px">
+      <button class="btn cy" style="flex:1" onclick="alpacaJump()"><span class="shine"></span>⬆ Jump (Space / Tap)</button>
+      <button class="btn white" style="width:110px" onclick="alpacaNew()">Restart</button>
+    </div>
+    <div class="plate" style="margin-top:13px">
+      <div class="caps" style="color:var(--mut)">How to play</div>
+      <div style="font-size:13px;line-height:1.65;margin-top:6px">
+        Tap the canvas, press <b>Space</b> or <b>↑</b> to jump the cacti. Every 3 points raises the level and the desert speeds up.
+        Reach <b>10 points</b> to win <b>+30 coins</b>.
+      </div>
+    </div>
+    <div class="plate" id="alpResult" style="margin-top:13px;display:none"></div>
+  </div>
+</section>
+
+<!-- ============================ BOTTOM NAV ============================ -->
+<nav class="nav" id="bottomNav">
+  <button class="navb on" data-nav="homeScreen" onclick="go('homeScreen')">
+    <div class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><rect x="2.6" y="7" width="18.8" height="11.4" rx="4.4"/><path d="M7 11v3M5.5 12.5h3M15.6 12h.01M18 13.6h.01"/></svg></div>
+    <span>Zaylo play</span>
+  </button>
+  <button class="navb" data-nav="voiceScreen" onclick="go('voiceScreen')">
+    <div class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></div>
+    <span>Voice</span>
+  </button>
+  <button class="navb" data-nav="chatsScreen" onclick="go('chatsScreen')">
+    <div class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M20.5 12c0 4.1-3.8 7.4-8.5 7.4-1 0-2-.15-2.9-.42L4 20.5l1.6-3.5A7 7 0 0 1 3.5 12C3.5 7.9 7.3 4.6 12 4.6s8.5 3.3 8.5 7.4z"/></svg></div>
+    <span>Chats</span>
+  </button>
+  <button class="navb" data-nav="discoverScreen" onclick="go('discoverScreen')">
+    <div class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="12" r="8.6"/><path d="M15.4 8.6l-2 5-5 2 2-5z"/></svg></div>
+    <span>Discover</span>
+  </button>
+  <button class="navb" data-nav="meScreen" onclick="go('meScreen')">
+    <div class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="8.4" r="3.7"/><path d="M4.9 20c.9-3.5 3.7-5.5 7.1-5.5s6.2 2 7.1 5.5"/></svg></div>
+    <span>Me</span>
+  </button>
+</nav>
+
+<!-- ============================ MODALS ============================ -->
+<div class="modal" id="helpModal"><div class="mbox">
+  <div class="mhead"><h3>How Zaylo play works</h3><button class="mclose" onclick="closeModal('helpModal')">✕</button></div>
+  <div style="font-size:13.5px;line-height:1.75;color:var(--mut)">
+    <p style="margin-bottom:10px"><b style="color:var(--ink)">1. Sign in</b> — Real Google (Gmail), Phone Number OTP (+91), or Guest ID powered by Firebase Auth.</p>
+    <p style="margin-bottom:10px"><b style="color:var(--ink)">2. Play games</b> — nine party games on the Games tab. Winning pays coins and XP.</p>
+    <p style="margin-bottom:10px"><b style="color:var(--ink)">3. Join a voice room</b> — sit on any open mic seat, chat live, and send gifts. Repeated gifts build COMBOs.</p>
+    <p><b style="color:var(--ink)">4. Level up</b> — finish Tasks to raise activeness, open chests, and grow your Charm.</p>
+  </div>
+  <button class="btn cy" style="margin-top:16px" onclick="closeModal('helpModal')">Got it</button>
+</div></div>
+
+<div class="modal" id="termsModal"><div class="mbox">
+  <div class="mhead"><h3>Terms of Service</h3><button class="mclose" onclick="closeModal('termsModal')">✕</button></div>
+  <div style="font-size:13px;line-height:1.8;color:var(--mut)">
+    <p style="margin-bottom:9px">Welcome to Zaylo play. By using Zaylo play you agree to be kind on voice, to never share account credentials, and to accept that coins, gifts and Charm hold no cash value.</p>
+    <p style="margin-bottom:9px">Rooms are moderated by their hosts. A host may close a room at any time. Gifts sent in a room are final.</p>
+    <p>Zaylo play is provided as a party entertainment service. Version 1.0.</p>
+  </div>
+  <button class="btn dark" style="margin-top:16px" onclick="closeModal('termsModal')">Close</button>
+</div></div>
+
+<div class="modal" id="privacyModal"><div class="mbox">
+  <div class="mhead"><h3>Privacy Policy</h3><button class="mclose" onclick="closeModal('privacyModal')">✕</button></div>
+  <div style="font-size:13px;line-height:1.8;color:var(--mut)">
+    <p style="margin-bottom:9px">Zaylo play stores your display name, avatar, UID, coins, XP, Charm, claimed tasks and shop items in your browser's local storage only.</p>
+    <p style="margin-bottom:9px">Microphone access is only requested when you unmute a seat. We never record room audio.</p>
+    <p>You can wipe everything at any time from Settings, or by logging out.</p>
+  </div>
+  <button class="btn dark" style="margin-top:16px" onclick="closeModal('privacyModal')">Close</button>
+</div></div>
+
+<div class="modal" id="otpModal"><div class="mbox">
+  <div class="mhead"><h3>Phone OTP Sign in</h3><button class="mclose" onclick="closeModal('otpModal')">✕</button></div>
+  <div id="otpStep1">
+    <p style="font-size:13px;color:var(--mut);line-height:1.6">Enter your 10-digit Indian mobile number to receive a real SMS OTP via Firebase.</p>
+    <label class="lb">Mobile Number</label>
+    <div class="row" style="gap:8px">
+      <div class="field" style="width:74px;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none">+91</div>
+      <input class="field tab-num" id="phoneInput" placeholder="9876543210" maxlength="10" inputmode="numeric" style="flex:1;letter-spacing:.08em">
+    </div>
+    <div id="recaptcha-container" style="margin-top:10px"></div>
+    <button class="btn cy" id="sendOtpBtn" style="margin-top:14px" onclick="sendPhoneOtp()"><span class="shine"></span>Send OTP</button>
+  </div>
+  <div id="otpStep2" style="display:none">
+    <p style="font-size:13px;color:var(--mut);line-height:1.6">Enter the 6-digit OTP sent to <b id="otpSentTo" style="color:var(--cy2)"></b>.</p>
+    <label class="lb">6-digit OTP</label>
+    <input class="field tab-num" id="otpInput" placeholder="• • • • • •" maxlength="6" inputmode="numeric" style="letter-spacing:.35em;font-size:21px;text-align:center;font-family:'Fredoka'">
+    <button class="btn cy" id="verifyOtpBtn" style="margin-top:14px" onclick="verifyOtp()"><span class="shine"></span>Verify &amp; Continue</button>
+    <button class="btn white sm" style="margin-top:8px" onclick="resetOtpStep()">Change number</button>
+  </div>
+  <div id="otpError" style="color:#D9202C;font-size:12px;margin-top:10px;display:none;line-height:1.5"></div>
+</div></div>
+
+<div class="modal" id="dailyModal"><div class="mbox">
+  <div class="mhead"><h3>Daily Login Rewards</h3><button class="mclose" onclick="closeModal('dailyModal')">✕</button></div>
+  <div class="caps" style="color:var(--mut);margin-bottom:12px">Check in every day to fill the week</div>
+  <div class="grid2" id="dailyGrid" style="grid-template-columns:repeat(4,1fr)"></div>
+  <button class="btn or" style="margin-top:16px" id="dailyClaimBtn" onclick="claimDaily()"><span class="shine"></span>Claim Today's Reward</button>
+</div></div>
+
+<div class="modal" id="rankingModal"><div class="mbox">
+  <div class="mhead"><h3>Weekly Ranking</h3><button class="mclose" onclick="closeModal('rankingModal')">✕</button></div>
+  <div id="rankingList"></div>
+  <button class="btn cy" style="margin-top:14px" onclick="closeModal('rankingModal')">Back to games</button>
+</div></div>
+
+<div class="modal" id="friendsModal"><div class="mbox">
+  <div class="mhead"><h3>Friends online</h3><button class="mclose" onclick="closeModal('friendsModal')">✕</button></div>
+  <div id="friendsList"></div>
+  <button class="btn cy" style="margin-top:14px" onclick="closeModal('friendsModal');go('voiceScreen')">Find a voice room</button>
+</div></div>
+
+<div class="modal" id="visitorsModal"><div class="mbox">
+  <div class="mhead"><h3>Profile visitors</h3><button class="mclose" onclick="closeModal('visitorsModal')">✕</button></div>
+  <div id="visitorsList"></div>
+  <button class="btn dark" style="margin-top:14px" onclick="closeModal('visitorsModal')">Close</button>
+</div></div>
+
+<div class="modal" id="settingsModal"><div class="mbox">
+  <div class="mhead"><h3>Edit profile</h3><button class="mclose" onclick="closeModal('settingsModal')">✕</button></div>
+  <label class="lb">Display name</label>
+  <input class="field" id="editName" maxlength="16" placeholder="Your name">
+  <label class="lb">Choose avatar</label>
+  <div class="row" style="gap:9px;flex-wrap:wrap" id="avatarPicker"></div>
+  <button class="btn cy" style="margin-top:18px" onclick="saveProfile()"><span class="shine"></span>Save Changes</button>
+  <button class="btn white" style="margin-top:10px" onclick="toggleSound()" id="soundBtn2">Sound: ON</button>
+</div></div>
+
+<div class="modal" id="eventsModal"><div class="mbox">
+  <div class="mhead"><h3>Live events</h3><button class="mclose" onclick="closeModal('eventsModal')">✕</button></div>
+  <div class="card" style="background:linear-gradient(140deg,#EAF7FF,#fff);border-color:#BEE3FA;margin-bottom:10px">
+    <div class="caps" style="color:var(--cy2)">Ends in 2 days</div>
+    <div style="font-family:'Fredoka';font-size:17px;font-weight:600;margin:5px 0">Double Coins Weekend</div>
+    <div style="font-size:12.5px;color:var(--mut)">Every game win pays 2× coins in Zaylo play.</div>
+  </div>
+  <div class="card" style="background:linear-gradient(140deg,#FFF1E4,#fff);border-color:#FFD9B8;margin-bottom:10px">
+    <div class="caps" style="color:var(--or2)">Live now</div>
+    <div style="font-family:'Fredoka';font-size:17px;font-weight:600;margin:5px 0">Voice Room Party Night</div>
+    <div style="font-size:12.5px;color:var(--mut)">Host a 10-seat room and earn +100 house bonus.</div>
+  </div>
+  <div class="card" style="background:linear-gradient(140deg,#EFEBFF,#fff);border-color:#D9CEFF">
+    <div class="caps" style="color:#6D28D9">New</div>
+    <div style="font-family:'Fredoka';font-size:17px;font-weight:600;margin:5px 0">Dragon Gift Drop</div>
+    <div style="font-size:12.5px;color:var(--mut)">The 1000-coin Dragon now grants +250 Charm.</div>
+  </div>
+  <button class="btn cy" style="margin-top:14px" onclick="closeModal('eventsModal')">Close</button>
+</div></div>
+
+<div class="modal" id="gameRoomModal"><div class="mbox">
+  <div class="mhead"><h3>Game Room</h3><button class="mclose" onclick="closeModal('gameRoomModal')">✕</button></div>
+  <div style="font-size:13px;color:var(--mut);line-height:1.7;margin-bottom:12px">Open a private table and pull your friends in. Rooms currently live:</div>
+  <div class="card row" style="margin-bottom:9px"><div class="ic" style="width:42px;height:42px;border-radius:13px;background:#EAF7FF;display:flex;align-items:center;justify-content:center">🎲</div><div style="flex:1"><div style="font-weight:600;font-size:14px">Riya's Ludo Table</div><div style="font-size:11px;color:var(--mut)">2/4 players · open</div></div><button class="btn sm cy" style="width:72px" onclick="closeModal('gameRoomModal');startGame('ludo')">Join</button></div>
+  <div class="card row" style="margin-bottom:9px"><div class="ic" style="width:42px;height:42px;border-radius:13px;background:#F3EDFF;display:flex;align-items:center;justify-content:center">🃏</div><div style="flex:1"><div style="font-weight:600;font-size:14px">Kabir's Card Night</div><div style="font-size:11px;color:var(--mut)">3/4 players · open</div></div><button class="btn sm pu" style="width:72px" onclick="closeModal('gameRoomModal');startGame('card')">Join</button></div>
+  <button class="btn or" style="margin-top:8px" onclick="closeModal('gameRoomModal');toast('Your private game room is ready 🎉')"><span class="shine"></span>Create Private Room</button>
+</div></div>
+
+<div class="modal" id="shopModal"><div class="mbox">
+  <div class="mhead"><h3>Shop</h3><div class="coinpill"><span class="coin-dot"></span><span class="coin-val tab-num">500</span></div><button class="mclose" onclick="closeModal('shopModal')">✕</button></div>
+  <div class="grid2" id="shopGrid"></div>
+</div></div>
+
+<div class="modal" id="createRoomModal"><div class="mbox">
+  <div class="mhead"><h3>Create Voice Room</h3><button class="mclose" onclick="closeModal('createRoomModal')">✕</button></div>
+  <label class="lb">Room name</label>
+  <input class="field" id="newRoomName" maxlength="22" placeholder="e.g. Midnight Party">
+  <label class="lb">Category</label>
+  <div class="row" style="gap:8px;flex-wrap:wrap" id="newRoomCat">
+    <button class="chip on" onclick="pickCat(this)">Friends</button>
+    <button class="chip" onclick="pickCat(this)">Music</button>
+    <button class="chip" onclick="pickCat(this)">Game</button>
+  </div>
+  <div class="card" style="margin-top:14px;background:#F4F1FF;border-color:#D9CEFF">
+    <div class="caps" style="color:#6D28D9">Admin powers</div>
+    <div style="font-size:12.5px;color:var(--mut);line-height:1.7;margin-top:6px">As the host you can mute seats, sit anywhere, and <b>Close Room</b> at any moment.</div>
+  </div>
+  <button class="btn bl" style="margin-top:16px" onclick="createRoom()"><span class="shine"></span>Create &amp; Enter Room</button>
+</div></div>
+
+<div class="modal" id="playerModal"><div class="mbox">
+  <div class="mhead"><h3>Player Card</h3><button class="mclose" onclick="closeModal('playerModal')">✕</button></div>
+  <div class="center">
+    <img class="avatar lg" id="pmAvatar" style="margin:0 auto">
+    <div style="font-family:'Fredoka';font-size:23px;font-weight:600;margin-top:11px" id="pmName">Riya</div>
+    <div class="row" style="gap:8px;justify-content:center;margin-top:10px">
+      <span class="chip">UID <b class="tab-num" id="pmUid">000000</b></span>
+      <span class="chip" style="background:var(--yl);color:#7A4B00">💎 Charm <b class="tab-num" id="pmCharm">0</b></span>
+    </div>
+    <div class="card" style="margin-top:14px;text-align:left">
+      <div class="caps" style="color:var(--mut)">Seat stats</div>
+      <div class="row" style="justify-content:space-between;margin-top:9px;font-size:13px"><span style="color:var(--mut)">Time on mic</span><b id="pmTime">12 min</b></div>
+      <div class="row" style="justify-content:space-between;margin-top:7px;font-size:13px"><span style="color:var(--mut)">Gifts received</span><b id="pmGifts">0</b></div>
+      <div class="row" style="justify-content:space-between;margin-top:7px;font-size:13px"><span style="color:var(--mut)">Mic status</span><b id="pmMic">Unmuted</b></div>
+    </div>
+  </div>
+  <button class="btn pu" style="margin-top:16px" id="pmGiftBtn" onclick="giftFromPlayer()"><span class="shine"></span>Send Gift</button>
+  <button class="btn white" style="margin-top:10px" onclick="closeModal('playerModal')">Close</button>
+</div></div>
+
+<div class="modal" id="giftModal"><div class="mbox">
+  <div class="mhead"><h3>Gift Box</h3><div class="coinpill"><span class="coin-dot"></span><span class="coin-val tab-num">500</span></div><button class="mclose" onclick="closeModal('giftModal')">✕</button></div>
+  <label class="lb">Send to</label>
+  <select class="field" id="giftReceiver" style="appearance:none"></select>
+  <div class="scrollx" id="giftTabs" style="margin:12px 0 4px">
+    <button class="chip on" onclick="giftTab('all',this)">All</button>
+    <button class="chip" onclick="giftTab('low',this)">Under 50</button>
+    <button class="chip" onclick="giftTab('mid',this)">50–250</button>
+    <button class="chip" onclick="giftTab('high',this)">250+</button>
+  </div>
+  <div class="giftgrid" id="giftGrid"></div>
+  <div class="card row" style="margin-top:14px">
+    <div style="flex:1">
+      <div class="caps" style="color:var(--mut)">Selected gift</div>
+      <div style="font-family:'Fredoka';font-size:17px;font-weight:600;margin-top:3px" id="giftSelName">Rose</div>
+    </div>
+    <div class="row" style="gap:5px;font-family:'Fredoka';font-size:19px;font-weight:600">
+      <span class="coin-dot"></span><span id="giftSelPrice" class="tab-num">5</span>
+    </div>
+  </div>
+  <button class="btn pu" style="margin-top:12px" onclick="sendGift()"><span class="shine"></span>Send Gift</button>
+  <div class="center caps" style="color:var(--mut);margin-top:11px">Repeat a gift within 4s to build a COMBO</div>
+</div></div>
+
+<div class="modal" id="taskRewardModal"><div class="mbox">
+  <div class="mhead"><h3>Reward claimed!</h3><button class="mclose" onclick="closeModal('taskRewardModal')">✕</button></div>
+  <div class="center" id="taskRewardBody"></div>
+  <button class="btn gr" style="margin-top:16px" onclick="closeModal('taskRewardModal')">Awesome</button>
+</div></div>
+
+<div id="toast"></div>
+<div id="comboBanner">x2 COMBO!</div>
+<button id="sendAgain" onclick="sendAgain()">🔁 Send Again <b id="sendAgainN">x2</b></button>
+
+</div>
+
+<script>
+/* ==================================================================
+   ZAYLO PLAY — core engine
+   ================================================================== */
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+
+/* ---------------- storage ---------------- */
+const STORE_KEY = 'zaylo_play_v1';
+const DEFAULTS = {
+  name: 'Player', avatarHue: 190, coins: 500, xp: 0, charm: 0, uid: '',
+  firebaseUid: '', authProvider: '', email: '', phone: '', photoURL: '',
+  owned: [], tasksClaimed: [], dailyClaimed: [], sound: true, loggedIn: false,
+  invited: 3, inviteCoins: 150, inviteClaimed: false, best: 0, level: 1
+};
+let state = Object.assign({}, DEFAULTS);
+try{
+  const raw = localStorage.getItem(STORE_KEY);
+  if (raw) state = Object.assign({}, DEFAULTS, JSON.parse(raw));
+}catch(e){ state = Object.assign({}, DEFAULTS); }
+function save(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){} }
+
+/* ---------------- avatars (inline SVG, nothing can 404) ---------------- */
+const HUES = [190, 330, 25, 275, 150, 45, 215, 300, 15, 105];
+function av(name, hue){
+  hue = (hue === undefined ? 190 : hue);
+  const skin = ['#FFD9B8','#F7C69B','#E8B48A','#C98C60','#A96B45'][Math.abs(Math.round(hue/40)) % 5];
+  const bg = 'hsl(' + hue + ',78%,86%)';
+  const hair = 'hsl(' + hue + ',52%,38%)';
+  const svg =
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">' +
+    '<rect width="100" height="100" rx="50" fill="' + bg + '"/>' +
+    '<path d="M18 46c0-18 13-30 32-30s32 12 32 30v6H18z" fill="' + hair + '"/>' +
+    '<circle cx="50" cy="56" r="25" fill="' + skin + '"/>' +
+    '<path d="M25 44c2-15 12-24 25-24s23 9 25 24c-8-6-16-9-25-9s-17 3-25 9z" fill="' + hair + '"/>' +
+    '<circle cx="41" cy="55" r="3.6" fill="#20303F"/><circle cx="59" cy="55" r="3.6" fill="#20303F"/>' +
+    '<circle cx="42.4" cy="53.6" r="1.2" fill="#fff"/><circle cx="60.4" cy="53.6" r="1.2" fill="#fff"/>' +
+    '<path d="M43 67q7 6 14 0" stroke="#20303F" stroke-width="2.8" fill="none" stroke-linecap="round"/>' +
+    '<circle cx="33" cy="63" r="4" fill="#FF8FAE" opacity=".55"/><circle cx="67" cy="63" r="4" fill="#FF8FAE" opacity=".55"/>' +
+    '</svg>';
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+function myAvatarUrl(){
+  return (state.photoURL && /^https?:\/\//i.test(state.photoURL)) ? state.photoURL : av(state.name, state.avatarHue);
+}
+
+/* ---------------- unique UIDs, zero collisions ---------------- */
+const usedUids = {};
+let uidRegistry = {};
+try{ uidRegistry = JSON.parse(localStorage.getItem('zaylo_uids') || '{}'); }catch(e){ uidRegistry = {}; }
+Object.keys(uidRegistry).forEach(function(k){ usedUids[uidRegistry[k]] = 1; });
+function makeUid(key){
+  if (uidRegistry[key]) return uidRegistry[key];
+  let n;
+  do { n = String(Math.floor(100000 + Math.random() * 900000)); } while (usedUids[n]);
+  usedUids[n] = 1; uidRegistry[key] = n;
+  try{ localStorage.setItem('zaylo_uids', JSON.stringify(uidRegistry)); }catch(e){}
+  return n;
+}
+if (!state.uid){ state.uid = makeUid('user'); save(); }
+
+/* ---------------- players ---------------- */
+const PLAYERS = [
+  { key:'riya',  name:'Riya',  hue:330 },
+  { key:'kabir', name:'Kabir', hue:215 },
+  { key:'aarav', name:'Aarav', hue:25  },
+  { key:'neha',  name:'Neha',  hue:275 },
+  { key:'dev',   name:'Dev',   hue:150 },
+  { key:'maya',  name:'Maya',  hue:45  }
+];
+PLAYERS.forEach(function(p){ p.uid = makeUid(p.key); p.charm = 40 + Math.floor(Math.random() * 620); });
+function playerByKey(k){ if (k === 'me') return meObj(); return PLAYERS.filter(function(p){ return p.key === k; })[0]; }
+function meObj(){ return { key:'me', name: state.name, hue: state.avatarHue, uid: state.uid, charm: state.charm, me:true }; }
+
+/* ---------------- audio ---------------- */
+let actx = null;
+function tone(freq, dur, type, vol, delay){
+  try{
+    if (!state.sound) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!actx) actx = new AC();
+    if (actx.state === 'suspended') actx.resume();
+    const t = actx.currentTime + (delay || 0);
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol || 0.12, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(actx.destination);
+    o.start(t); o.stop(t + dur + 0.03);
+  }catch(e){}
+}
+const sfx = {
+  click: function(){ tone(680, 0.05, 'triangle', 0.11); },
+  login: function(){ [523, 659, 784, 1046].forEach(function(f, i){ tone(f, 0.15, 'triangle', 0.14, i * 0.085); }); },
+  coin:  function(){ [880, 1174, 1568].forEach(function(f, i){ tone(f, 0.09, 'square', 0.08, i * 0.055); }); },
+  gift:  function(){ [440, 660, 880, 1320].forEach(function(f, i){ tone(f, 0.13, 'sine', 0.13, i * 0.07); }); },
+  combo: function(){ [660, 880, 1108, 1320, 1760].forEach(function(f, i){ tone(f, 0.11, 'triangle', 0.12, i * 0.055); }); },
+  win:   function(){ [523, 659, 784, 1046, 1318].forEach(function(f, i){ tone(f, 0.17, 'triangle', 0.14, i * 0.1); }); },
+  lose:  function(){ [392, 330, 262].forEach(function(f, i){ tone(f, 0.22, 'sawtooth', 0.09, i * 0.12); }); },
+  buzz:  function(){ tone(190, 0.26, 'square', 0.11); }
+};
+function toggleSound(){
+  state.sound = !state.sound; save();
+  const b = $('#soundBtn2'); if (b) b.textContent = 'Sound: ' + (state.sound ? 'ON' : 'OFF');
+  const ic = $('#soundIcon');
+  if (ic) ic.innerHTML = state.sound
+    ? '<path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M16 9a4 4 0 0 1 0 6"/>'
+    : '<path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M17 9.5l4 5M21 9.5l-4 5"/>';
+  toast('Sound ' + (state.sound ? 'ON' : 'OFF'));
+}
+
+/* ---------------- toast ---------------- */
+let toastTimer = null;
+function toast(msg){
+  try{
+    const t = $('#toast'); if (!t) return;
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2100);
+  }catch(e){}
+}
+
+/* ---------------- screens & nav ---------------- */
+const TABS = ['homeScreen','voiceScreen','chatsScreen','discoverScreen','meScreen'];
+function go(id){
+  try{
+    sfx.click();
+    $$('.screen').forEach(function(s){ s.classList.remove('active'); });
+    const el = document.getElementById(id);
+    if (el) el.classList.add('active');
+    const nav = $('#bottomNav');
+    if (nav) nav.classList.toggle('hide', TABS.indexOf(id) === -1);
+    $$('.navb').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-nav') === id); });
+    window.scrollTo(0, 0);
+    if (id === 'meScreen') renderMe();
+    if (id === 'homeScreen') renderHome();
+    if (id === 'voiceScreen') renderRooms();
+    if (id === 'inviteScreen') renderInvite();
+  }catch(e){}
+}
+function openModal(id){
+  try{
+    const m = document.getElementById(id); if (!m) return;
+    m.classList.add('open');
+    if (id === 'dailyModal') renderDaily();
+    if (id === 'rankingModal') renderRanking();
+    if (id === 'friendsModal') renderFriends();
+    if (id === 'visitorsModal') renderVisitors();
+    if (id === 'settingsModal') renderSettings();
+    if (id === 'giftModal') renderGifts();
+  }catch(e){}
+}
+function closeModal(id){ const m = document.getElementById(id); if (m) m.classList.remove('open'); }
+document.addEventListener('click', function(e){
+  try{
+    const m = e.target;
+    if (m && m.classList && m.classList.contains('modal')) m.classList.remove('open');
+  }catch(err){}
+});
+
+/* ---------------- economy ---------------- */
+function setCoins(){
+  $$('.coin-val').forEach(function(n){ n.textContent = state.coins.toLocaleString(); });
+}
+function addCoins(n){
+  state.coins = Math.max(0, state.coins + n); save(); setCoins();
+  if (n > 0) sfx.coin();
+}
+function xpNeed(){ return 100 + ((state.level || 1) - 1) * 60; }
+function addXp(n){
+  state.xp += n;
+  var guard = 0;
+  while (state.xp >= xpNeed() && guard++ < 200){ state.xp -= xpNeed(); state.level = (state.level || 1) + 1; }
+  save();
+}
+function level(){ return state.level || 1; }
+function addCharm(n){ state.charm += n; save(); }
+
+function reward(title, coins, xp, charm){
+  addCoins(coins); addXp(xp); addCharm(charm || 0);
+  const b = $('#taskRewardBody');
+  if (b){
+    b.innerHTML = '<div style="font-size:52px">🎉</div>' +
+      '<div style="font-family:\'Fredoka\';font-size:22px;font-weight:600;margin:10px 0 4px">' + title + '</div>' +
+      '<div class="row" style="justify-content:center;gap:9px;margin-top:12px;flex-wrap:wrap">' +
+      '<span class="chip" style="background:#FFF3D6;color:#B07000">＋' + coins + ' coins</span>' +
+      '<span class="chip" style="background:#EAF7FF;color:#0A7EA4">＋' + xp + ' XP</span>' +
+      (charm ? '<span class="chip" style="background:#F3EDFF;color:#6D28D9">＋' + charm + ' Charm</span>' : '') +
+      '</div>';
+  }
+  openModal('taskRewardModal');
+  sfx.win();
+}
+
+/* ---------------- real Firebase Auth ---------------- */
+const firebaseConfig = {
+  apiKey: "AIzaSyCjT_8_1hhoMlpa7yZ2nCycdULz0bU-Jhw",
+  authDomain: "zaylo-play-4bbe1.firebaseapp.com",
+  projectId: "zaylo-play-4bbe1",
+  storageBucket: "zaylo-play-4bbe1.firebasestorage.app",
+  messagingSenderId: "130407843195",
+  appId: "1:130407843195:web:aebb542e32c47137d269de",
+  measurementId: "G-PFX8SSJ6NB"
+};
+let fbAuth = null;
+let confirmationResult = null;
+try{
+  if (window.firebase && firebase.initializeApp){
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    fbAuth = firebase.auth();
+  }
+}catch(e){ console.error('Firebase init error:', e); }
+
+function uid6FromFirebase(fbUid){
+  let hash = 0;
+  for (let i = 0; i < fbUid.length; i++){ hash = ((hash << 5) - hash) + fbUid.charCodeAt(i); hash |= 0; }
+  return String(100000 + (Math.abs(hash) % 900000));
+}
+
+function applyFirebaseUser(user, providerLabel){
+  if (!user) return;
+  const isAnon = !!user.isAnonymous;
+  state.loggedIn = true;
+  state.firebaseUid = user.uid || '';
+  state.authProvider = providerLabel || (isAnon ? 'guest' : (user.phoneNumber ? 'phone' : 'google'));
+  state.email = user.email || '';
+  state.phone = user.phoneNumber || '';
+  state.photoURL = user.photoURL || '';
+  state.uid = user.uid ? uid6FromFirebase(user.uid) : (state.uid || makeUid('user'));
+  if (user.displayName){
+    state.name = user.displayName;
+  } else if (user.phoneNumber){
+    if (!state.name || state.name === 'Player' || state.name.indexOf('Guest') === 0){
+      state.name = 'User ' + user.phoneNumber.slice(-4);
+    }
+  } else if (isAnon){
+    if (!state.name || state.name === 'Player'){
+      state.name = 'Guest ' + state.uid.slice(-4);
+    }
+  }
+  save();
+  closeModal('otpModal');
+  renderHome();
+  renderMe();
+  go('homeScreen');
+}
+
+function fbErrorMsg(err){
+  const code = (err && err.code) ? err.code : '';
+  if (code === 'auth/popup-closed-by-user') return 'Login popup band ho gaya. Dobara try karo.';
+  if (code === 'auth/unauthorized-domain') return 'Domain Firebase me authorized nahi hai. GitHub Pages URL par kholo.';
+  if (code === 'auth/invalid-phone-number') return 'Valid 10-digit Indian mobile number daalo.';
+  if (code === 'auth/too-many-requests') return 'Bahut baar try ho gaya. Thodi der baad koshish karo.';
+  if (code === 'auth/invalid-verification-code') return 'Galat OTP code. Dobara check karo.';
+  if (code === 'auth/code-expired') return 'OTP expire ho gaya. Naya OTP bhejo.';
+  if (code === 'auth/billing-not-enabled') return 'Real SMS OTP quota khatam / Blaze plan zaroori hai. Abhi Google ya Guest use karo.';
+  if (code === 'auth/operation-not-allowed') return 'Ye login provider Firebase Console me enabled nahi hai.';
+  return (err && err.message) ? err.message : 'Login error. Dobara try karo.';
+}
+
+function login(provider){
+  try{
+    if (!fbAuth){ toast('Firebase load nahi hua. Internet check karo.'); return; }
+    if (provider === 'facebook' || provider === 'x'){
+      toast('Abhi sirf Google, Phone OTP (+91), aur Guest ID live hain.');
+      return;
+    }
+    sfx.click();
+    if (provider === 'google'){
+      const gProvider = new firebase.auth.GoogleAuthProvider();
+      toast('Opening Google Sign-in…');
+      fbAuth.signInWithPopup(gProvider).then(function(res){
+        sfx.login();
+        applyFirebaseUser(res.user, 'google');
+        toast('Welcome ' + state.name + '! 🎉');
+      }).catch(function(err){
+        if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment')){
+          fbAuth.signInWithRedirect(gProvider).catch(function(e2){ toast(fbErrorMsg(e2)); });
+        } else {
+          toast(fbErrorMsg(err));
+        }
+      });
+      return;
+    }
+    if (provider === 'guest'){
+      toast('Creating real Guest ID…');
+      fbAuth.signInAnonymously().then(function(res){
+        sfx.login();
+        applyFirebaseUser(res.user, 'guest');
+        toast('Guest ID ready: UID ' + state.uid + ' 🎉');
+      }).catch(function(err){
+        toast(fbErrorMsg(err));
+      });
+      return;
+    }
+  }catch(e){ toast('Login failed. Try again.'); }
+}
+
+function showOtpError(msg){
+  const el = $('#otpError');
+  if (!el) return;
+  el.textContent = msg;
+  el.style.display = msg ? 'block' : 'none';
+}
+
+function resetOtpStep(){
+  confirmationResult = null;
+  $('#otpStep1').style.display = 'block';
+  $('#otpStep2').style.display = 'none';
+  $('#otpInput').value = '';
+  showOtpError('');
+}
+
+function sendPhoneOtp(){
+  try{
+    if (!fbAuth){ showOtpError('Firebase load nahi hua.'); return; }
+    const raw = ($('#phoneInput').value || '').replace(/\D/g, '');
+    if (raw.length !== 10){ showOtpError('10-digit Indian mobile number daalo.'); sfx.buzz(); return; }
+    const fullPhone = '+91' + raw;
+    const btn = $('#sendOtpBtn');
+    btn.disabled = true;
+    showOtpError('');
+    if (!window.recaptchaVerifier){
+      window.recaptchaVerifier = new firebase.auth.RecaptchaVerifier('recaptcha-container', {
+        size: 'invisible'
+      });
+    }
+    fbAuth.signInWithPhoneNumber(fullPhone, window.recaptchaVerifier).then(function(result){
+      confirmationResult = result;
+      $('#otpSentTo').textContent = fullPhone;
+      $('#otpStep1').style.display = 'none';
+      $('#otpStep2').style.display = 'block';
+      btn.disabled = false;
+      toast('OTP sent to ' + fullPhone + ' 📩');
+    }).catch(function(err){
+      btn.disabled = false;
+      showOtpError(fbErrorMsg(err));
+      sfx.buzz();
+      try{ window.recaptchaVerifier.clear(); window.recaptchaVerifier = null; }catch(e){}
+    });
+  }catch(e){ showOtpError('OTP send failed.'); }
+}
+
+function verifyOtp(){
+  try{
+    const code = ($('#otpInput').value || '').replace(/\D/g, '');
+    if (!confirmationResult){ showOtpError('Pehle OTP send karo.'); return; }
+    if (code.length !== 6){ showOtpError('6-digit OTP daalo.'); sfx.buzz(); return; }
+    const btn = $('#verifyOtpBtn');
+    btn.disabled = true;
+    showOtpError('');
+    confirmationResult.confirm(code).then(function(res){
+      btn.disabled = false;
+      sfx.login();
+      applyFirebaseUser(res.user, 'phone');
+      resetOtpStep();
+      toast('Phone verified! Welcome 🎉');
+    }).catch(function(err){
+      btn.disabled = false;
+      showOtpError(fbErrorMsg(err));
+      sfx.buzz();
+    });
+  }catch(e){ showOtpError('OTP verify failed.'); }
+}
+
+function logout(){
+  try{
+    sfx.click();
+    const finishLogout = function(){
+      state.loggedIn = false;
+      state.firebaseUid = '';
+      state.authProvider = '';
+      state.email = '';
+      state.phone = '';
+      state.photoURL = '';
+      save();
+      $$('.modal').forEach(function(m){ m.classList.remove('open'); });
+      $$('.screen').forEach(function(s){ s.classList.remove('active'); });
+      $('#loginScreen').classList.add('active');
+      $('#bottomNav').classList.add('hide');
+      window.scrollTo(0, 0);
+      toast('Logged out. See you soon!');
+    };
+    if (fbAuth){
+      fbAuth.signOut().then(finishLogout).catch(finishLogout);
+    } else {
+      finishLogout();
+    }
+  }catch(e){}
+}
+
+if (fbAuth){
+  fbAuth.getRedirectResult().then(function(res){
+    if (res && res.user){
+      sfx.login();
+      applyFirebaseUser(res.user, 'google');
+      toast('Welcome ' + state.name + '! 🎉');
+    }
+  }).catch(function(err){ if (err && err.code) toast(fbErrorMsg(err)); });
+
+  fbAuth.onAuthStateChanged(function(user){
+    if (user){
+      applyFirebaseUser(user, user.isAnonymous ? 'guest' : (user.phoneNumber ? 'phone' : 'google'));
+    }
+  });
+}
+
+/* ---------------- home ---------------- */
+const GAMES = [
+  { id:'ludo',  name:'Ludo Race',       sub:'Dice board',     em:'🎲', g:'linear-gradient(155deg,#FF9A32,#FF4D2D)' },
+  { id:'draw',  name:'Guess My Drawing',sub:'Sketch & guess', em:'🎨', g:'linear-gradient(155deg,#2BDD88,#0A7EA4)' },
+  { id:'card',  name:'Oh My Card',      sub:'UNO duel',       em:'🃏', g:'linear-gradient(155deg,#FF5C93,#7C3AED)' },
+  { id:'mic',   name:'Mic Grab',        sub:'Lyric buzzer',   em:'🎤', g:'linear-gradient(155deg,#37D2FF,#1B1EFF)' },
+  { id:'surv',  name:'Survival Challenge', sub:'Trap doors',  em:'🚪', g:'linear-gradient(155deg,#FF6B6B,#B41616)' },
+  { id:'alpaca',name:'Crazy Alpaca',    sub:'Jump runner',    em:'🦙', g:'linear-gradient(155deg,#FFD23F,#FF8A1E)' },
+  { id:'video', name:'Video Room',      sub:'Live party',     em:'📹', g:'linear-gradient(155deg,#4B63FF,#1B1EFF)' },
+  { id:'spy',   name:"Who's the Spy",   sub:'Word bluff',     em:'🕵️', g:'linear-gradient(155deg,#0FB5E8,#0B2A4A)' }
+];
+const GAME_IMGS = {
+  ludo:'https://images.pexels.com/photos/12752962/pexels-photo-12752962.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940',
+  draw:'https://images.pexels.com/photos/23363840/pexels-photo-23363840.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940',
+  card:'https://images.pexels.com/photos/5192503/pexels-photo-5192503.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940',
+  mic:'https://images.pexels.com/photos/11880865/pexels-photo-11880865.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940',
+  surv:'https://images.pexels.com/photos/41430340/pexels-photo-41430340.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940',
+  alpaca:'https://images.pexels.com/photos/5280905/pexels-photo-5280905.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940',
+  video:'https://images.pexels.com/photos/23363840/pexels-photo-23363840.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940',
+  spy:'https://images.pexels.com/photos/5743694/pexels-photo-5743694.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940'
+};
+function renderHome(){
+  try{
+    $('#homeName').textContent = state.name;
+    $('#homeAvatar').src = myAvatarUrl();
+    setCoins();
+    const grid = $('#gameGrid');
+    if (grid && !grid.dataset.done){
+      grid.innerHTML = GAMES.map(function(g){
+        return '<button class="tile" style="background:' + g.g + '" onclick="startGame(\'' + g.id + '\')">' +
+          '<div class="tilebg" style="background-image:url(\'' + GAME_IMGS[g.id] + '\')"></div>' +
+          '<div class="glow"></div><div class="em">' + g.em + '</div>' +
+          '<h4>' + g.name + '</h4><p>' + g.sub + '</p></button>';
+      }).join('');
+      grid.dataset.done = '1';
+    }
+    const ex = $('#exploreList');
+    if (ex && !ex.dataset.done){
+      ex.innerHTML = PLAYERS.slice(0, 5).map(function(p, i){
+        return '<div class="card row" style="margin-bottom:9px;padding:11px">' +
+          '<img class="avatar" src="' + av(p.name, p.hue) + '">' +
+          '<div style="flex:1"><div style="font-family:\'Fredoka\';font-size:15px;font-weight:600">' + p.name + '</div>' +
+          '<div class="caps" style="color:var(--gr2);margin-top:3px">● In Voice Room</div></div>' +
+          '<button class="btn sm cy" style="width:74px" onclick="joinFromExplore(\'' + p.key + '\')">Join</button></div>';
+      }).join('');
+      ex.dataset.done = '1';
+    }
+  }catch(e){}
+}
+function startGame(id){
+  try{
+    if (id === 'video'){ enterRoom('Video Party Room', 'Friends'); return; }
+    const map = { spy:'gSpy', wolf:'gWolf', ludo:'gLudo', draw:'gDraw', card:'gCard', mic:'gMic', surv:'gSurv', alpaca:'gAlpaca' };
+    const screenId = map[id];
+    if (!screenId) return;
+    go(screenId);
+    if (id === 'spy') spyNewRound();
+    if (id === 'wolf') wolfNew();
+    if (id === 'ludo') ludoNew();
+    if (id === 'draw') drawInit();
+    if (id === 'card') cardNew();
+    if (id === 'mic') micNew();
+    if (id === 'surv') survNew();
+    if (id === 'alpaca') alpacaNew();
+  }catch(e){}
+}
+function joinFromExplore(){ enterRoom('Neon Chill Lounge', 'Music'); }
+
+/* ---------------- daily rewards ---------------- */
+const DAILY = [50, 75, 100, 125, 160, 200, 999];
+function renderDaily(){
+  try{
+    const g = $('#dailyGrid');
+    g.innerHTML = DAILY.map(function(v, i){
+      const claimed = state.dailyClaimed.indexOf(i) !== -1;
+      const isMystery = i === 6;
+      return '<button class="gift" style="padding:12px 4px;' + (claimed ? 'opacity:.5' : '') + '" ' + (isMystery ? 'onclick="toast(\'Mystery gift unlocks on Day 7 🎁\')"' : '') + '>' +
+        '<div class="ge">' + (isMystery ? '🎁' : (claimed ? '✅' : '🪙')) + '</div>' +
+        '<div class="gn">Day ' + (i + 1) + '</div>' +
+        '<div class="gp">' + (isMystery ? 'Mystery' : '+' + v) + '</div></button>';
+    }).join('');
+    const today = state.dailyClaimed.length % 7;
+    const btn = $('#dailyClaimBtn');
+    const done = state.dailyClaimed.indexOf(today) !== -1;
+    btn.disabled = done;
+    btn.innerHTML = '<span class="shine"></span>' + (done ? 'Claimed — see you tomorrow' : 'Claim Day ' + (today + 1) + ' Reward');
+  }catch(e){}
+}
+function claimDaily(){
+  try{
+    const today = state.dailyClaimed.length % 7;
+    if (state.dailyClaimed.indexOf(today) !== -1) return;
+    state.dailyClaimed.push(today);
+    const v = DAILY[today];
+    addCoins(v === 999 ? 250 : v);
+    addXp(10);
+    save(); renderDaily();
+    toast(today === 6 ? 'Mystery gift opened: +250 coins!' : '+' + v + ' coins claimed!');
+  }catch(e){}
+}
+function openDaily(){ openModal('dailyModal'); }
+
+/* ---------------- ranking / friends / visitors ---------------- */
+function openRanking(){ openModal('rankingModal'); }
+function renderRanking(){
+  try{
+    const rows = PLAYERS.map(function(p){ return { name:p.name, hue:p.hue, score: 820 + Math.floor(Math.random() * 2600) }; });
+    rows.push({ name: state.name, hue: state.avatarHue, score: 640 + state.coins, me:true });
+    rows.sort(function(a, b){ return b.score - a.score; });
+    $('#rankingList').innerHTML = rows.map(function(r, i){
+      return '<div class="rowline"><div class="caps" style="width:24px;color:' + (i < 3 ? '#E08D00' : 'var(--mut)') + '">' + (i + 1) + '</div>' +
+        '<img class="avatar sm" src="' + av(r.name, r.hue) + '">' +
+        '<div style="flex:1"><div style="font-weight:600;font-size:14px">' + r.name + (r.me ? ' <span class="caps" style="color:var(--cy2)">You</span>' : '') + '</div></div>' +
+        '<div style="font-family:\'Fredoka\';font-weight:600" class="tab-num">' + r.score.toLocaleString() + '</div></div>';
+    }).join('');
+  }catch(e){}
+}
+function renderFriends(){
+  try{
+    $('#friendsList').innerHTML = PLAYERS.map(function(p){
+      return '<div class="rowline"><img class="avatar sm" src="' + av(p.name, p.hue) + '">' +
+        '<div style="flex:1"><div style="font-weight:600;font-size:14px">' + p.name + '</div>' +
+        '<div class="caps" style="color:var(--gr2);margin-top:2px">● Online · UID ' + p.uid + '</div></div>' +
+        '<button class="btn sm white" style="width:72px" onclick="toast(\'Wave sent to ' + p.name + ' 👋\')">Wave</button></div>';
+    }).join('');
+  }catch(e){}
+}
+function renderVisitors(){
+  try{
+    $('#visitorsList').innerHTML = PLAYERS.slice(0, 5).map(function(p, i){
+      return '<div class="rowline"><img class="avatar sm" src="' + av(p.name, p.hue) + '">' +
+        '<div style="flex:1"><div style="font-weight:600;font-size:14px">' + p.name + '</div>' +
+        '<div class="caps" style="color:var(--mut);margin-top:2px">Visited ' + (i + 1) + 'h ago</div></div>' +
+        '<div class="caps" style="color:var(--cy2)">View</div></div>';
+    }).join('');
+  }catch(e){}
+}
+
+/* ---------------- tasks ---------------- */
+const TASKS = {
+  daily: [
+    { id:'d1', ic:'🎮', bg:'#EAF7FF', t:'Play 1 party game', s:'Any game counts', c:60, x:20, a:10 },
+    { id:'d2', ic:'🎙️', bg:'#F3EDFF', t:'Join a voice room', s:'Sit on any mic seat', c:80, x:25, a:15 },
+    { id:'d3', ic:'🎁', bg:'#FFE9F1', t:'Send 1 gift', s:'Any gift, any receiver', c:100, x:30, a:20 },
+    { id:'d4', ic:'💬', bg:'#EAFBF2', t:'Say hello in chat', s:'Send 1 room message', c:50, x:15, a:10 },
+    { id:'d5', ic:'🔥', bg:'#FFF1E4', t:'Daily check-in', s:'Open the Daily Rewards', c:40, x:10, a:5 }
+  ],
+  growth: [
+    { id:'g1', ic:'🏆', bg:'#FFF6DA', t:'Win 3 games', s:'Any mode, no limits', c:220, x:60, a:25 },
+    { id:'g2', ic:'📈', bg:'#EAF7FF', t:'Reach Lv.3', s:'Keep earning XP', c:180, x:50, a:20 },
+    { id:'g3', ic:'💎', bg:'#EFEBFF', t:'Collect 100 Charm', s:'Gifts grow your Charm', c:200, x:55, a:22 },
+    { id:'g4', ic:'🛍️', bg:'#FFE9E4', t:'Buy 1 shop item', s:'Style your profile', c:150, x:40, a:18 }
+  ],
+  family: [
+    { id:'f1', ic:'👨‍👩‍👧', bg:'#EAFBF2', t:'Join a Family', s:'Discover tab → Family', c:120, x:35, a:15 },
+    { id:'f2', ic:'🎉', bg:'#FFE9F1', t:'Host a 10-seat room', s:'Fill every mic seat', c:260, x:70, a:30 },
+    { id:'f3', ic:'🤝', bg:'#EAF7FF', t:'Invite 1 friend', s:'Share code ZAYLO-7842', c:140, x:45, a:20 }
+  ]
+};
+let taskTabKey = 'daily';
+function taskTab(k, el){
+  try{
+    taskTabKey = k; sfx.click();
+    $$('#taskTabs .pillfilter').forEach(function(b){ b.classList.remove('on'); });
+    if (el) el.classList.add('on');
+    renderTasks();
+  }catch(e){}
+}
+function activeness(){
+  let total = 0;
+  Object.keys(TASKS).forEach(function(k){
+    TASKS[k].forEach(function(t){ if (state.tasksClaimed.indexOf(t.id) !== -1) total += t.a; });
+  });
+  return clamp(total, 0, 100);
+}
+function renderTasks(){
+  try{
+    const list = TASKS[taskTabKey] || [];
+    $('#taskList').innerHTML = list.map(function(t){
+      const done = state.tasksClaimed.indexOf(t.id) !== -1;
+      return '<div class="tcard"><div class="tic" style="background:' + t.bg + '">' + t.ic + '</div>' +
+        '<div style="flex:1"><h4>' + t.t + '</h4><p>' + t.s + ' · +' + t.c + ' coins · +' + t.x + ' XP</p></div>' +
+        '<button class="btn sm ' + (done ? 'white' : 'gr') + '" style="width:82px"' +
+        (done ? ' disabled' : ' onclick="claimTask(\'' + t.id + '\')"') + '>' + (done ? 'Done ✓' : 'Claim') + '</button></div>';
+    }).join('');
+    const a = activeness();
+    $('#actVal').textContent = a;
+    $('#actBar').style.width = a + '%';
+    $('#chestRow').innerHTML = [10, 40, 70, 100].map(function(m){
+      return '<div class="chest ' + (a >= m ? 'done' : '') + '"><div class="bx">' + (a >= m ? '🎁' : '🔒') + '</div><span>' + m + '</span></div>';
+    }).join('');
+  }catch(e){}
+}
+function claimTask(id){
+  try{
+    let found = null;
+    Object.keys(TASKS).forEach(function(k){ TASKS[k].forEach(function(t){ if (t.id === id) found = t; }); });
+    if (!found || state.tasksClaimed.indexOf(id) !== -1) return;
+    state.tasksClaimed.push(id); save();
+    reward(found.t, found.c, found.x, Math.round(found.a / 2));
+    renderTasks();
+  }catch(e){}
+}
+
+/* ---------------- chats / discover ---------------- */
+function renderChats(){
+  try{
+    const c = $('#chatList');
+    if (!c || c.dataset.done) return;
+    const msgs = [
+      { n:'Riya',  h:330, m:'That ludo finish was insane 😂', t:'2m' },
+      { n:'Kabir', h:215, m:'Join my card night at 9?', t:'14m' },
+      { n:'Neha',  h:275, m:'Sent you a Rose 🌹', t:'1h' },
+      { n:'Dev',   h:150, m:'Room is live, grab mic 3', t:'3h' },
+      { n:'Maya',  h:45,  m:'GG on the alpaca run!', t:'1d' },
+      { n:'Aarav', h:25,  m:'Where did you get that crown?', t:'2d' }
+    ];
+    c.innerHTML = msgs.map(function(m){
+      return '<div class="card row" style="margin-bottom:9px;padding:11px" onclick="toast(\'Chat with ' + m.n + ' opened 💬\')">' +
+        '<img class="avatar" src="' + av(m.n, m.h) + '">' +
+        '<div style="flex:1;min-width:0"><div class="row"><div style="font-family:\'Fredoka\';font-size:15px;font-weight:600;flex:1">' + m.n + '</div>' +
+        '<div class="caps" style="color:var(--mut)">' + m.t + '</div></div>' +
+        '<div style="font-size:12px;color:var(--mut);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + m.m + '</div></div></div>';
+    }).join('');
+    c.dataset.done = '1';
+  }catch(e){}
+}
+function renderDiscover(){
+  try{
+    const d = $('#discoverList');
+    if (!d || d.dataset.done) return;
+    const cards = [
+      { t:'Clan', s:'Neon Wolves · 48 members', d:'Top 3% this season. Clan wars every Saturday night.', em:'🐺', bg:'linear-gradient(140deg,#2A0B4F,#7C3AED)', img:GAME_IMGS.surv },
+      { t:'Family', s:'Chill House · 12 members', d:'A cosy family that hosts voice rooms every evening.', em:'🏡', bg:'linear-gradient(140deg,#0B8B55,#22D07A)', img:GAME_IMGS.draw },
+      { t:'Nearby', s:'23 players within 5 km', d:'Meet party people around you and start a local room.', em:'📍', bg:'linear-gradient(140deg,#FF8A1E,#FF4D2D)', img:GAME_IMGS.ludo },
+      { t:'Party Night', s:'Live now · 214 in rooms', d:'Jump into the biggest Zaylo play voice party of the week.', em:'🎉', bg:'linear-gradient(140deg,#FF3D7F,#7C3AED)', img:GAME_IMGS.video }
+    ];
+    d.innerHTML = cards.map(function(c){
+      return '<div class="banner" style="margin-bottom:11px;height:126px">' +
+        '<div class="bimg" style="background-image:url(\'' + c.img + '\')"></div>' +
+        '<div class="bgrad" style="background:' + c.bg + ';opacity:.88"></div>' +
+        '<div class="btxt"><div style="font-size:26px">' + c.em + '</div>' +
+        '<h3 style="font-size:20px;margin-top:4px">' + c.t + '</h3>' +
+        '<div class="kicker" style="margin:5px 0 4px">' + c.s + '</div>' +
+        '<div style="font-size:11.5px;opacity:.92;max-width:220px">' + c.d + '</div></div>' +
+        '<div class="go" onclick="toast(\'' + c.t + ' request sent ✨\')">Join</div></div>';
+    }).join('');
+    d.dataset.done = '1';
+  }catch(e){}
+}
+
+/* ---------------- me / profile ---------------- */
+function renderMe(){
+  try{
+    $('#meName').textContent = state.name;
+    $('#meAvatar').src = myAvatarUrl();
+    $('#meUid').textContent = state.uid;
+    $('#meCharm').textContent = state.charm;
+    $('#meLevel').textContent = level();
+    $('#meXp').textContent = state.xp;
+    $('#meXpNeed').textContent = xpNeed();
+    $('#meXpBar').style.width = clamp((state.xp / xpNeed()) * 100, 2, 100) + '%';
+    setCoins();
+  }catch(e){}
+}
+function copyUid(){
+  try{
+    const t = state.uid;
+    if (navigator.clipboard) navigator.clipboard.writeText(t).catch(function(){});
+    toast('UID ' + t + ' copied ⧉');
+    sfx.click();
+  }catch(e){}
+}
+function renderSettings(){
+  try{
+    $('#editName').value = state.name;
+    const p = $('#avatarPicker');
+    p.innerHTML = HUES.map(function(h, i){
+      return '<img class="avatar" data-hue="' + h + '" src="' + av('A' + i, h) + '" style="cursor:pointer;' +
+        (h === state.avatarHue ? 'outline:3px solid var(--cy);outline-offset:2px' : '') + '" onclick="pickAvatar(' + h + ',this)">';
+    }).join('');
+    $('#soundBtn2').textContent = 'Sound: ' + (state.sound ? 'ON' : 'OFF');
+  }catch(e){}
+}
+function pickAvatar(h, el){
+  try{
+    state.avatarHue = h; save();
+    $$('#avatarPicker img').forEach(function(i){ i.style.outline = 'none'; });
+    if (el){ el.style.outline = '3px solid var(--cy)'; el.style.outlineOffset = '2px'; }
+    sfx.click();
+  }catch(e){}
+}
+function saveProfile(){
+  try{
+    const v = ($('#editName').value || '').trim();
+    if (v.length > 0) state.name = v;
+    save(); closeModal('settingsModal'); renderMe(); renderHome();
+    toast('Profile updated ✓');
+    sfx.login();
+  }catch(e){}
+}
+
+/* ---------------- shop ---------------- */
+const SHOP = [
+  { n:'Cherry Ring',  p:120, em:'🍒', bg:'linear-gradient(155deg,#FF7B8F,#D9202C)' },
+  { n:'Sunny Ring',   p:180, em:'🌞', bg:'linear-gradient(155deg,#FFD24A,#FF8A1E)' },
+  { n:'Starry Frame', p:220, em:'⭐', bg:'linear-gradient(155deg,#7FE3FF,#0A7EA4)' },
+  { n:'Heart Ring',   p:300, em:'💗', bg:'linear-gradient(155deg,#FF6BA8,#7C3AED)' },
+  { n:'Royal Crown',  p:450, em:'👑', bg:'linear-gradient(155deg,#FFE07A,#B8860B)' },
+  { n:'VIP Badge',    p:600, em:'💎', bg:'linear-gradient(155deg,#5A74FF,#1B1EFF)' }
+];
+function openShop(){ openModal('shopModal'); renderShop(); }
+function renderShop(){
+  try{
+    $('#shopGrid').innerHTML = SHOP.map(function(s, i){
+      const owned = state.owned.indexOf(s.n) !== -1;
+      return '<button class="tile" style="background:' + s.bg + ';min-height:126px" onclick="buyItem(' + i + ')">' +
+        '<div class="glow"></div><div class="em">' + s.em + '</div><h4>' + s.n + '</h4>' +
+        '<p>' + (owned ? 'Owned ✓' : s.p + ' coins') + '</p></button>';
+    }).join('');
+    setCoins();
+  }catch(e){}
+}
+function buyItem(i){
+  try{
+    const s = SHOP[i];
+    if (state.owned.indexOf(s.n) !== -1){ toast(s.n + ' is already yours'); return; }
+    if (state.coins < s.p){ toast('Not enough coins — play a game to earn more!'); sfx.buzz(); return; }
+    addCoins(-s.p);
+    state.owned.push(s.n); addCharm(25); save();
+    renderShop();
+    toast(s.n + ' added to your collection ✨');
+    sfx.gift();
+  }catch(e){}
+}
+
+/* ---------------- invite ---------------- */
+function renderInvite(){
+  try{
+    $('#invitedCount').textContent = state.invited;
+    $('#invitedCoins').textContent = state.inviteCoins;
+    const btn = $('#inviteClaimBtn');
+    if (btn){
+      btn.disabled = state.inviteClaimed;
+      btn.innerHTML = '<span class="shine"></span>' + (state.inviteClaimed ? 'Bonus claimed ✓' : 'Claim +50 Bonus Coins');
+    }
+    const f = $('#inviteFriends');
+    if (f && !f.dataset.done){
+      f.innerHTML = PLAYERS.slice(0, 3).map(function(p){
+        return '<div class="rowline"><img class="avatar sm" src="' + av(p.name, p.hue) + '">' +
+          '<div style="flex:1"><div style="font-weight:600;font-size:14px">' + p.name + '</div>' +
+          '<div class="caps" style="color:var(--mut);margin-top:2px">Joined via ZAYLO-7842</div></div>' +
+          '<div class="caps" style="color:var(--or2)">+50</div></div>';
+      }).join('');
+      f.dataset.done = '1';
+    }
+  }catch(e){}
+}
+function copyCode(){
+  try{
+    if (navigator.clipboard) navigator.clipboard.writeText('ZAYLO-7842').catch(function(){});
+    toast('Invite code ZAYLO-7842 copied ⧉'); sfx.click();
+  }catch(e){}
+}
+function claimInvite(){
+  try{
+    if (state.inviteClaimed){ toast('Bonus already claimed'); return; }
+    state.inviteClaimed = true; state.invited += 1; state.inviteCoins += 50; save();
+    renderInvite(); addCoins(50); addXp(15);
+    toast('+50 bonus coins claimed 🎁');
+  }catch(e){}
+}
+
+/* ---------------- init ---------------- */
+function init(){
+  try{
+    renderHome(); renderMe(); renderChats(); renderDiscover(); renderTasks();
+    setCoins();
+    if (state.loggedIn){
+      $('#loginScreen').classList.remove('active');
+      $('#homeScreen').classList.add('active');
+      $('#bottomNav').classList.remove('hide');
+    } else {
+      $('#bottomNav').classList.add('hide');
+    }
+  }catch(e){}
+}
+window.addEventListener('DOMContentLoaded', init);
+
+/* keyboard: space = alpaca jump / ludo roll when those screens are open */
+document.addEventListener('keydown', function(e){
+  try{
+    if (e.code === 'Space' || e.key === ' '){
+      const alp = $('#gAlpaca'), ludo = $('#gLudo');
+      if (alp && alp.classList.contains('active')){ e.preventDefault(); alpacaJump(); }
+      else if (ludo && ludo.classList.contains('active')){ e.preventDefault(); ludoRoll(); }
+    }
+    if (e.key === 'ArrowUp'){
+      const alp = $('#gAlpaca');
+      if (alp && alp.classList.contains('active')){ e.preventDefault(); alpacaJump(); }
+    }
+    if (e.key === 'Escape'){ $$('.modal').forEach(function(m){ m.classList.remove('open'); }); }
+  }catch(err){}
+});
+
+/* ============ module placeholders (replaced below) ============ */
+/* ==================== WHO'S THE SPY ==================== */
+const SPY_SETS = [
+  { word:'PIZZA',  bad:'BURGER',  clues:['Italian, round and baked blazing hot','You argue over the final slice','It arrives in a square cardboard box'], badClue:'Something you grab at a food truck' },
+  { word:'BEACH',  bad:'DESERT',  clues:['You hear waves instead of traffic','Sunscreen is basically mandatory','Sand ends up in every bag you own'], badClue:'Very hot, very dry, no water' },
+  { word:'GUITAR', bad:'PIANO',   clues:['You carry it on your back','Six of something, usually','You can strum it around a campfire'], badClue:'It has lots of black and white keys' },
+  { word:'COFFEE', bad:'TEA',     clues:['It smells better than it tastes','Baristas get my name wrong daily','It is the reason mornings work'], badClue:'Older people drink it with honey' },
+  { word:'ROCKET', bad:'PLANET',  clues:['It leaves from a launch pad','It goes up very, very fast','Three, two, one — then it flies'], badClue:'It spins around a star' }
+];
+let spy = { round:1, score:0, set:SPY_SETS[0], spyKey:'', voted:false };
+
+function spyNewRound(){
+  try{
+    spy.voted = false;
+    const s = SPY_SETS[(spy.round - 1) % SPY_SETS.length];
+    spy.set = s;
+    const trio = [PLAYERS[0], PLAYERS[1], PLAYERS[2]];
+    spy.spyKey = (Math.random() < 0.28) ? 'me' : trio[Math.floor(Math.random() * 3)].key;
+    const iAmSpy = spy.spyKey === 'me';
+
+    $('#spyRound').textContent = spy.round;
+    $('#spyScore').textContent = spy.score;
+    $('#spyLevel').textContent = 1 + Math.floor(spy.score / 60);
+
+    $('#spyWord').textContent = iAmSpy ? 'YOU ARE THE SPY' : s.word;
+    $('#spyWordCard').style.background = iAmSpy
+      ? 'linear-gradient(150deg,#FF6B6B,#B41616)'
+      : 'linear-gradient(150deg,#37D2FF,#0A7EA4)';
+    $('#spyWordCard').querySelector('.caps').textContent = iAmSpy ? 'Your role tonight' : 'Your secret word';
+
+    $('#spyClues').innerHTML = trio.map(function(p, i){
+      const clue = (p.key === spy.spyKey) ? s.badClue : s.clues[i % s.clues.length];
+      return '<div class="clue"><img class="avatar sm" src="' + av(p.name, p.hue) + '">' +
+        '<div style="flex:1"><div class="caps" style="color:var(--mut)">' + p.name + '</div>' +
+        '<div style="font-size:13.5px;font-weight:500;margin-top:2px">“' + clue + '”</div></div></div>';
+    }).join('');
+
+    $('#spyVotes').innerHTML = trio.map(function(p){
+      return '<button class="btn sm white" id="spyVote_' + p.key + '" onclick="spyVote(\'' + p.key + '\')">' + p.name + '</button>';
+    }).join('');
+
+    $('#spyResult').style.display = 'none';
+    $('#spyNextBtn').style.display = 'none';
+  }catch(e){}
+}
+function spyVote(key){
+  try{
+    if (spy.voted) return;
+    spy.voted = true;
+    const win = key === spy.spyKey;
+    const spyName = spy.spyKey === 'me' ? 'You' : playerByKey(spy.spyKey).name;
+    if (win){ spy.score += 30; addCoins(30); addXp(12); sfx.win(); }
+    else { sfx.lose(); }
+    $('#spyScore').textContent = spy.score;
+    const r = $('#spyResult');
+    r.style.display = 'block';
+    r.style.borderColor = win ? '#8FE3B8' : '#FFC6C6';
+    r.innerHTML = '<div class="caps" style="color:' + (win ? 'var(--gr2)' : '#C31A1A') + '">' + (win ? 'Correct!' : 'Wrong guess') + '</div>' +
+      '<div style="font-family:\'Fredoka\';font-size:19px;font-weight:600;margin:7px 0 5px">The spy was ' + spyName + '</div>' +
+      '<div style="font-size:13px;color:var(--mut);line-height:1.6">Secret word: <b style="color:var(--ink)">' + spy.set.word + '</b> · Spy word: <b style="color:var(--ink)">' + spy.set.bad + '</b><br>' +
+      (win ? 'Nice read on the table — +30 coins, +12 XP.' : 'The spy slipped past you this round.') + '</div>';
+    $('#spyNextBtn').style.display = 'flex';
+    $$('#spyVotes button').forEach(function(b){ b.disabled = true; });
+  }catch(e){}
+}
+function spyNewRoundAdvance(){}
+/* ==================== SPACE WEREWOLF ==================== */
+const WOLF_TASKS = [
+  { n:'Fix Wires',   d:'Reconnect the red and blue cables in the panel', em:'🔌', need:4 },
+  { n:'Fuel Ship',   d:'Hold the nozzle until the tank is full',         em:'⛽', need:5 },
+  { n:'Scan ID',     d:'Swipe every crew badge through the reader',      em:'🛂', need:3 }
+];
+const WOLF_LOGS = {
+  riya:  { ok:'Riya was in Medbay signing cargo manifests', bad:'Riya was seen leaving the reactor corridor alone' },
+  kabir: { ok:'Kabir spent the shift calibrating the nav deck', bad:'Kabir disabled a camera before the blackout' },
+  aarav: { ok:'Aarav was refuelling the port thruster outside', bad:'Aarav lied about his route on the log' },
+  neha:  { ok:'Neha was on comms the entire time', bad:'Neha was standing right beside the sabotaged vent' }
+};
+let wolf = { done:[0,0,0], impostor:'kabir', over:false };
+
+function wolfNew(){
+  try{
+    wolf = { done:[0,0,0], impostor:['riya','kabir','aarav','neha'][Math.floor(Math.random() * 4)], over:false };
+    $('#wolfStage').textContent = 1;
+    $('#wolfScore').textContent = 0;
+    $('#wolfBar').style.width = '0%';
+    $('#wolfMeetingBtn').disabled = true;
+    $('#wolfMeeting').style.display = 'none';
+    $('#wolfResult').style.display = 'none';
+    $('#wolfNextBtn').style.display = 'none';
+    $('#wolfTasks').innerHTML = WOLF_TASKS.map(function(t, i){
+      return '<div class="tcard"><div class="tic" style="background:#F3EDFF">' + t.em + '</div>' +
+        '<div style="flex:1"><h4>' + t.n + '</h4><p>' + t.d + '</p>' +
+        '<div class="tprogress" style="height:9px;margin-top:8px;background:#E7EDF5"><i id="wolfT' + i + '" style="width:0%;background:linear-gradient(90deg,#9257FF,#6D28D9)"></i></div></div>' +
+        '<button class="btn sm pu" style="width:70px" id="wolfBtn' + i + '" onclick="wolfWork(' + i + ')">Work</button></div>';
+    }).join('');
+    $('#wolfSuspects').innerHTML = ['riya','kabir','aarav','neha'].map(function(k){
+      const p = playerByKey(k);
+      return '<div class="tcard" id="wolfS_' + k + '"><div class="tic" style="background:#EAF7FF;padding:0;overflow:hidden">' +
+        '<img class="avatar" style="width:100%;height:100%;border-radius:11px" src="' + av(p.name, p.hue) + '"></div>' +
+        '<div style="flex:1"><h4>' + p.name + '</h4><p id="wolfLog_' + k + '">Awaiting review of the ship log…</p></div>' +
+        '<button class="btn sm" style="width:72px;background:linear-gradient(180deg,#FF6B6B,#C31A1A);color:#fff" onclick="wolfEject(\'' + k + '\')">Eject</button></div>';
+    }).join('');
+  }catch(e){}
+}
+function wolfWork(i){
+  try{
+    if (wolf.over) return;
+    const t = WOLF_TASKS[i];
+    if (wolf.done[i] >= t.need) return;
+    wolf.done[i]++;
+    const pct = (wolf.done[i] / t.need) * 100;
+    const bar = $('#wolfT' + i); if (bar) bar.style.width = pct + '%';
+    tone(420 + wolf.done[i] * 60, 0.07, 'triangle', 0.1);
+    if (wolf.done[i] >= t.need){
+      const b = $('#wolfBtn' + i); if (b){ b.textContent = 'Done ✓'; b.disabled = true; }
+    }
+    const total = wolf.done[0] + wolf.done[1] + wolf.done[2];
+    const all = WOLF_TASKS.reduce(function(a, t2){ return a + t2.need; }, 0);
+    $('#wolfBar').style.width = ((total / all) * 100) + '%';
+    $('#wolfStage').textContent = Math.min(3, 1 + Math.floor((total / all) * 3));
+    if (total >= all){
+      $('#wolfMeetingBtn').disabled = false;
+      $('#wolfMeeting').style.display = 'block';
+      ['riya','kabir','aarav','neha'].forEach(function(k){
+        const el = $('#wolfLog_' + k);
+        if (el) el.textContent = WOLF_LOGS[k][k === wolf.impostor ? 'bad' : 'ok'];
+      });
+      toast('All tasks complete — hold the emergency meeting 🚨');
+    }
+  }catch(e){}
+}
+function wolfMeeting(){
+  try{
+    $('#wolfMeeting').style.display = 'block';
+    sfx.buzz();
+    toast('Emergency meeting! Read the logs and eject.');
+  }catch(e){}
+}
+function wolfEject(key){
+  try{
+    if (wolf.over) return;
+    const win = key === wolf.impostor;
+    wolf.over = true;
+    const p = playerByKey(key);
+    const imp = playerByKey(wolf.impostor);
+    if (win){ addCoins(40); addXp(15); $('#wolfScore').textContent = 40; sfx.win(); }
+    else { sfx.lose(); }
+    const r = $('#wolfResult');
+    r.style.display = 'block';
+    r.style.borderColor = win ? '#8FE3B8' : '#FFC6C6';
+    r.innerHTML = '<div class="caps" style="color:' + (win ? 'var(--gr2)' : '#C31A1A') + '">' + (win ? 'Impostor caught!' : 'Wrong eject') + '</div>' +
+      '<div style="font-family:\'Fredoka\';font-size:19px;font-weight:600;margin:7px 0 5px">' + imp.name + ' was the Impostor</div>' +
+      '<div style="font-size:13px;color:var(--mut);line-height:1.6">' +
+      (win ? 'The crew is safe. +40 coins, +15 XP.' : 'You ejected ' + p.name + ', an innocent crewmate.') + '</div>';
+    $('#wolfNextBtn').style.display = 'flex';
+  }catch(e){}
+}
+/* ==================== LUDO RACE ==================== */
+let ludo = { you:0, bot:0, rolling:false, over:false, score:0 };
+function ludoNew(){
+  try{
+    ludo = { you:0, bot:0, rolling:false, over:false, score:0 };
+    $('#ludoYou').textContent = 0;
+    $('#ludoBot').textContent = 0;
+    $('#ludoScore').textContent = 0;
+    $('#ludoLevel').textContent = 1;
+    $('#ludoResult').style.display = 'none';
+    $('#ludoRestart').style.display = 'none';
+    $('#ludoRoll').disabled = false;
+    ludoRenderTrack();
+  }catch(e){}
+}
+function ludoRenderTrack(){
+  try{
+    let html = '';
+    for (let i = 0; i <= 20; i++){
+      let cls = 'step';
+      if (i === 20) cls += ' fin';
+      if (ludo.you === i && i < 20) cls += ' on-you';
+      else if (ludo.bot === i && i < 20) cls += ' on-bot';
+      html += '<div class="' + cls + '">' + (i === 20 ? '👑' : (ludo.you === i ? '🔵' : (ludo.bot === i ? '🔴' : (i + 1)))) + '</div>';
+    }
+    $('#ludoTrack').innerHTML = html;
+  }catch(e){}
+}
+function ludoRoll(){
+  try{
+    if (ludo.rolling || ludo.over) return;
+    ludo.rolling = true;
+    const d = $('#ludoDice');
+    d.classList.remove('rolling'); void d.offsetWidth; d.classList.add('rolling');
+    sfx.click();
+    const moves = 1 + Math.floor(Math.random() * 6);
+    let ticks = 0;
+    const spin = setInterval(function(){
+      d.textContent = 1 + Math.floor(Math.random() * 6);
+      if (++ticks > 6){
+        clearInterval(spin);
+        d.textContent = moves;
+        ludo.you = Math.min(20, ludo.you + moves);
+        const botMove = 1 + Math.floor(Math.random() * (5 + Math.min(2, Math.floor(ludo.you / 7))));
+        ludo.bot = Math.min(20, ludo.bot + botMove);
+        $('#ludoYou').textContent = ludo.you;
+        $('#ludoBot').textContent = ludo.bot;
+        ludo.score += moves * 5;
+        $('#ludoScore').textContent = ludo.score;
+        $('#ludoLevel').textContent = 1 + Math.floor(ludo.you / 6);
+        ludoRenderTrack();
+        if (ludo.you >= 20 || ludo.bot >= 20){
+          ludo.over = true;
+          const win = ludo.you >= 20;
+          const r = $('#ludoResult');
+          r.style.display = 'block';
+          r.style.borderColor = win ? '#8FE3B8' : '#FFC6C6';
+          r.innerHTML = '<div class="caps" style="color:' + (win ? 'var(--gr2)' : '#C31A1A') + '">' + (win ? 'You win the race!' : 'Bot reached the crown') + '</div>' +
+            '<div style="font-family:\'Fredoka\';font-size:19px;font-weight:600;margin:7px 0 5px">' + (win ? '+40 coins · +18 XP' : 'So close — try again') + '</div>' +
+            '<div style="font-size:13px;color:var(--mut)">Final: You ' + ludo.you + ' · Bot ' + ludo.bot + ' steps of 20.</div>';
+          if (win){ addCoins(40); addXp(18); sfx.win(); } else { sfx.lose(); }
+          $('#ludoRoll').disabled = true;
+          $('#ludoRestart').style.display = 'flex';
+        } else {
+          ludo.rolling = false;
+        }
+      }
+    }, 70);
+  }catch(e){}
+}
+/* ==================== GUESS MY DRAWING ==================== */
+let dCtx = null, dDrawing = false, dCol = '#0E1B2C', dReady = false;
+function drawInit(){
+  try{
+    const c = $('#drawCanvas'); if (!c) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = c.clientWidth || 300, h = 260;
+    c.width = w * dpr; c.height = h * dpr;
+    dCtx = c.getContext('2d');
+    dCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    dCtx.lineCap = 'round'; dCtx.lineJoin = 'round'; dCtx.lineWidth = 6;
+    if (!dReady){
+      dReady = true;
+      const pos = function(e){
+        const r = c.getBoundingClientRect();
+        return { x: e.clientX - r.left, y: e.clientY - r.top };
+      };
+      c.addEventListener('pointerdown', function(e){
+        e.preventDefault();
+        const p = pos(e); dDrawing = true;
+        dCtx.beginPath(); dCtx.moveTo(p.x, p.y);
+      });
+      c.addEventListener('pointermove', function(e){
+        if (!dDrawing) return;
+        e.preventDefault();
+        const p = pos(e);
+        dCtx.lineTo(p.x, p.y); dCtx.stroke();
+      });
+      ['pointerup','pointerleave','pointercancel'].forEach(function(ev){
+        c.addEventListener(ev, function(){ dDrawing = false; });
+      });
+    }
+    $('#drawResult').style.display = 'none';
+  }catch(e){}
+}
+function drawColor(col, el){
+  try{
+    dCol = col;
+    if (dCtx) dCtx.strokeStyle = col;
+    sfx.click();
+  }catch(e){}
+}
+function drawClear(){
+  try{
+    const c = $('#drawCanvas');
+    if (dCtx && c) dCtx.clearRect(0, 0, c.width, c.height);
+    sfx.click();
+  }catch(e){}
+}
+function drawSubmit(){
+  try{
+    const v = ($('#drawGuess').value || '').trim().toLowerCase();
+    const r = $('#drawResult');
+    r.style.display = 'block';
+    if (v.indexOf('fruit') !== -1 || v.indexOf('apple') !== -1){
+      r.style.borderColor = '#8FE3B8';
+      r.innerHTML = '<div class="caps" style="color:var(--gr2)">Correct!</div>' +
+        '<div style="font-family:\'Fredoka\';font-size:19px;font-weight:600;margin:7px 0 5px">It was a fruit — +20 coins</div>' +
+        '<div style="font-size:13px;color:var(--mut)">Art skills AND guessing skills. +10 XP.</div>';
+      addCoins(20); addXp(10); sfx.win();
+    } else if (v.length === 0){
+      r.style.borderColor = 'var(--line)';
+      r.innerHTML = '<div style="font-size:13px;color:var(--mut)">Type a guess first — the answer is a kind of <b>fruit</b>.</div>';
+    } else {
+      r.style.borderColor = '#FFC6C6';
+      r.innerHTML = '<div class="caps" style="color:#C31A1A">Not quite</div>' +
+        '<div style="font-family:\'Fredoka\';font-size:18px;font-weight:600;margin:7px 0 5px">Try again!</div>' +
+        '<div style="font-size:13px;color:var(--mut)">Hint: it is a very common fruit 🍎</div>';
+      sfx.buzz();
+    }
+    $('#drawGuess').value = '';
+  }catch(e){}
+}
+/* ==================== OH MY CARD ==================== */
+const CC = ['red','yellow','green','blue'];
+const CLABEL = { red:'R', yellow:'Y', green:'G', blue:'B' };
+let card = { hand:[], bot:[], top:null, over:false, busy:false };
+function newCard(){ return { c: CC[Math.floor(Math.random() * 4)], n: Math.floor(Math.random() * 10) }; }
+function cardEl(cd){ return '<div class="ucard ' + cd.c + '">' + CLABEL[cd.c] + cd.n + '</div>'; }
+function canPlay(cd){ return cd.c === card.top.c || cd.n === card.top.n; }
+function cardNew(){
+  try{
+    card = { hand:[], bot:[], top:null, over:false, busy:false };
+    for (let i = 0; i < 5; i++){ card.hand.push(newCard()); card.bot.push(newCard()); }
+    card.top = newCard();
+    $('#cardScore').textContent = '0';
+    $('#cardLevel').textContent = '1';
+    $('#cardResult').style.display = 'none';
+    $('#cardRestart').style.display = 'none';
+    $('#cardStatus').textContent = 'Match the colour or the number.';
+    cardRender();
+  }catch(e){}
+}
+function cardRender(){
+  try{
+    $('#cardTop').className = 'ucard ' + card.top.c;
+    $('#cardTop').textContent = CLABEL[card.top.c] + card.top.n;
+    $('#cardBotCount').textContent = card.bot.length;
+    $('#cardHand').innerHTML = card.hand.map(function(cd, i){
+      return '<button class="ucard ' + cd.c + '" onclick="cardPlay(' + i + ')">' + CLABEL[cd.c] + cd.n + '</button>';
+    }).join('');
+    $('#cardScore').textContent = (5 - card.bot.length) * 25;
+    $('#cardLevel').textContent = 1 + Math.max(0, 5 - card.bot.length);
+  }catch(e){}
+}
+function cardPlay(i){
+  try{
+    if (card.over || card.busy) return;
+    const cd = card.hand[i];
+    if (!canPlay(cd)){ $('#cardStatus').textContent = 'That card does not match — try another.'; sfx.buzz(); return; }
+    card.hand.splice(i, 1);
+    card.top = cd;
+    tone(560, 0.09, 'triangle', 0.12);
+    if (card.hand.length === 0){
+      card.over = true;
+      cardRender();
+      const r = $('#cardResult');
+      r.style.display = 'block'; r.style.borderColor = '#8FE3B8';
+      r.innerHTML = '<div class="caps" style="color:var(--gr2)">You played your last card</div>' +
+        '<div style="font-family:\'Fredoka\';font-size:19px;font-weight:600;margin:7px 0 5px">You win! +35 coins</div>' +
+        '<div style="font-size:13px;color:var(--mut)">Bot still holds ' + card.bot.length + ' cards. +15 XP.</div>';
+      addCoins(35); addXp(15); sfx.win();
+      $('#cardRestart').style.display = 'flex';
+      return;
+    }
+    cardRender();
+    cardBotTurn();
+  }catch(e){}
+}
+function cardDraw(){
+  try{
+    if (card.over || card.busy) return;
+    card.hand.push(newCard());
+    $('#cardStatus').textContent = 'You drew a card. Now the bot plays.';
+    tone(320, 0.08, 'triangle', 0.1);
+    cardRender(); cardBotTurn();
+  }catch(e){}
+}
+function cardBotTurn(){
+  try{
+    card.busy = true;
+    $('#cardStatus').textContent = 'Bot is thinking…';
+    setTimeout(function(){
+      try{
+        const idx = card.bot.findIndex(canPlay);
+        if (idx !== -1){
+          const cd = card.bot.splice(idx, 1)[0];
+          card.top = cd;
+          tone(220, 0.11, 'sawtooth', 0.09);
+          $('#cardStatus').textContent = 'Bot played ' + CLABEL[cd.c] + cd.n + '.';
+        } else {
+          card.bot.push(newCard());
+          $('#cardStatus').textContent = 'Bot had no match and drew a card.';
+        }
+        card.busy = false;
+        cardRender();
+        if (card.bot.length === 0){
+          card.over = true;
+          const r = $('#cardResult');
+          r.style.display = 'block'; r.style.borderColor = '#FFC6C6';
+          r.innerHTML = '<div class="caps" style="color:#C31A1A">Bot went out first</div>' +
+            '<div style="font-family:\'Fredoka\';font-size:19px;font-weight:600;margin:7px 0 5px">You still have ' + card.hand.length + ' cards</div>' +
+            '<div style="font-size:13px;color:var(--mut)">Deal a new hand and try again.</div>';
+          sfx.lose();
+          $('#cardRestart').style.display = 'flex';
+        }
+      }catch(e){}
+    }, 720);
+  }catch(e){}
+}
+/* ==================== MIC GRAB ==================== */
+const MIC_Q = [
+  { line:'Shape of ___', ans:'You', opts:['Me','You','Us','Them'], hint:'Ed Sheeran, 2017' },
+  { line:'Hello, it\'s ___', ans:'Me', opts:['You','Him','Me','Her'], hint:'Adele says hi' },
+  { line:'I will always ___ you', ans:'Love', opts:['Hate','Love','Call','Know'], hint:'Queen, and a promise' },
+  { line:'Cause baby you\'re a ___work', ans:'Fire', opts:['Dream','Fire','Star','Night'], hint:'Katy Perry, Fourth of July' },
+  { line:'Just a small town ___', ans:'Girl', opts:['Boy','Girl','Man','Star'], hint:'Journey, on and on' }
+];
+let mic = { i:0, pick:-1, score:0, answered:false };
+function micNew(){
+  try{
+    mic = { i:0, pick:-1, score:0, answered:false };
+    $('#micIndex').textContent = 1;
+    $('#micScore').textContent = 0;
+    $('#micResult').style.display = 'none';
+    micRender();
+  }catch(e){}
+}
+function micRender(){
+  try{
+    const q = MIC_Q[mic.i];
+    if (!q) return;
+    $('#micLine').textContent = q.line.replace('___', '_____');
+    $('#micHint').textContent = q.hint;
+    $('#micIndex').textContent = mic.i + 1;
+    $('#micScore').textContent = mic.score;
+    $('#micOptions').innerHTML = q.opts.map(function(o, i){
+      return '<button class="optbtn" id="micOpt' + i + '" onclick="micPick(' + i + ')">' + o + '</button>';
+    }).join('');
+    mic.pick = -1; mic.answered = false;
+  }catch(e){}
+}
+function micPick(i){
+  try{
+    mic.pick = i;
+    $$('#micOptions .optbtn').forEach(function(b, j){ b.style.borderColor = (i === j ? 'var(--cy)' : 'var(--line)'); });
+    sfx.click();
+  }catch(e){}
+}
+function micBuzz(){
+  try{
+    if (mic.answered) return;
+    if (mic.pick === -1){ toast('Pick an answer first, then slam the buzzer!'); sfx.buzz(); return; }
+    mic.answered = true;
+    const q = MIC_Q[mic.i];
+    const chosen = q.opts[mic.pick];
+    const right = chosen === q.ans;
+    $$('#micOptions .optbtn').forEach(function(b, j){
+      if (q.opts[j] === q.ans) b.classList.add('right');
+      else if (j === mic.pick) b.classList.add('wrong');
+    });
+    const r = $('#micResult');
+    r.style.display = 'block';
+    r.style.borderColor = right ? '#8FE3B8' : '#FFC6C6';
+    if (right){
+      mic.score += 25;
+      addCoins(25); addXp(8); sfx.win();
+      r.innerHTML = '<div class="caps" style="color:var(--gr2)">Correct lyric!</div>' +
+        '<div style="font-family:\'Fredoka\';font-size:19px;font-weight:600;margin:7px 0 5px">+25 coins on the buzzer</div>';
+    } else {
+      sfx.buzz();
+      r.innerHTML = '<div class="caps" style="color:#C31A1A">Wrong word</div>' +
+        '<div style="font-family:\'Fredoka\';font-size:19px;font-weight:600;margin:7px 0 5px">The answer was “' + q.ans + '”</div>';
+    }
+    $('#micScore').textContent = mic.score;
+    setTimeout(function(){
+      try{
+        mic.i++;
+        if (mic.i >= MIC_Q.length){
+          mic.i = 0;
+          r.innerHTML += '<div style="font-size:13px;color:var(--mut);margin-top:8px">Round complete — starting a fresh set of lyrics.</div>';
+        }
+        micRender();
+      }catch(e){}
+    }, 1500);
+  }catch(e){}
+}
+/* ==================== SURVIVAL CHALLENGE ==================== */
+let surv = { stage:1, hearts:3, over:false, busy:false };
+function survNew(){
+  try{
+    surv = { stage:1, hearts:3, over:false, busy:false };
+    $('#survStage').textContent = 1;
+    $('#survResult').style.display = 'none';
+    $('#survRestart').style.display = 'none';
+    $('#survMsg').textContent = 'Pick a door. Only one is safe.';
+    survRender();
+  }catch(e){}
+}
+function survRender(){
+  try{
+    $('#survHearts').innerHTML = [0,1,2].map(function(i){
+      return '<span class="heart ' + (i < surv.hearts ? '' : 'off') + '">❤️</span>';
+    }).join('');
+    $('#survDoors').innerHTML = [0,1,2,3].map(function(i){
+      return '<button class="door" id="door' + i + '" onclick="survPick(' + i + ')">' + (i + 1) + '</button>';
+    }).join('');
+  }catch(e){}
+}
+function survPick(i){
+  try{
+    if (surv.over || surv.busy) return;
+    surv.busy = true;
+    const safe = Math.floor(Math.random() * 4);
+    const el = $('#door' + i);
+    const safeEl = $('#door' + safe);
+    if (i === safe){
+      if (el){ el.classList.add('safe'); el.innerHTML = '✅'; }
+      tone(660, 0.16, 'triangle', 0.14);
+      if (surv.stage >= 5){
+        surv.over = true;
+        addCoins(45); addXp(20);
+        const r = $('#survResult');
+        r.style.display = 'block'; r.style.borderColor = '#8FE3B8';
+        r.innerHTML = '<div class="caps" style="color:var(--gr2)">You survived all 5 stages</div>' +
+          '<div style="font-family:\'Fredoka\';font-size:20px;font-weight:600;margin:7px 0 5px">+45 coins · +20 XP</div>' +
+          '<div style="font-size:13px;color:var(--mut)">The trap corridor is behind you. Legendary run.</div>';
+        sfx.win();
+        $('#survRestart').style.display = 'flex';
+      } else {
+        surv.stage++;
+        $('#survStage').textContent = surv.stage;
+        $('#survMsg').textContent = 'Safe! Stage ' + surv.stage + ' — the odds just got worse.';
+        setTimeout(function(){ surv.busy = false; survRender(); }, 850);
+      }
+    } else {
+      if (el){ el.classList.add('trap'); el.innerHTML = '💀'; }
+      if (safeEl){ safeEl.classList.add('safe'); safeEl.innerHTML = '✅'; }
+      surv.hearts--;
+      sfx.buzz();
+      $('#survHearts').innerHTML = [0,1,2].map(function(k){
+        return '<span class="heart ' + (k < surv.hearts ? '' : 'off') + '">❤️</span>';
+      }).join('');
+      if (surv.hearts <= 0){
+        surv.over = true;
+        const r = $('#survResult');
+        r.style.display = 'block'; r.style.borderColor = '#FFC6C6';
+        r.innerHTML = '<div class="caps" style="color:#C31A1A">You ran out of hearts</div>' +
+          '<div style="font-family:\'Fredoka\';font-size:20px;font-weight:600;margin:7px 0 5px">Trapped at stage ' + surv.stage + '</div>' +
+          '<div style="font-size:13px;color:var(--mut)">The safe door is highlighted. Try again and read the room.</div>';
+        $('#survRestart').style.display = 'flex';
+      } else {
+        $('#survMsg').textContent = 'Trap! ' + surv.hearts + ' heart' + (surv.hearts === 1 ? '' : 's') + ' left. Choose again.';
+        setTimeout(function(){ surv.busy = false; survRender(); }, 1000);
+      }
+    }
+  }catch(e){}
+}
+/* ==================== CRAZY ALPACA ==================== */
+let alp = null;
+function alpacaNew(){
+  try{
+    const c = $('#alpacaCanvas'); if (!c) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = c.clientWidth || 320, h = c.clientHeight || 230;
+    c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+    const ctx = c.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (alp && alp.raf) cancelAnimationFrame(alp.raf);
+    alp = { ctx:ctx, w:w, h:h, ground:h - 48, y:0, vy:0, airborne:false, obs:[], score:0,
+            level:1, speed:3.1, next:150, over:false, raf:0, tick:0, best:state.best || 0 };
+    $('#alpScore').textContent = '0';
+    $('#alpLevel').textContent = '1';
+    $('#alpBest').textContent = alp.best;
+    $('#alpResult').style.display = 'none';
+    alp.raf = requestAnimationFrame(alpLoop);
+  }catch(e){}
+}
+function alpacaJump(){
+  try{
+    if (!alp || alp.over || alp.airborne) return;
+    alp.vy = -11.2; alp.airborne = true;
+    tone(520, 0.09, 'triangle', 0.11);
+  }catch(e){}
+}
+function alpLoop(){
+  try{
+    if (!alp) return;
+    const ctx = alp.ctx, w = alp.w, h = alp.h, g = alp.ground;
+    /* sky */
+    const sky = ctx.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, '#7FE3FF'); sky.addColorStop(0.62, '#C8F1FF');
+    sky.addColorStop(0.625, '#FFE9A8'); sky.addColorStop(1, '#FFD87A');
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
+    /* sun + clouds */
+    ctx.fillStyle = 'rgba(255,255,255,.75)';
+    ctx.beginPath(); ctx.arc(w - 58, 38, 22, 0, Math.PI * 2); ctx.fill();
+    for (let i = 0; i < 3; i++){
+      const cx = ((alp.tick * 0.35) + i * 130) % (w + 120) - 60;
+      ctx.beginPath(); ctx.arc(cx, 62 + i * 15, 17, 0, Math.PI * 2);
+      ctx.arc(cx + 20, 58 + i * 15, 13, 0, Math.PI * 2);
+      ctx.arc(cx - 20, 60 + i * 15, 12, 0, Math.PI * 2); ctx.fill();
+    }
+    /* ground line */
+    ctx.fillStyle = '#E8A93A'; ctx.fillRect(0, g + 32, w, 3);
+    ctx.fillStyle = '#D98F2B';
+    for (let i = 0; i < 12; i++){
+      const dx = ((alp.tick * alp.speed) + i * 46) % (w + 46) - 23;
+      ctx.fillRect(dx, g + 42, 18, 3);
+    }
+
+    if (!alp.over){
+      alp.tick += 1;
+      alp.vy += 0.62;
+      alp.y += alp.vy;
+      if (alp.y >= 0){ alp.y = 0; alp.vy = 0; alp.airborne = false; }
+      alp.next -= alp.speed;
+      if (alp.next <= 0){
+        const tall = 30 + Math.random() * 30;
+        alp.obs.push({ x: w + 20, w: 16 + Math.random() * 12, h: tall, passed:false });
+        alp.next = 190 + Math.random() * 220;
+      }
+      alp.obs.forEach(function(o){ o.x -= alp.speed; });
+      alp.obs = alp.obs.filter(function(o){ return o.x > -70; });
+      alp.obs.forEach(function(o){
+        if (!o.passed && o.x + o.w < 46){
+          o.passed = true;
+          alp.score++;
+          alp.level = 1 + Math.floor(alp.score / 3);
+          alp.speed = 3.1 + alp.level * 0.95;
+          $('#alpScore').textContent = alp.score;
+          $('#alpLevel').textContent = alp.level;
+          tone(700 + alp.score * 30, 0.07, 'square', 0.09);
+          if (alp.score > alp.best){ alp.best = alp.score; state.best = alp.score; save(); $('#alpBest').textContent = alp.best; }
+          if (alp.score >= 10){
+            alp.over = true;
+            addCoins(30); addXp(14);
+            const r = $('#alpResult');
+            r.style.display = 'block'; r.style.borderColor = '#8FE3B8';
+            r.innerHTML = '<div class="caps" style="color:var(--gr2)">Score 10 reached</div>' +
+              '<div style="font-family:\'Fredoka\';font-size:20px;font-weight:600;margin:7px 0 5px">Alpaca champion! +30 coins</div>' +
+              '<div style="font-size:13px;color:var(--mut)">Best run: ' + alp.best + ' · Level reached: ' + alp.level + '</div>';
+            sfx.win();
+          }
+        }
+      });
+      /* collision */
+      const ax = 46, aw = 36, atop = g + alp.y - 44;
+      alp.obs.forEach(function(o){
+        const otop = g - o.h;
+        if (ax < o.x + o.w && ax + aw > o.x && atop + 44 > otop){
+          alp.over = true;
+          sfx.lose();
+          const r = $('#alpResult');
+          r.style.display = 'block'; r.style.borderColor = '#FFC6C6';
+          r.innerHTML = '<div class="caps" style="color:#C31A1A">Ouch — cactus hit</div>' +
+            '<div style="font-family:\'Fredoka\';font-size:20px;font-weight:600;margin:7px 0 5px">Score ' + alp.score + ' · Best ' + alp.best + '</div>' +
+            '<div style="font-size:13px;color:var(--mut)">Press Space or tap Jump to run it back.</div>';
+        }
+      });
+    }
+
+    /* cacti */
+    alp.obs.forEach(function(o){
+      const otop = g - o.h;
+      ctx.fillStyle = '#2FA45C';
+      ctx.fillRect(o.x, otop, o.w, o.h);
+      ctx.fillStyle = '#24904E';
+      ctx.fillRect(o.x - 8, otop + o.h * 0.32, 8, 7);
+      ctx.fillRect(o.x + o.w, otop + o.h * 0.5, 8, 7);
+      ctx.fillStyle = '#1F7F45';
+      ctx.fillRect(o.x + o.w * 0.36, otop + 6, 3, o.h - 8);
+    });
+
+    /* alpaca */
+    const by = g + alp.y;
+    ctx.fillStyle = '#F2E4C7';
+    ctx.fillRect(46, by - 34, 36, 24);                       /* body */
+    ctx.fillRect(72, by - 56, 12, 26);                       /* neck */
+    ctx.fillRect(66, by - 66, 22, 15);                       /* head */
+    ctx.fillRect(70, by - 74, 5, 10);                        /* ear */
+    ctx.fillRect(79, by - 74, 5, 10);                        /* ear */
+    ctx.fillRect(48, by - 10, 7, 12);                        /* legs */
+    ctx.fillRect(70, by - 10, 7, 12);
+    ctx.fillStyle = '#E2CDA6';
+    ctx.fillRect(46, by - 22, 36, 6);
+    ctx.fillStyle = '#20303F';
+    ctx.fillRect(82, by - 61, 4, 4);                         /* eye */
+    ctx.fillStyle = '#FF8FAE';
+    ctx.fillRect(88, by - 56, 4, 3);                         /* muzzle */
+
+    if (!alp.over) alp.raf = requestAnimationFrame(alpLoop);
+  }catch(e){}
+}
+/* ==================== VOICE ROOMS ==================== */
+const ROOM_IMGS = [
+  'https://images.pexels.com/photos/23363840/pexels-photo-23363840.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940',
+  'https://images.pexels.com/photos/5280905/pexels-photo-5280905.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940',
+  'https://images.pexels.com/photos/41430340/pexels-photo-41430340.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940',
+  'https://images.pexels.com/photos/5743694/pexels-photo-5743694.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940'
+];
+let rooms = [
+  { id:'r1', name:'Neon Chill Lounge',  cat:'Music',   host:'Riya',  seats:4, img:ROOM_IMGS[0] },
+  { id:'r2', name:'Werewolf Night',     cat:'Game',    host:'Kabir', seats:7, img:ROOM_IMGS[1] },
+  { id:'r3', name:'Best Friends Club',  cat:'Friends', host:'Neha',  seats:3, img:ROOM_IMGS[2] },
+  { id:'r4', name:'Late Night Lo-Fi',   cat:'Music',   host:'Dev',   seats:6, img:ROOM_IMGS[3] },
+  { id:'r5', name:'Party Karaoke',      cat:'Game',    host:'Maya',  seats:9, img:ROOM_IMGS[0] }
+];
+let roomFilter = 'All';
+let currentRoom = null;
+let seats = [];
+let mySeat = -1;
+let chatMessages = [];
+
+function filterRooms(cat, el){
+  try{
+    roomFilter = cat; sfx.click();
+    $$('#voiceFilters .pillfilter').forEach(function(b){ b.classList.remove('on'); });
+    if (el) el.classList.add('on');
+    renderRooms();
+  }catch(e){}
+}
+function renderRooms(){
+  try{
+    const list = $('#roomList'); if (!list) return;
+    const shown = rooms.filter(function(r){ return roomFilter === 'All' || r.cat === roomFilter; });
+    list.innerHTML = '<div class="caps" style="color:var(--mut);margin:2px 2px 10px">' +
+      (roomFilter === 'All' ? 'All live rooms' : roomFilter + ' rooms') + ' · ' + shown.length + ' open</div>' +
+      (shown.length ? shown.map(function(r){
+        return '<div class="banner" style="height:104px;margin-bottom:10px">' +
+          '<div class="bimg" style="background-image:url(\'' + r.img + '\')"></div>' +
+          '<div class="bgrad" style="background:linear-gradient(100deg,rgba(27,30,255,.94),rgba(75,99,255,.62))"></div>' +
+          '<div class="btxt"><div class="kicker">' + r.cat + ' · Hosted by ' + r.host + '</div>' +
+          '<h3 style="font-size:19px">' + r.name + '</h3>' +
+          '<div class="row" style="gap:8px;margin-top:7px">' +
+          '<div class="avstack">' + PLAYERS.slice(0, 3).map(function(p){ return '<img src="' + av(p.name, p.hue) + '">'; }).join('') + '</div>' +
+          '<div class="caps" style="opacity:.9">' + r.seats + '/10 on mic</div></div></div>' +
+          '<div class="go" onclick="enterRoom(\'' + r.name + '\',\'' + r.cat + '\')">Join</div></div>';
+      }).join('') : '<div class="card center" style="padding:32px 16px"><div style="font-size:38px">🫧</div>' +
+        '<div style="font-family:\'Fredoka\';font-size:17px;font-weight:600;margin:10px 0 5px">No rooms in this category</div>' +
+        '<div style="font-size:12.5px;color:var(--mut)">Create one and become the host.</div></div>');
+  }catch(e){}
+}
+function pickCat(el){
+  try{
+    $$('#newRoomCat .chip').forEach(function(b){ b.classList.remove('on'); });
+    if (el) el.classList.add('on');
+    sfx.click();
+  }catch(e){}
+}
+function createRoom(){
+  try{
+    const name = ($('#newRoomName').value || '').trim() || 'My Party Room';
+    const catBtn = $('#newRoomCat .chip.on');
+    const cat = catBtn ? catBtn.textContent.trim() : 'Friends';
+    const room = { id:'u' + Date.now(), name:name, cat:cat, host:state.name, seats:1, img:ROOM_IMGS[Math.floor(Math.random() * ROOM_IMGS.length)], mine:true };
+    rooms.unshift(room);
+    $('#newRoomName').value = '';
+    closeModal('createRoomModal');
+    enterRoom(name, cat, true);
+    toast('You are the Admin of "' + name + '" 👑');
+  }catch(e){}
+}
+function closeRoom(){
+  try{
+    if (!currentRoom || !currentRoom.mine){ toast('Only the host can close this room'); return; }
+    rooms = rooms.filter(function(r){ return r.name !== currentRoom.name; });
+    currentRoom = null; mySeat = -1; seats = [];
+    go('voiceScreen');
+    toast('Room closed by admin');
+    sfx.lose();
+  }catch(e){}
+}
+function enterRoom(name, cat, isAdmin){
+  try{
+    currentRoom = { name:name, cat:cat || 'Music', mine:!!isAdmin };
+    seats = new Array(10).fill(null);
+    const starters = [
+      { p:PLAYERS[0], i:0, m:false }, { p:PLAYERS[1], i:2, m:false },
+      { p:PLAYERS[2], i:3, m:true  }, { p:PLAYERS[3], i:6, m:false },
+      { p:PLAYERS[4], i:7, m:false }, { p:PLAYERS[5], i:8, m:true  }
+    ];
+    starters.forEach(function(s){
+      seats[s.i] = { key:s.p.key, name:s.p.name, hue:s.p.hue, uid:s.p.uid, charm:s.p.charm, muted:s.m, admin:false };
+    });
+    mySeat = -1;
+    $('#roomTitle').textContent = name;
+    $('#roomCat').textContent = cat || 'Music';
+    $('#closeRoomBtn').style.display = isAdmin ? 'flex' : 'none';
+    chatMessages = [
+      { who:'System', sys:true, text:'Welcome to ' + name + '. Be kind on the mic 💜' },
+      { who:'Riya', hue:330, text:'hey hey! who is singing first 🎤' },
+      { who:'Kabir', hue:215, text:'sending gifts to whoever nails the high note' }
+    ];
+    renderSeats(); renderChat();
+    go('roomScreen');
+    loadSongs(false);
+  }catch(e){}
+}
+function leaveRoom(){
+  try{
+    stopLoop(); songStop();
+    currentRoom = null; mySeat = -1;
+    go('voiceScreen');
+  }catch(e){}
+}
+function renderSeats(){
+  try{
+    const rows = [$('#seatRow1'), $('#seatRow2'), $('#seatRow3')];
+    const spans = [[0,1],[2,5],[6,9]];
+    rows.forEach(function(row, r){
+      if (!row) return;
+      let html = '';
+      for (let i = spans[r][0]; i <= spans[r][1]; i++){
+        const s = seats[i];
+        if (!s){
+          html += '<div class="seat empty" onclick="tapSeat(' + i + ')"><div class="plus">+</div>' +
+            '<div class="nm" style="opacity:.72">' + (mySeat === -1 ? 'Sit here' : 'Open') + '</div>' +
+            '<div class="uid">EMPTY</div></div>';
+        } else {
+          html += '<div class="seat filled" onclick="tapSeat(' + i + ')">' +
+            (s.admin ? '<div class="crown">👑</div>' : '') +
+            '<img class="avatar sm" style="width:34px;height:34px" src="' + av(s.name, s.hue) + '">' +
+            '<div class="nm">' + (s.key === 'me' ? 'You' : s.name) + '</div>' +
+            '<div class="uid">UID ' + s.uid + '</div>' +
+            '<div class="mic ' + (s.muted ? 'muted' : '') + '" onclick="event.stopPropagation();toggleSeatMute(' + i + ')">' + (s.muted ? '🔇' : '🎙') + '</div>' +
+            '</div>';
+        }
+      }
+      row.innerHTML = html;
+    });
+    const seated = seats.filter(function(s){ return !!s; }).length;
+    const el = $('#roomSeats'); if (el) el.textContent = seated;
+  }catch(e){}
+}
+function tapSeat(i){
+  try{
+    const s = seats[i];
+    if (!s){
+      if (mySeat !== -1){ toast('Tap your own seat first to leave it'); return; }
+      seats[i] = { key:'me', name:state.name, hue:state.avatarHue, uid:state.uid, charm:state.charm, muted:true, admin:!!(currentRoom && currentRoom.mine) };
+      mySeat = i;
+      renderSeats(); sfx.login();
+      addXp(4);
+      chatPush('System', 'You took seat ' + (i + 1) + ' 🎙', true);
+      $('#myMicBtn').textContent = '🎙 Unmute';
+      toast('You are on mic — seat ' + (i + 1));
+      return;
+    }
+    if (s.key === 'me'){
+      seats[i] = null; mySeat = -1;
+      renderSeats(); sfx.click();
+      chatPush('System', 'You left the stage', true);
+      toast('Seat left');
+      return;
+    }
+    openPlayerCard(i);
+  }catch(e){}
+}
+function toggleSeatMute(i){
+  try{
+    const s = seats[i]; if (!s) return;
+    if (s.key !== 'me' && !(currentRoom && currentRoom.mine)){ toast('Only the host can mute other seats'); return; }
+    s.muted = !s.muted;
+    renderSeats(); sfx.click();
+    toast((s.key === 'me' ? 'Your mic ' : s.name + "'s mic ") + (s.muted ? 'muted' : 'unmuted'));
+  }catch(e){}
+}
+function toggleMyMic(){
+  try{
+    if (mySeat === -1){ toast('Sit on an empty seat first'); return; }
+    toggleSeatMute(mySeat);
+    $('#myMicBtn').textContent = seats[mySeat].muted ? '🎙 Unmute' : '🔇 Mute';
+  }catch(e){}
+}
+/* ---------------- player card ---------------- */
+let pmTarget = null;
+function openPlayerCard(i){
+  try{
+    const s = seats[i]; if (!s) return;
+    pmTarget = s;
+    $('#pmAvatar').src = av(s.name, s.hue);
+    $('#pmName').textContent = s.name;
+    $('#pmUid').textContent = s.uid;
+    $('#pmCharm').textContent = s.charm;
+    $('#pmTime').textContent = (3 + i * 2) + ' min';
+    $('#pmGifts').textContent = s.gifts || 0;
+    $('#pmMic').textContent = s.muted ? 'Muted' : 'Unmuted';
+    $('#pmGiftBtn').innerHTML = '<span class="shine"></span>Send Gift to ' + s.name;
+    openModal('playerModal');
+    sfx.click();
+  }catch(e){}
+}
+function giftFromPlayer(){
+  try{
+    if (pmTarget) giftReceiverName = pmTarget.key;
+    closeModal('playerModal');
+    openGift();
+  }catch(e){}
+}
+/* ---------------- gift box ---------------- */
+const GIFTS = [
+  { n:'Rose',         p:5,    em:'🌹' }, { n:'Lollipop',    p:10,   em:'🍭' },
+  { n:'Heart',        p:15,   em:'❤️' }, { n:'Coffee',      p:20,   em:'☕' },
+  { n:'Ice Cream',    p:25,   em:'🍦' }, { n:'Crown',       p:50,   em:'👑' },
+  { n:'Diamond',      p:75,   em:'💎' }, { n:'Love Ring',   p:99,   em:'💍' },
+  { n:'Cake',         p:120,  em:'🎂' }, { n:'Rocket',      p:180,  em:'🚀' },
+  { n:'Sports Car',   p:250,  em:'🏎️' }, { n:'Yacht',       p:400,  em:'🛥️' },
+  { n:'Helicopter',   p:550,  em:'🚁' }, { n:'Castle',      p:800,  em:'🏰' },
+  { n:'Dragon',       p:1000, em:'🐉' }
+];
+let giftPick = 0, giftFilter = 'all', giftReceiverName = 'me';
+function openGift(){ openModal('giftModal'); }
+function giftTab(f, el){
+  try{
+    giftFilter = f; sfx.click();
+    $$('#giftTabs .chip').forEach(function(b){ b.classList.remove('on'); });
+    if (el) el.classList.add('on');
+    renderGifts();
+  }catch(e){}
+}
+function renderGifts(){
+  try{
+    const sel = $('#giftReceiver');
+    if (sel){
+      sel.innerHTML = '<option value="me">You (Self) · UID ' + state.uid + ' · Charm ' + state.charm + '</option>' +
+        PLAYERS.map(function(p){
+          return '<option value="' + p.key + '">' + p.name + ' · UID ' + p.uid + ' · Charm ' + p.charm + '</option>';
+        }).join('');
+      sel.value = giftReceiverName;
+      sel.onchange = function(){ giftReceiverName = sel.value; };
+    }
+    const grid = $('#giftGrid');
+    if (grid){
+      const shown = GIFTS.map(function(g, i){ return { g:g, i:i }; }).filter(function(o){
+        if (giftFilter === 'low') return o.g.p < 50;
+        if (giftFilter === 'mid') return o.g.p >= 50 && o.g.p <= 250;
+        if (giftFilter === 'high') return o.g.p > 250;
+        return true;
+      });
+      grid.innerHTML = shown.map(function(o){
+        return '<button class="gift ' + (o.i === giftPick ? 'sel' : '') + '" onclick="pickGift(' + o.i + ')">' +
+          '<div class="ge">' + o.g.em + '</div><div class="gn">' + o.g.n + '</div>' +
+          '<div class="gp"><span class="coin-dot" style="width:11px;height:11px"></span>' + o.g.p + '</div></button>';
+      }).join('');
+    }
+    $('#giftSelName').textContent = GIFTS[giftPick].n;
+    $('#giftSelPrice').textContent = GIFTS[giftPick].p;
+    setCoins();
+  }catch(e){}
+}
+function pickGift(i){
+  try{
+    giftPick = i; sfx.click(); renderGifts();
+  }catch(e){}
+}
+function receiverObj(){
+  if (giftReceiverName === 'me') return meObj();
+  return playerByKey(giftReceiverName);
+}
+function sendGift(){
+  try{
+    const g = GIFTS[giftPick];
+    const rc = receiverObj();
+    if (!rc){ toast('Pick a receiver first'); return; }
+    if (state.coins < g.p){ toast('Not enough coins for a ' + g.n); sfx.buzz(); return; }
+    addCoins(-g.p);
+    const charmGain = Math.max(1, Math.round(g.p / 10));
+    if (rc.key === 'me'){ state.charm += charmGain; save(); rc.charm = state.charm; }
+    else {
+      const p = playerByKey(rc.key);
+      if (p) p.charm = (p.charm || 0) + charmGain;
+      rc.charm = p ? p.charm : rc.charm;
+    }
+    const seatEntry = seats.filter(function(s){ return s && s.key === rc.key; })[0];
+    if (seatEntry){ seatEntry.charm = rc.charm; seatEntry.gifts = (seatEntry.gifts || 0) + 1; }
+
+    sfx.gift();
+    burst(g.em);
+    const now = Date.now();
+    if (combo.key === g.n + '|' + rc.key && now - combo.t < 4000){
+      combo.count++;
+      combo.t = now;
+      showCombo(combo.count);
+      sfx.combo();
+    } else {
+      combo = { key:g.n + '|' + rc.key, count:1, t:now, gift:giftPick, receiver:giftReceiverName };
+    }
+    if (combo.count >= 2) showSendAgain();
+
+    chatPush('System', '🎁 ' + state.name + ' sent ' + g.em + ' ' + g.n + ' ×' + combo.count + ' to ' +
+      (rc.key === 'me' ? 'themselves' : rc.name) + ' · +' + charmGain + ' Charm', true);
+    renderGifts();
+    renderSeats();
+    toast(g.em + ' ' + g.n + ' sent to ' + (rc.key === 'me' ? 'yourself' : rc.name) + '!');
+  }catch(e){}
+}
+let combo = { key:'', count:0, t:0, gift:0, receiver:'me' };
+function showCombo(n){
+  try{
+    const b = $('#comboBanner'); if (!b) return;
+    b.textContent = 'x' + n + ' COMBO!';
+    b.classList.remove('show'); void b.offsetWidth; b.classList.add('show');
+  }catch(e){}
+}
+function showSendAgain(){
+  try{
+    const s = $('#sendAgain'); if (!s) return;
+    $('#sendAgainN').textContent = 'x' + combo.count;
+    s.classList.add('show');
+    clearTimeout(showSendAgain._t);
+    showSendAgain._t = setTimeout(function(){ s.classList.remove('show'); }, 5200);
+  }catch(e){}
+}
+function sendAgain(){
+  try{
+    giftPick = combo.gift;
+    giftReceiverName = combo.receiver;
+    const el = $('#giftReceiver'); if (el) el.value = giftReceiverName;
+    sendGift();
+  }catch(e){}
+}
+function burst(em){
+  try{
+    for (let i = 0; i < 9; i++){
+      const d = document.createElement('div');
+      d.className = 'giftburst';
+      d.textContent = em;
+      d.style.left = (30 + Math.random() * 40) + 'vw';
+      d.style.top = (38 + Math.random() * 22) + 'vh';
+      d.style.setProperty('--dx', (Math.random() * 180 - 90) + 'px');
+      d.style.setProperty('--dy', (Math.random() * -140 - 30) + 'px');
+      d.style.animationDelay = (i * 0.055) + 's';
+      document.body.appendChild(d);
+      setTimeout(function(){ try{ d.remove(); }catch(e){} }, 1750);
+    }
+  }catch(e){}
+}
+/* ---------------- live chat ---------------- */
+function chatPush(who, text, sys){
+  try{
+    const hue = sys ? 0 : ((playerByKey(who.toLowerCase()) || { hue:200 }).hue);
+    chatMessages.push({ who:who, text:text, sys:!!sys, hue:hue, me:who === 'me' });
+    if (chatMessages.length > 60) chatMessages.shift();
+    renderChat();
+  }catch(e){}
+}
+function renderChat(){
+  try{
+    const log = $('#chatLog'); if (!log) return;
+    log.innerHTML = chatMessages.map(function(m){
+      const label = m.me ? 'You' : m.who;
+      return '<div class="msg ' + (m.sys ? 'sys' : '') + ' ' + (m.me ? 'me' : '') + '">' +
+        (m.sys ? '' : '<img class="avatar xs" src="' + av(label, m.hue || 200) + '">') +
+        '<div><div class="who">' + label + '</div><div class="bub">' + m.text + '</div></div></div>';
+    }).join('');
+    log.scrollTop = log.scrollHeight;
+  }catch(e){}
+}
+function sendChat(){
+  try{
+    const i = $('#chatInput');
+    const v = (i.value || '').trim();
+    if (!v) return;
+    i.value = '';
+    chatPush('me', v, false);
+    sfx.click();
+    const replies = ['haha same 😂','so true!','who is next on the mic?','sending a gift for that 🎁','gg gg','this room is vibing tonight'];
+    setTimeout(function(){
+      try{
+        const p = PLAYERS[Math.floor(Math.random() * PLAYERS.length)];
+        chatPush(p.name, replies[Math.floor(Math.random() * replies.length)], false);
+      }catch(e){}
+    }, 1100 + Math.random() * 1400);
+  }catch(e){}
+}
+/* ---------------- jukebox: GitHub auto-loading ---------------- */
+const GITHUB_API = 'https://api.github.com/repos/surajxprajapati75-creator/zaylo-play/contents/';
+const FALLBACK_SONGS = [
+  { name:'Chill Lo-Fi',  meta:'Built-in loop', url:'', loop:'chill' },
+  { name:'Party Beat',   meta:'Built-in loop', url:'', loop:'party' },
+  { name:'Soft Piano',   meta:'Built-in loop', url:'', loop:'piano' }
+];
+let songs = [], songIdx = -1;
+function loadSongs(manual){
+  try{
+    const list = $('#songList');
+    if (list) list.innerHTML = '<div class="songrow"><div class="si">⏳</div><div><div class="sn">Loading library from GitHub…</div>' +
+      '<div class="sm">Auto-scan for mp3 · m4a · wav · ogg</div></div></div>';
+    fetch(GITHUB_API).then(function(r){ return r.json(); }).then(function(data){
+      try{
+        const found = (Array.isArray(data) ? data : []).filter(function(f){
+          return f && /\.(mp3|m4a|wav|ogg)$/i.test(f.name || '');
+        }).map(function(f){ return { name:f.name.replace(/\.[^.]+$/, ''), meta:'GitHub · ' + (f.name.split('.').pop() || '').toUpperCase(), url:f.download_url }; });
+        songs = found.length ? found : FALLBACK_SONGS.slice();
+        songIdx = -1;
+        renderSongs();
+        if (manual) toast(found.length ? found.length + ' tracks loaded from GitHub' : 'No audio files found — using built-in loops');
+      }catch(e){ songs = FALLBACK_SONGS.slice(); renderSongs(); }
+    }).catch(function(){
+      songs = FALLBACK_SONGS.slice();
+      renderSongs();
+      if (manual) toast('Offline — built-in loops are ready 🎧');
+    });
+  }catch(e){}
+}
+function renderSongs(){
+  try{
+    const list = $('#songList'); if (!list) return;
+    const q = ($('#songSearch') && $('#songSearch').value || '').toLowerCase();
+    const arr = (songs.length ? songs : FALLBACK_SONGS).filter(function(s){ return s.name.toLowerCase().indexOf(q) !== -1; });
+    if (!arr.length){
+      list.innerHTML = '<div class="card center" style="padding:22px 12px"><div style="font-size:30px">🎵</div>' +
+        '<div style="font-family:\'Fredoka\';font-size:15px;font-weight:600;margin-top:8px">No tracks match that search</div></div>';
+      return;
+    }
+    list.innerHTML = arr.map(function(s){
+      const realIdx = (songs.length ? songs : FALLBACK_SONGS).indexOf(s);
+      return '<div class="songrow ' + (realIdx === songIdx ? 'playing' : '') + '" onclick="songPlay(' + realIdx + ')">' +
+        '<div class="si">' + (realIdx === songIdx ? '⏸' : '▶') + '</div>' +
+        '<div style="flex:1;min-width:0"><div class="sn">' + s.name + '</div><div class="sm">' + s.meta + '</div></div>' +
+        '<div class="caps" style="color:var(--bl1)">Play</div></div>';
+    }).join('');
+  }catch(e){}
+}
+function songPlay(i){
+  try{
+    const arr = songs.length ? songs : FALLBACK_SONGS;
+    const s = arr[i]; if (!s) return;
+    songIdx = i;
+    stopLoop();
+    const ap = $('#audioPlayer');
+    if (s.url && ap){
+      ap.src = s.url;
+      ap.play().catch(function(){});
+      $('#nowPlaying').textContent = s.name;
+      $('#nowMeta').textContent = s.meta;
+    } else {
+      if (ap) ap.removeAttribute('src');
+      startLoop(s.loop || 'chill');
+      $('#nowPlaying').textContent = s.name;
+      $('#nowMeta').textContent = 'Web Audio instrument loop';
+    }
+    renderSongs();
+  }catch(e){}
+}
+function songNext(){
+  try{
+    const arr = songs.length ? songs : FALLBACK_SONGS;
+    if (!arr.length) return;
+    songPlay((songIdx + 1) % arr.length);
+  }catch(e){}
+}
+function songPrev(){
+  try{
+    const arr = songs.length ? songs : FALLBACK_SONGS;
+    if (!arr.length) return;
+    songPlay((songIdx - 1 + arr.length) % arr.length);
+  }catch(e){}
+}
+function songStop(){
+  try{
+    const ap = $('#audioPlayer');
+    if (ap){ try{ ap.pause(); ap.currentTime = 0; }catch(e){} }
+    stopLoop();
+    songIdx = -1;
+    const np = $('#nowPlaying'); if (np) np.textContent = 'Nothing playing';
+    const nm = $('#nowMeta'); if (nm) nm.textContent = 'Pick a track';
+    renderSongs();
+  }catch(e){}
+}
+/* ---------------- built-in Web Audio loops ---------------- */
+const LOOPS = {
+  chill: { bpm:78,  wave:'triangle', notes:[261.6, 311.1, 349.2, 392.0], bass:[130.8, 116.5] },
+  party: { bpm:126, wave:'square',   notes:[440.0, 523.3, 659.3, 523.3], bass:[110.0, 98.0]  },
+  piano: { bpm:66,  wave:'sine',     notes:[523.3, 587.3, 659.3, 784.0], bass:[130.8, 146.8] }
+};
+let loopTimer = null, loopStep = 0, loopName = '';
+function startLoop(name, el){
+  try{
+    stopLoop();
+    const L = LOOPS[name]; if (!L) return;
+    loopName = name; loopStep = 0;
+    const step = function(){
+      const n = L.notes[loopStep % L.notes.length];
+      tone(n, 0.44, L.wave, 0.07);
+      if (loopStep % 2 === 0) tone(L.bass[Math.floor(loopStep / 2) % L.bass.length], 0.52, 'sine', 0.065);
+      if (name === 'party') tone(1250, 0.035, 'square', 0.028);
+      loopStep++;
+    };
+    step();
+    loopTimer = setInterval(step, 60000 / L.bpm);
+    const np = $('#nowPlaying'); if (np) np.textContent = (el ? el.textContent.trim() : name);
+    const nm = $('#nowMeta'); if (nm) nm.textContent = 'Web Audio instrument loop';
+    if (el) toast('Loop started: ' + el.textContent.trim());
+  }catch(e){}
+}
+function stopLoop(){
+  try{
+    if (loopTimer){ clearInterval(loopTimer); loopTimer = null; }
+  }catch(e){}
+}
+/* ---------------- auto events ---------------- */
+(function(){
+  try{
+    const ap = $('#audioPlayer');
+    if (ap) ap.addEventListener('ended', function(){ songNext(); });
+  }catch(e){}
+})();
+try{ init(); }catch(err){ console.error('Zaylo play init error', err); }
+</script>
+</body>
+</html>
