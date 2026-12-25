@@ -1,0 +1,25 @@
+{
+  "name": "Zaylo play Admin",
+  "short_name": "Zaylo Admin",
+  "description": "Owner Admin Panel for Zaylo play — FamPay Approvals, Live Users, Block & Ratings",
+  "start_url": "./admin.html",
+  "scope": "./admin.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#061224",
+  "theme_color": "#0C2340",
+  "icons": [
+    {
+      "src": "1798013020743.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "1798013020743.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
