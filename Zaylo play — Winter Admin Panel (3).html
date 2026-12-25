@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0C2340">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Zaylo Admin">
+<link rel="manifest" href="admin-manifest.json">
+<link rel="apple-touch-icon" href="1798013020743.png">
+<title>Zaylo play — Winter Admin Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg1:#061224;--bg2:#0C2340;--bg3:#173B66;
+    --card:rgba(13,32,58,.82);--card2:rgba(20,47,82,.86);
+    --line:rgba(147,213,255,.22);--txt:#F0F9FF;--mut:#93C5FD;
+    --ice:#7DD3FC;--gold:#FBBF24;--grn:#34D399;--red:#F87171;--pu:#A78BFA;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{
+    background:radial-gradient(ellipse at top,#1D4E89 0%,var(--bg2) 42%,var(--bg1) 100%);
+    color:var(--txt);font-family:'Inter',system-ui,sans-serif;min-height:100vh;padding-bottom:44px;overflow-x:hidden
+  }
+  .snow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+  .flake{position:absolute;top:-12px;color:rgba(224,242,254,.65);font-size:12px;animation:fall linear infinite}
+  @keyframes fall{to{transform:translateY(105vh) rotate(180deg)}}
+  @keyframes popIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+  .wrap{position:relative;z-index:1;max-width:780px;margin:0 auto;padding:14px}
+  .top{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;
+    background:var(--card);border:1px solid var(--line);border-radius:18px;margin-bottom:14px;
+    backdrop-filter:blur(12px);box-shadow:0 10px 30px rgba(0,0,0,.35);animation:popIn .5s ease
+  }
+  .brand{display:flex;align-items:center;gap:10px}
+  .logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#38BDF8,#6366F1);display:flex;align-items:center;justify-content:center;font-size:21px;box-shadow:0 0 18px rgba(56,189,248,.45)}
+  .brand h1{font-family:'Fredoka',sans-serif;font-size:18px;line-height:1.1}
+  .brand span{font-size:11px;color:var(--ice);font-weight:700}
+  .btn{
+    border:none;border-radius:12px;padding:9px 14px;font-family:'Fredoka',sans-serif;font-size:13px;
+    font-weight:600;cursor:pointer;color:#fff;background:var(--card2);border:1px solid var(--line);
+    transition:transform .25s ease,opacity .25s ease,box-shadow .25s ease
+  }
+  .btn:active{transform:scale(.95)}
+  .btn.ice{background:linear-gradient(135deg,#0284C7,#38BDF8);border:none;box-shadow:0 6px 18px rgba(56,189,248,.3)}
+  .btn.gold{background:linear-gradient(135deg,#F59E0B,#EA580C);border:none}
+  .btn.grn{background:linear-gradient(135deg,#059669,#10B981);border:none}
+  .btn.red{background:linear-gradient(135deg,#DC2626,#EF4444);border:none}
+  .btn.sm{padding:6px 11px;font-size:12px;border-radius:10px}
+  .lock-card{
+    max-width:400px;margin:48px auto;background:var(--card);border:1px solid var(--line);
+    border-radius:24px;padding:24px;text-align:center;backdrop-filter:blur(14px);
+    box-shadow:0 20px 60px rgba(0,0,0,.5);animation:popIn .5s ease
+  }
+  .lock-card h2{font-family:'Fredoka',sans-serif;font-size:22px;margin:8px 0 4px}
+  .lock-card p{font-size:12.5px;color:var(--mut);line-height:1.5;margin-bottom:16px}
+  .inp{
+    width:100%;padding:11px 13px;border-radius:12px;border:1.5px solid var(--line);
+    background:rgba(6,18,36,.85);color:#fff;font-size:14px;margin-bottom:10px;outline:none;
+    transition:border-color .3s ease
+  }
+  .inp:focus{border-color:#38BDF8}
+  .kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
+  @media(min-width:600px){.kpis{grid-template-columns:repeat(4,1fr)}}
+  .kpi{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px;
+    backdrop-filter:blur(10px);transition:transform .35s ease;animation:popIn .5s ease
+  }
+  .kpi:hover{transform:translateY(-2px)}
+  .kpi .lbl{font-size:10px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+  .kpi .val{font-family:'Fredoka',sans-serif;font-size:24px;font-weight:700;margin-top:4px}
+  .kpi .sub{font-size:10.5px;color:var(--grn);margin-top:2px;font-weight:700}
+  .tabs{display:flex;gap:7px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px}
+  .tab{
+    flex:none;border:1px solid var(--line);background:var(--card);color:var(--mut);
+    padding:8px 14px;border-radius:99px;font-size:12.5px;font-weight:700;cursor:pointer;
+    transition:all .35s ease
+  }
+  .tab.on{background:linear-gradient(135deg,#0284C7,#38BDF8);color:#fff;border-color:transparent;box-shadow:0 4px 14px rgba(56,189,248,.35)}
+  .panel{display:none}.panel.on{display:block;animation:popIn .5s ease}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;
+    margin-bottom:10px;backdrop-filter:blur(10px)
+  }
+  .ord{border:1.5px solid var(--line);border-radius:14px;padding:12px;background:var(--card2);margin-bottom:9px;transition:all .35s ease}
+  .ord.pending{border-color:var(--gold);background:rgba(245,158,11,.10)}
+  .ord.dup{border-color:var(--red);background:rgba(239,68,68,.15)}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .badge{font-size:10px;font-weight:800;padding:3px 8px;border-radius:99px;letter-spacing:.03em}
+  .b-pend{background:rgba(251,191,36,.22);color:#FDE68A}
+  .b-ok{background:rgba(52,211,153,.22);color:#A7F3D0}
+  .b-rej{background:rgba(248,113,113,.22);color:#FECACA}
+  .b-dup{background:#DC2626;color:#fff}
+  .b-live{background:rgba(34,197,94,.22);color:#86EFAC}
+  code{background:rgba(6,18,36,.9);padding:2px 7px;border-radius:6px;color:#BAE6FD;font-size:12px;font-weight:700}
+  .empty{text-align:center;color:var(--mut);font-size:13px;padding:22px 10px}
+  .toast{
+    position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#0F294A;color:#fff;
+    padding:10px 18px;border-radius:99px;font-size:12.5px;font-weight:700;border:1px solid var(--ice);
+    box-shadow:0 10px 30px rgba(0,0,0,.5);display:none;z-index:999;animation:popIn .35s ease
+  }
+  .toast.show{display:block}
+  .stars{color:var(--gold);letter-spacing:1px;font-size:14px}
+  .quick-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+  .lbl-sm{display:block;font-size:10.5px;color:var(--mut);font-weight:800;letter-spacing:.05em;margin-bottom:4px}
+</style>
+</head>
+<body>
+<div class="snow" id="snowLayer"></div>
+
+<!-- LOCK / SETUP SCREEN -->
+<div class="wrap" id="lockView">
+  <div class="lock-card">
+    <div style="font-size:44px">❄️</div>
+    <h2 id="lockTitle">Zaylo play Admin</h2>
+    <p id="lockSub">Loading owner security…</p>
+    <input class="inp" id="admUserInp" placeholder="Username" autocomplete="username">
+    <input class="inp" id="admPassInp" type="password" placeholder="Password" autocomplete="current-password" onkeydown="if(event.key==='Enter')submitOwnerAuth()">
+    <input class="inp" id="admPassConfInp" type="password" placeholder="Confirm Password" style="display:none">
+    <button class="btn ice" id="admAuthBtn" style="width:100%;padding:12px;font-size:15px" onclick="submitOwnerAuth()">🔓 Login</button>
+    <button class="btn sm ice" id="admInstallBtn" style="display:none;width:100%;margin-top:10px;padding:10px" onclick="installAdminPwa()">📲 Install Zaylo Admin on Phone</button>
+    <div id="lockErr" style="font-size:12px;color:#FCA5A5;margin-top:10px"></div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="wrap" id="dashView" style="display:none">
+  <div class="top">
+    <div class="brand">
+      <div class="logo">❄️</div>
+      <div>
+        <h1>Zaylo play Admin</h1>
+        <span>FamPay: 9354342059@fam · Winter Edition</span>
+      </div>
+    </div>
+    <div class="row" style="gap:6px"><button class="btn sm ice" id="admInstallBtnDash" style="display:none" onclick="installAdminPwa()">📲 Install</button><button class="btn sm red" onclick="adminLogout()">Logout</button></div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="lbl">Online Now</div><div class="val" id="kOnline" style="color:var(--grn)">0</div><div class="sub">Live (&lt;25s)</div></div>
+    <div class="kpi"><div class="lbl">Downloads</div><div class="val" id="kInstalls">0</div><div class="sub" id="kPwa">0 PWA</div></div>
+    <div class="kpi"><div class="lbl">Avg Rating</div><div class="val" id="kAvgStar">—</div><div class="sub" id="kRateCnt">0 reviews</div></div>
+    <div class="kpi"><div class="lbl">Pending Pay</div><div class="val" id="kPending" style="color:var(--gold)">0</div><div class="sub" id="kRev">₹0 rev</div></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab on" onclick="openTab('payments',this)">💳 Payments</button>
+    <button class="tab" onclick="openTab('coins',this)">🪙 Add Coins</button>
+    <button class="tab" onclick="openTab('users',this)">🚫 Users &amp; Block</button>
+    <button class="tab" onclick="openTab('ratings',this)">⭐ Ratings</button>
+    <button class="tab" onclick="openTab('stats',this)">📊 Downloads</button>
+    <button class="tab" onclick="openTab('settings',this)">⚙️ Login</button>
+  </div>
+
+  <!-- PAYMENTS -->
+  <div class="panel on" id="tab-payments">
+    <div class="card">
+      <div class="row" style="margin-bottom:10px">
+        <b style="font-family:'Fredoka';font-size:16px">💳 FamPay UTR Approvals</b>
+        <span style="font-size:11px;color:var(--mut)">Accept karte hi exact coins add honge</span>
+      </div>
+      <div id="ordersList"><div class="empty">Loading payment orders…</div></div>
+    </div>
+  </div>
+
+  <!-- ADD COINS -->
+  <div class="panel" id="tab-coins">
+    <div class="card">
+      <h3 style="font-family:'Fredoka';font-size:17px;margin-bottom:6px">🪙 Send Coins Live (Any UID / My ID)</h3>
+      <p style="font-size:12px;color:var(--mut);margin-bottom:12px">Apni ID (<b>396501</b>) ya kisi bhi user ki UID par coins turant live credit karein.</p>
+      <label class="lbl-sm">TARGET PLAYER UID</label>
+      <input class="inp" id="coinTargetUid" value="396501" placeholder="Player UID">
+      <label class="lbl-sm">COIN AMOUNT</label>
+      <input class="inp" id="coinAmountInp" type="number" placeholder="Enter coins (e.g. 5000)">
+      <div class="quick-row">
+        <button class="btn sm" onclick="document.getElementById('coinAmountInp').value=100">+100</button>
+        <button class="btn sm" onclick="document.getElementById('coinAmountInp').value=1000">+1K</button>
+        <button class="btn sm" onclick="document.getElementById('coinAmountInp').value=10000">+10K</button>
+        <button class="btn sm" onclick="document.getElementById('coinAmountInp').value=50000">+50K</button>
+        <button class="btn sm" onclick="document.getElementById('coinAmountInp').value=500000">+500K</button>
+      </div>
+      <button class="btn gold" style="width:100%;padding:12px;font-size:15px" onclick="sendAdminCoins()">🚀 Send Coins Live</button>
+    </div>
+  </div>
+
+  <!-- USERS & BLOCK -->
+  <div class="panel" id="tab-users">
+    <div class="card">
+      <b style="font-family:'Fredoka';font-size:16px;display:block;margin-bottom:8px">🔎 Check Any Player Level &amp; Coins</b>
+      <div class="row" style="gap:6px">
+        <input class="inp" id="lookupUidInp" placeholder="Enter Player UID" style="flex:1;margin:0">
+        <button class="btn ice sm" onclick="lookupPlayerInfo()">Check</button>
+      </div>
+      <div id="lookupPlayerRes" style="margin-top:8px;font-size:12px;color:var(--mut)"></div>
+    </div>
+    <div class="card">
+      <b style="font-family:'Fredoka';font-size:16px;display:block;margin-bottom:8px">🟢 Online Players Now</b>
+      <div id="onlineUsersList"><div class="empty">No users online right now.</div></div>
+    </div>
+    <div class="card">
+      <b style="font-family:'Fredoka';font-size:16px;display:block;margin-bottom:8px">🚫 Manual Block by UID</b>
+      <div class="row" style="flex-wrap:wrap;gap:6px">
+        <input class="inp" id="manualBlockUid" placeholder="Player UID" style="flex:1;min-width:110px;margin:0">
+        <input class="inp" id="manualBlockReason" placeholder="Reason (e.g. Abuse)" style="flex:1.2;min-width:120px;margin:0">
+        <select class="inp" id="manualBlockDur" style="width:auto;min-width:115px;margin:0">
+          <option value="7d">7 Days</option>
+          <option value="30d">1 Month</option>
+          <option value="perm" selected>Permanent</option>
+        </select>
+        <button class="btn red sm" onclick="blockPlayer(document.getElementById('manualBlockUid').value, '', document.getElementById('manualBlockReason').value, document.getElementById('manualBlockDur').value)">🚫 Ban ID</button>
+      </div>
+    </div>
+    <div class="card">
+      <b style="font-family:'Fredoka';font-size:16px;display:block;margin-bottom:8px">🔒 Blocked Users</b>
+      <div id="blockedList"><div class="empty">No blocked users.</div></div>
+    </div>
+    <div class="card">
+      <b style="font-family:'Fredoka';font-size:16px;display:block;margin-bottom:8px">🚩 Player Reports</b>
+      <div id="reportsList"><div class="empty">No reports yet.</div></div>
+    </div>
+  </div>
+
+  <!-- RATINGS -->
+  <div class="panel" id="tab-ratings">
+    <div class="card">
+      <b style="font-family:'Fredoka';font-size:16px;display:block;margin-bottom:10px">⭐ User Ratings &amp; Comments</b>
+      <div id="ratingsList"><div class="empty">Loading ratings…</div></div>
+    </div>
+  </div>
+
+  <!-- DOWNLOADS -->
+  <div class="panel" id="tab-stats">
+    <div class="card">
+      <b style="font-family:'Fredoka';font-size:16px;display:block;margin-bottom:8px">📲 Unique Downloads / Installs</b>
+      <div id="installsList"><div class="empty">Loading installs…</div></div>
+    </div>
+  </div>
+
+  <!-- LOGIN SETTINGS -->
+  <div class="panel" id="tab-settings">
+    <div class="card">
+      <h3 style="font-family:'Fredoka';font-size:17px;margin-bottom:6px">⚙️ Change Admin Username &amp; Password</h3>
+      <p style="font-size:12px;color:var(--mut);margin-bottom:12px">Apna naya username aur password yahan se kabhi bhi update kar sakte hain (SHA-256 encrypted save hota hai).</p>
+      <label class="lbl-sm">NEW USERNAME</label>
+      <input class="inp" id="chgUser" placeholder="New username">
+      <label class="lbl-sm">NEW PASSWORD</label>
+      <input class="inp" id="chgPass" type="password" placeholder="New password (min 4 chars)">
+      <button class="btn ice" style="width:100%;padding:11px" onclick="changeAdminCreds()">💾 Save New Login</button>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <h3 style="font-family:'Fredoka';font-size:17px;margin-bottom:6px">🚀 Push App Update Popup</h3>
+      <p style="font-size:12px;color:var(--mut);margin-bottom:12px">GitHub par nayi <code>index.html</code> upload karne ke baad yahan naya version number daal kar Push karein — har user ko app open karte hi <b>Update Now</b> pop-up aa jayega!</p>
+      <label class="lbl-sm">NEW APP VERSION (e.g. 30)</label>
+      <input class="inp" id="updVerInp" placeholder="e.g. 33" value="33">
+      <label class="lbl-sm">UPDATE NOTE</label>
+      <input class="inp" id="updNoteInp" placeholder="e.g. New features & smooth lag-free update!">
+      <button class="btn" style="width:100%;padding:11px;background:linear-gradient(135deg,#0284C7,#38BDF8);color:#fff" onclick="pushZayloUpdate()">🚀 Push Update to App &amp; Admin</button>
+      <button class="btn ice" style="width:100%;padding:10px;margin-top:8px" onclick="window._adminApplyUpdateNow()">🔄 Refresh Admin Panel Now</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toastEl"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+// Gentle lightweight snowfall
+(function(){
+  const layer = document.getElementById('snowLayer');
+  for (let i = 0; i < 20; i++){
+    const f = document.createElement('span');
+    f.className = 'flake';
+    f.textContent = (i % 3 === 0) ? '❄' : '•';
+    f.style.left = (Math.random() * 100) + '%';
+    f.style.animationDuration = (5 + Math.random() * 6) + 's';
+    f.style.animationDelay = (-Math.random() * 6) + 's';
+    f.style.opacity = (0.25 + Math.random() * 0.5).toFixed(2);
+    f.style.fontSize = (8 + Math.random() * 10) + 'px';
+    layer.appendChild(f);
+  }
+})();
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCjT_8_1hhoMlpa7yZ2nCycdULz0bU-Jhw",
+  authDomain: "zaylo-play-4bbe1.firebaseapp.com",
+  projectId: "zaylo-play-4bbe1",
+  storageBucket: "zaylo-play-4bbe1.firebasestorage.app",
+  messagingSenderId: "130407843195",
+  appId: "1:130407843195:web:aebb542e32c47137d269de",
+  measurementId: "G-PFX8SSJ6NB"
+};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function toast(msg){
+  const t = document.getElementById('toastEl');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(()=>t.classList.remove('show'), 2600);
+}
+function fmtDate(ts){
+  if (!ts) return '';
+  return new Date(Number(ts)).toLocaleString('en-IN', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' });
+}
+async function sha256(str){
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('zaylo_salt_' + str));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+}
+function openTab(id, btn){
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('on'));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));
+  if (btn) btn.classList.add('on');
+  const p = document.getElementById('tab-' + id);
+  if (p) p.classList.add('on');
+}
+
+// Custom Owner Username & Password Setup / Login (stored SHA-256 hashed in Firestore!)
+let _setupMode = false;
+let _savedCred = null;
+
+async function ensureFbAuth(){
+  if (auth.currentUser) return auth.currentUser;
+  try{
+    const r = await auth.signInAnonymously();
+    return r.user;
+  }catch(e){
+    const prov = new firebase.auth.GoogleAuthProvider();
+    const r = await auth.signInWithPopup(prov);
+    return r.user;
+  }
+}
+
+async function initAuthScreen(){
+  try{
+    await ensureFbAuth();
+    const doc = await db.collection('rooms').doc('_zaylo_config').collection('auth').doc('owner').get();
+    if (doc.exists && doc.data() && doc.data().user && doc.data().passHash){
+      _setupMode = false;
+      _savedCred = doc.data();
+      document.getElementById('lockTitle').textContent = 'Zaylo play Admin Login';
+      document.getElementById('lockSub').textContent = 'Apna username aur password daalkar unlock karein.';
+      document.getElementById('admPassConfInp').style.display = 'none';
+      document.getElementById('admAuthBtn').textContent = '🔓 Login';
+    } else {
+      _setupMode = true;
+      document.getElementById('lockTitle').textContent = 'Set Your Owner Login';
+      document.getElementById('lockSub').textContent = 'Pehli baar hai — apna khud ka Username aur Password banayein (sirf aapko pata hoga).';
+      document.getElementById('admPassConfInp').style.display = 'block';
+      document.getElementById('admAuthBtn').textContent = '❄️ Create & Open Admin Panel';
+    }
+    if (sessionStorage.getItem('zaylo_adm_unlocked') === '1' && !_setupMode){
+      showDashboard();
+    }
+  }catch(e){
+    document.getElementById('lockSub').textContent = 'Internet/Firebase connection check karein.';
+  }
+}
+
+async function submitOwnerAuth(){
+  const err = document.getElementById('lockErr');
+  err.textContent = '';
+  const u = (document.getElementById('admUserInp').value || '').trim().toLowerCase();
+  const p = (document.getElementById('admPassInp').value || '').trim();
+  if (u.length < 3 || p.length < 4){
+    err.textContent = '⚠️ Username min 3 aur Password min 4 characters rakhein.';
+    return;
+  }
+  try{
+    await ensureFbAuth();
+    const hash = await sha256(u + '::' + p);
+    if (_setupMode){
+      const c = (document.getElementById('admPassConfInp').value || '').trim();
+      if (p !== c){ err.textContent = '❌ Dono password match nahi kar rahe.'; return; }
+      await db.collection('rooms').doc('_zaylo_config').collection('auth').doc('owner').set({
+        user: u, passHash: hash, createdAt: Date.now()
+      });
+      _savedCred = { user: u, passHash: hash };
+      _setupMode = false;
+      sessionStorage.setItem('zaylo_adm_unlocked', '1');
+      toast('🎉 Owner Login saved! Welcome!');
+      showDashboard();
+    } else {
+      if (_savedCred && u === _savedCred.user && hash === _savedCred.passHash){
+        sessionStorage.setItem('zaylo_adm_unlocked', '1');
+        showDashboard();
+      } else {
+        err.textContent = '❌ Galat Username ya Password!';
+      }
+    }
+  }catch(e){
+    err.textContent = '⚠️ Error: ' + (e.message || 'Try again');
+  }
+}
+
+async function changeAdminCreds(){
+  const u = (document.getElementById('chgUser').value || '').trim().toLowerCase();
+  const p = (document.getElementById('chgPass').value || '').trim();
+  if (u.length < 3 || p.length < 4){ toast('⚠️ Valid username (3+) & password (4+) daalein.'); return; }
+  const hash = await sha256(u + '::' + p);
+  await db.collection('rooms').doc('_zaylo_config').collection('auth').doc('owner').set({
+    user: u, passHash: hash, updatedAt: Date.now()
+  });
+  _savedCred = { user: u, passHash: hash };
+  document.getElementById('chgUser').value = '';
+  document.getElementById('chgPass').value = '';
+  toast('✅ Login Username & Password update ho gaye!');
+}
+
+function adminLogout(){
+  sessionStorage.removeItem('zaylo_adm_unlocked');
+  location.reload();
+}
+
+function showDashboard(){
+  document.getElementById('lockView').style.display = 'none';
+  document.getElementById('dashView').style.display = 'block';
+  startListeners();
+}
+
+let _started = false;
+let _presenceCache = {};
+function renderOnlineList(){
+  const now = Date.now();
+  const live = Object.keys(_presenceCache).map(k => _presenceCache[k])
+    .filter(p => p && p.online && p.ts && (now - Number(p.ts)) < 25000);
+  document.getElementById('kOnline').textContent = live.length;
+  const box = document.getElementById('onlineUsersList');
+  if (!box) return;
+  if (!live.length){ box.innerHTML = '<div class="empty">Abhi koi user online nahi hai.</div>'; return; }
+  box.innerHTML = live.map(u => {
+    const loc = u.roomName ? ('In ' + esc(u.roomType === 'pk' ? 'PK.ROOM' : u.roomName)) : 'Lobby / Home';
+    return '<div class="ord"><div class="row"><div><b>' + esc(u.name || 'Player') + '</b> <span style="color:var(--mut);font-size:12px">(ID: ' + esc(u.uid) + ')</span><div style="font-size:11px;color:var(--ice)">' + loc + '</div></div>' +
+      '<div class="row"><span class="badge b-live">● ONLINE</span><button class="btn red sm" onclick="blockPlayer(\'' + esc(u.uid) + '\',\'' + esc(u.name || 'Player') + '\',\'Abuse / Policy Violation\')">🚫 Block</button></div></div></div>';
+  }).join('');
+}
+
+function startListeners(){
+  if (_started) return;
+  _started = true;
+
+  // 1. Live FamPay Payment Orders
+  db.collection('rooms').doc('_zaylo_orders').collection('items').limit(100).onSnapshot(snap => {
+    const list = [], utrCount = {};
+    snap.forEach(doc => {
+      const d = doc.data(); if (!d) return;
+      const u = String(d.utr || '').trim().toUpperCase();
+      if (u) utrCount[u] = (utrCount[u] || 0) + 1;
+      list.push(Object.assign({ _id: doc.id }, d));
+    });
+    list.sort((a,b) => ((a.status==='pending')!==(b.status==='pending')) ? (a.status==='pending'?-1:1) : (Number(b.ts||0)-Number(a.ts||0)));
+    const pending = list.filter(x => x.status === 'pending').length;
+    const rev = list.filter(x => x.status === 'approved').reduce((s,x) => s + Number(x.amountInr||0), 0);
+    document.getElementById('kPending').textContent = pending;
+    document.getElementById('kRev').textContent = '₹' + rev.toLocaleString('en-IN') + ' rev';
+
+    const box = document.getElementById('ordersList');
+    if (!list.length){ box.innerHTML = '<div class="empty">Abhi koi payment request nahi hai.</div>'; return; }
+    box.innerHTML = list.map(o => {
+      const isPend = o.status === 'pending';
+      const isDup = utrCount[String(o.utr||'').trim().toUpperCase()] > 1;
+      const badge = isDup ? '<span class="badge b-dup">⚠️ DUPLICATE UTR</span>' : (isPend ? '<span class="badge b-pend">PENDING</span>' : (o.status==='approved' ? '<span class="badge b-ok">APPROVED ✓</span>' : '<span class="badge b-rej">REJECTED</span>'));
+      return '<div class="ord ' + (isDup ? 'dup' : (isPend ? 'pending' : '')) + '">' +
+        '<div class="row"><b>' + esc(o.name||'Player') + ' <span style="color:var(--mut);font-weight:500">(ID: ' + esc(o.uid) + ')</span></b>' + badge + '</div>' +
+        '<div style="font-size:12.5px;margin:5px 0">₹<b>' + Number(o.amountInr||0) + '</b> → <b style="color:var(--gold)">' + Number(o.coins||0).toLocaleString() + ' 🪙</b> · <span style="color:var(--mut)">' + fmtDate(o.ts) + '</span></div>' +
+        '<div class="row"><div>UTR: <code>' + esc(o.utr) + '</code></div><button class="btn sm" onclick="navigator.clipboard.writeText(\'' + esc(o.utr) + '\');toast(\'UTR copied!\')">Copy</button></div>' +
+        (isPend ? '<div class="row" style="margin-top:9px"><button class="btn grn sm" style="flex:1" onclick="approveOrder(\'' + o._id + '\',\'' + esc(o.uid) + '\',' + Number(o.coins||0) + ',\'' + esc(o.utr) + '\')">✅ Accept &amp; Send Coins</button><button class="btn red sm" onclick="rejectOrder(\'' + o._id + '\')">✕ Reject</button></div>' : '') +
+      '</div>';
+    }).join('');
+  }, () => {});
+
+  // 2. Live Online Presence (<25s strict)
+  db.collection('rooms').doc('_zaylo_presence').collection('users').onSnapshot(snap => {
+    _presenceCache = {};
+    snap.forEach(doc => { const d = doc.data(); if (d && d.uid) _presenceCache[String(d.uid)] = d; });
+    renderOnlineList();
+  }, () => {});
+  setInterval(renderOnlineList, 8000);
+
+  // 3. Live Blocked Users
+  db.collection('rooms').doc('_zaylo_bans').collection('users').onSnapshot(snap => {
+    const list = [];
+    snap.forEach(doc => { const d = doc.data(); if (d && d.blocked) list.push(Object.assign({ _id: doc.id }, d)); });
+    const box = document.getElementById('blockedList');
+    if (!list.length){ box.innerHTML = '<div class="empty">No blocked users.</div>'; return; }
+    box.innerHTML = list.map(b =>
+      '<div class="ord dup"><div class="row"><div><b>' + esc(b.name||'Player') + ' (ID: ' + esc(b.uid||b._id) + ')</b> <span class="badge b-dup">' + esc(b.durationLabel || (Number(b.expiresAt||0)>0 ? ('Until ' + new Date(b.expiresAt).toLocaleDateString()) : 'PERMANENT')) + '</span><div style="font-size:11px;color:#FECACA">' + esc(b.reason||'Blocked by Admin') + '</div></div>' +
+      '<button class="btn grn sm" onclick="unblockPlayer(\'' + esc(b._id) + '\')">✓ Unblock</button></div></div>'
+    ).join('');
+  }, () => {});
+
+  // 4. Live Player Reports
+  db.collection('rooms').doc('_zaylo_reports').collection('items').limit(60).onSnapshot(snap => {
+    const list = [];
+    snap.forEach(doc => { const d = doc.data(); if (d) list.push(d); });
+    list.sort((a,b) => Number(b.ts||0) - Number(a.ts||0));
+    const box = document.getElementById('reportsList');
+    if (!list.length){ box.innerHTML = '<div class="empty">No reports yet.</div>'; return; }
+    box.innerHTML = list.map(r =>
+      '<div class="ord dup"><div class="row"><b>' + esc(r.targetName||'Player') + ' (ID: ' + esc(r.targetUid) + ')</b>' +
+      '<button class="btn red sm" onclick="blockPlayer(\'' + esc(r.targetUid) + '\',\'' + esc(r.targetName||'Player') + '\',\'' + esc(r.reason||'Abuse') + '\')">🚫 Block</button></div>' +
+      '<div style="font-size:12px;margin-top:4px">Reason: ' + esc(r.reason) + ' · <span style="color:var(--mut)">' + fmtDate(r.ts) + '</span></div></div>'
+    ).join('');
+  }, () => {});
+
+  // 5. Live Ratings & Comments
+  db.collection('rooms').doc('_zaylo_ratings').collection('items').limit(100).onSnapshot(snap => {
+    const list = []; let sum = 0;
+    snap.forEach(doc => { const d = doc.data(); if (d){ sum += Number(d.stars||0); list.push(d); } });
+    list.sort((a,b) => Number(b.ts||0) - Number(a.ts||0));
+    document.getElementById('kRateCnt').textContent = list.length + ' reviews';
+    document.getElementById('kAvgStar').textContent = list.length ? (sum/list.length).toFixed(1) + ' ★' : '—';
+    const box = document.getElementById('ratingsList');
+    if (!list.length){ box.innerHTML = '<div class="empty">Abhi koi rating nahi aayi.</div>'; return; }
+    box.innerHTML = list.map(r =>
+      '<div class="ord"><div class="row"><b>' + esc(r.name||'Player') + ' (ID: ' + esc(r.uid||'-') + ')</b><span class="stars">' + '★'.repeat(Math.max(1,Math.min(5,Number(r.stars||5)))) + '</span></div>' +
+      '<div style="font-size:12.5px;margin-top:4px">' + esc(r.comment || '(No comment)') + '</div>' +
+      '<div style="font-size:10.5px;color:var(--mut);margin-top:3px">' + fmtDate(r.ts) + '</div></div>'
+    ).join('');
+  }, () => {});
+
+  // 6. Live Downloads / Installs
+  db.collection('rooms').doc('_zaylo_installs').collection('items').limit(300).onSnapshot(snap => {
+    const list = []; let pwa = 0;
+    snap.forEach(doc => { const d = doc.data(); if (d){ if (d.pwa) pwa++; list.push(d); } });
+    list.sort((a,b) => Number(b.lastSeen||0) - Number(a.lastSeen||0));
+    document.getElementById('kInstalls').textContent = list.length;
+    document.getElementById('kPwa').textContent = pwa + ' PWA';
+    const box = document.getElementById('installsList');
+    if (!list.length){ box.innerHTML = '<div class="empty">Abhi koi download record nahi hai.</div>'; return; }
+    box.innerHTML = list.slice(0, 50).map(i =>
+      '<div class="ord"><div class="row"><b>' + esc(i.name||'Guest') + ' (ID: ' + esc(i.uid||'-') + ')</b><span class="badge ' + (i.pwa?'b-ok':'b-pend') + '">' + (i.pwa?'APP':'BROWSER') + '</span></div>' +
+      '<div style="font-size:11px;color:var(--mut);margin-top:3px">Last seen: ' + fmtDate(i.lastSeen) + '</div></div>'
+    ).join('');
+  }, () => {});
+}
+
+async function approveOrder(orderId, targetUid, coins, utr){
+  try{
+    const uid = String(targetUid).trim();
+    const c = Math.max(1, Number(coins||0));
+    await db.collection('rooms').doc('_zaylo_orders').collection('items').doc(orderId).update({
+      status: 'approved', approvedAt: Date.now()
+    });
+    // PERMANENT ATOMIC WALLET INCREMENT (survives refresh forever!)
+    await db.collection('rooms').doc('_zaylo_wallets').collection('users').doc(uid).set({
+      uid: uid, coins: firebase.firestore.FieldValue.increment(c), updatedAt: Date.now(),
+      lastApproved: { id: String(orderId), coins: c, utr: String(utr||''), ts: Date.now() }
+    }, { merge: true });
+    // Also send celebration notification flag
+    await db.collection('rooms').doc('_zaylo_credits').collection('items').doc('ord_' + orderId).set({
+      uid: uid, coins: c, utr: String(utr||''), claimed: true, ts: Date.now()
+    });
+    toast('✅ Accepted! ' + c.toLocaleString() + ' coins PERMANENTLY add ho gaye!');
+  }catch(e){ toast('❌ Error approving order'); }
+}
+async function rejectOrder(orderId){
+  try{
+    await db.collection('rooms').doc('_zaylo_orders').collection('items').doc(orderId).update({
+      status: 'rejected', rejectedAt: Date.now()
+    });
+    toast('Order rejected.');
+  }catch(e){ toast('❌ Error rejecting'); }
+}
+async function sendAdminCoins(){
+  const uid = (document.getElementById('coinTargetUid').value || '').trim();
+  const amt = Math.floor(Number(document.getElementById('coinAmountInp').value || 0));
+  if (!uid || amt <= 0){ toast('⚠️ Sahi UID aur coins daalein!'); return; }
+  try{
+    await db.collection('rooms').doc('_zaylo_wallets').collection('users').doc(uid).set({
+      uid: uid, coins: firebase.firestore.FieldValue.increment(amt), updatedAt: Date.now()
+    }, { merge: true });
+    document.getElementById('coinAmountInp').value = '';
+    toast('🎉 ' + amt.toLocaleString() + ' coins ID ' + uid + ' par bhej diye gaye!');
+  }catch(e){ toast('❌ Failed to send coins'); }
+}
+async function blockPlayer(uid, name, reason, dur){
+  const u = String(uid || '').trim();
+  if (!u){ toast('⚠️ Valid UID daalein!'); return; }
+  const dKey = dur || (document.getElementById('manualBlockDur')||{}).value || 'perm';
+  let expiresAt = 0, durationLabel = 'PERMANENT';
+  if (dKey === '7d'){ expiresAt = Date.now() + 7*24*3600*1000; durationLabel = '7 Days'; }
+  else if (dKey === '30d'){ expiresAt = Date.now() + 30*24*3600*1000; durationLabel = '1 Month'; }
+  try{
+    await db.collection('rooms').doc('_zaylo_bans').collection('users').doc(u).set({
+      uid: u, name: name || 'Player', reason: reason || 'Blocked by Admin for abuse',
+      duration: dKey, durationLabel: durationLabel, expiresAt: expiresAt,
+      blocked: true, ts: Date.now()
+    });
+    document.getElementById('manualBlockUid').value = '';
+    document.getElementById('manualBlockReason').value = '';
+    toast('🚫 ID ' + u + ' banned (' + durationLabel + ')!');
+  }catch(e){ toast('❌ Block failed'); }
+}
+async function unblockPlayer(uid){
+  try{
+    await db.collection('rooms').doc('_zaylo_bans').collection('users').doc(String(uid).trim()).delete();
+    toast('✓ ID ' + uid + ' unblocked!');
+  }catch(e){ toast('❌ Unblock failed'); }
+}
+
+initAuthScreen();
+</script>
+
+<script>
+let _admDeferredPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  _admDeferredPrompt = e;
+  const b1 = document.getElementById('admInstallBtn');
+  const b2 = document.getElementById('admInstallBtnDash');
+  if (b1) b1.style.display = 'block';
+  if (b2) b2.style.display = 'inline-block';
+});
+window.addEventListener('appinstalled', () => {
+  _admDeferredPrompt = null;
+  const b1 = document.getElementById('admInstallBtn');
+  const b2 = document.getElementById('admInstallBtnDash');
+  if (b1) b1.style.display = 'none';
+  if (b2) b2.style.display = 'none';
+  if (typeof toast === 'function') toast('✅ Zaylo Admin app installed on your phone!');
+});
+async function installAdminPwa(){
+  if (!_admDeferredPrompt){
+    if (typeof toast === 'function') toast('Chrome menu (⋮) → "Add to Home screen" / "Install app" dabayein!');
+    return;
+  }
+  _admDeferredPrompt.prompt();
+  await _admDeferredPrompt.userChoice;
+  _admDeferredPrompt = null;
+}
+if ('serviceWorker' in navigator){
+  navigator.serviceWorker.register('./admin-sw.js').catch(() => {});
+}
+</script>
+
+<script>
+async function pushZayloUpdate(){
+  const ver = String((document.getElementById('updVerInp')||{}).value||'').trim();
+  const note = String((document.getElementById('updNoteInp')||{}).value||'').trim() || 'Zaylo play ka naya update ready hai! Data 100% safe rahega.';
+  if (!ver){ toast('⚠️ Version number daalein (e.g. 30)'); return; }
+  try{
+    await db.collection('rooms').doc('_zaylo_config').collection('app').doc('version').set({
+      ver: ver, note: note, updatedAt: Date.now()
+    }, { merge: true });
+    toast('🚀 Update v' + ver + ' pushed! Sabko open karte hi pop-up aa jayega!');
+  }catch(e){ toast('❌ Push fail hua — internet check karein'); }
+}
+</script>
+
+
+<script>
+async function lookupPlayerInfo(){
+  const u = String((document.getElementById('lookupUidInp')||{}).value||'').trim();
+  const box = document.getElementById('lookupPlayerRes');
+  if (!u){ if (box) box.innerHTML = '⚠️ UID daalein.'; return; }
+  if (box) box.innerHTML = 'Checking…';
+  try{
+    const [wDoc, pDoc] = await Promise.all([
+      db.collection('rooms').doc('_zaylo_wallets').collection('users').doc(u).get(),
+      db.collection('rooms').doc('_zaylo_presence').collection('users').doc(u).get()
+    ]);
+    const w = (wDoc && wDoc.exists) ? (wDoc.data()||{}) : {};
+    const p = (pDoc && pDoc.exists) ? (pDoc.data()||{}) : {};
+    const nm = w.name || p.name || 'Player';
+    const coins = Number(w.coins || 0);
+    const charm = Number(w.charm || p.charm || 0);
+    const lv = Number(p.level || w.level || Math.max(1, Math.floor(Math.sqrt(charm / 50)) + 1));
+    box.innerHTML = '<div class="ord"><b>' + esc(nm) + ' (ID: ' + esc(u) + ')</b> · <span class="badge b-ok">Lv.' + lv + '</span><div style="margin-top:4px;font-size:12px">🪙 Coins: <b>' + coins.toLocaleString() + '</b> · 💎 Charm: <b>' + charm.toLocaleString() + '</b></div></div>';
+  }catch(e){
+    if (box) box.innerHTML = '❌ Data load failed.';
+  }
+}
+</script>
+
+
+<script>
+const ZAYLO_ADMIN_VERSION = '33';
+window._adminApplyUpdateNow = function(){
+  const goReload = function(){
+    const u = location.origin + location.pathname + '?v=' + Date.now();
+    location.replace(u);
+  };
+  try{
+    if ('caches' in window){
+      caches.keys().then(function(ks){ return Promise.all(ks.map(function(k){ return caches.delete(k); })); }).finally(goReload);
+    } else { goReload(); }
+  }catch(e){ goReload(); }
+};
+
+// Auto-update popup for Zaylo Admin itself on every open!
+setTimeout(function(){
+  if (typeof db === 'undefined' || !db) return;
+  db.collection('rooms').doc('_zaylo_config').collection('app').doc('adminVersion').onSnapshot(function(doc){
+    if (!doc || !doc.exists) return;
+    const d = doc.data() || {};
+    const latest = String(d.ver || '').trim();
+    if (!latest || latest === ZAYLO_ADMIN_VERSION) return;
+    if (document.getElementById('zayloAdminUpdateModal')) return;
+    const ov = document.createElement('div');
+    ov.id = 'zayloAdminUpdateModal';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(5,10,24,.92);display:flex;align-items:center;justify-content:center;padding:20px';
+    ov.innerHTML =
+      '<div style="max-width:340px;width:100%;padding:22px;text-align:center;border-radius:22px;background:linear-gradient(180deg,#0F294A,#061224);color:#fff;border:1.5px solid #38BDF8">' +
+        '<div style="font-size:42px;margin-bottom:6px">🚀</div>' +
+        '<h3 style="font-family:Fredoka,sans-serif;font-size:20px;margin:0 0 6px">Admin Update Available!</h3>' +
+        '<div style="font-size:12.5px;color:#BAE6FD;margin-bottom:14px">' + String(d.note || 'Zaylo Admin ka naya update ready hai!').replace(/</g,'&lt;') + '</div>' +
+        '<button type="button" onclick="window._adminApplyUpdateNow()" style="width:100%;padding:12px;border:none;border-radius:12px;background:linear-gradient(135deg,#0284C7,#38BDF8);color:#fff;font-family:Fredoka,sans-serif;font-size:15px;font-weight:700;cursor:pointer">⬇️ Update Now</button>' +
+      '</div>';
+    document.body.appendChild(ov);
+  }, function(){});
+}, 400);
+
+// Push update for BOTH Zaylo play & Zaylo Admin in 1 tap!
+pushZayloUpdate = async function(){
+  const ver = String((document.getElementById('updVerInp')||{}).value||'').trim();
+  const note = String((document.getElementById('updNoteInp')||{}).value||'').trim() || 'Zaylo play & Admin ka naya update ready hai! Data 100% safe rahega.';
+  if (!ver){ toast('⚠️ Version number daalein (e.g. 33)'); return; }
+  try{
+    const payload = { ver: ver, note: note, updatedAt: Date.now() };
+    await Promise.all([
+      db.collection('rooms').doc('_zaylo_config').collection('app').doc('version').set(payload, { merge: true }),
+      db.collection('rooms').doc('_zaylo_config').collection('app').doc('adminVersion').set(payload, { merge: true })
+    ]);
+    toast('🚀 Update v' + ver + ' pushed to BOTH App & Admin!');
+  }catch(e){ toast('❌ Push fail hua — internet check karein'); }
+};
+</script>
+
+
+<script>
+window._zayloAutoCheckAdminVersion = function(){
+  try{
+    if (location.protocol !== 'https:' && location.protocol !== 'http:') return;
+    fetch(location.pathname + '?chk=' + Date.now(), { cache: 'no-store' })
+      .then(function(r){ return r.ok ? r.text() : ''; })
+      .then(function(txt){
+        if (!txt) return;
+        const m = txt.match(/const\s+ZAYLO_ADMIN_VERSION\s*=\s*['"](\d+)['"]/);
+        if (m && m[1] && Number(m[1]) > Number(ZAYLO_ADMIN_VERSION) && !document.getElementById('zayloAdminUpdateModal')){
+          const ov = document.createElement('div');
+          ov.id = 'zayloAdminUpdateModal';
+          ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(5,10,24,.92);display:flex;align-items:center;justify-content:center;padding:20px';
+          ov.innerHTML =
+            '<div style="max-width:340px;width:100%;padding:22px;text-align:center;border-radius:22px;background:linear-gradient(180deg,#0F294A,#061224);color:#fff;border:1.5px solid #38BDF8">' +
+              '<div style="font-size:42px;margin-bottom:6px">🚀</div>' +
+              '<h3 style="font-family:Fredoka,sans-serif;font-size:20px;margin:0 0 6px">Admin Update Available!</h3>' +
+              '<div style="display:inline-block;padding:2px 10px;border-radius:99px;background:rgba(56,189,248,.22);color:#7DD3FC;font-size:11px;font-weight:800;margin-bottom:8px">v' + ZAYLO_ADMIN_VERSION + ' → v' + m[1] + '</div>' +
+              '<div style="font-size:12.5px;color:#BAE6FD;margin-bottom:14px">Zaylo Admin ka naya update aa gaya hai!</div>' +
+              '<button type="button" onclick="window._adminApplyUpdateNow()" style="width:100%;padding:12px;border:none;border-radius:12px;background:linear-gradient(135deg,#0284C7,#38BDF8);color:#fff;font-family:Fredoka,sans-serif;font-size:15px;font-weight:700;cursor:pointer">⬇️ Update Now</button>' +
+            '</div>';
+          document.body.appendChild(ov);
+        }
+      }).catch(function(){});
+  }catch(e){}
+};
+setTimeout(window._zayloAutoCheckAdminVersion, 600);
+document.addEventListener('visibilitychange', function(){
+  if (!document.hidden) window._zayloAutoCheckAdminVersion();
+});
+</script>
+
+</body>
+</html>
