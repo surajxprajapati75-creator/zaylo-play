@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="hi-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ZAYLO PLAY</title>
+<meta name="claude:search" content="ZAYLO PLAY demo, a party game and voice chat app prototype. Enter as a guest, switch between six tabs, create voice rooms saved on this device, and edit a guest name. Dark purple with neon pink and blue.">
+<style>
+:root{color-scheme:dark;box-sizing:border-box;--bg:#1a0b2e;--card:#2b1648;--text:#f8f2ff;--pink:#ff2e93;--blue:#2ec5ff;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px system-ui,sans-serif}
+main{max-width:480px;margin:auto;padding:20px 16px 100px}
+h1{margin:0 0 16px}
+button,input,select{font:inherit;border-radius:12px;border:1px solid var(--blue);padding:12px;background:var(--card);color:var(--text);width:100%;margin-top:10px}
+button{background:var(--pink);border:0;color:#14061f;font-weight:700}
+.card{background:var(--card);border-radius:16px;padding:14px;margin-top:12px;overflow-wrap:anywhere}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{background:none;color:var(--text);font-size:10px;padding:14px 2px;margin:0;border-radius:0}
+nav button.on{color:var(--blue)}
+</style>
+</head>
+<body>
+<main id="m"></main>
+<nav id="n"></nav>
+<script>
+const tabs=['ZAYLO PLAY','VOICE','PK','CHATS','MOMENTS','ME'];
+let s={name:'',id:'',rooms:[]},tab=0;
+try{s=JSON.parse(localStorage.getItem('zaylo'))||s}catch(e){}
+const save=()=>{try{localStorage.setItem('zaylo',JSON.stringify(s))}catch(e){}};
+const $=i=>document.getElementById(i);
+function el(tag,text,parent,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;(parent||$('m')).append(e);return e}
+function input(value,hint){const i=el('input','');i.value=value;i.placeholder=hint;i.maxLength=40;return i}
+function draw(){
+  $('m').textContent='';$('n').textContent='';$('n').hidden=!s.id;
+  if(!s.id){
+    el('h1','ZAYLO PLAY');el('p','PARTY GAME & VOICE CHAT');
+    const i=input('','Apna naam');
+    el('button','Guest ke roop mein khelein').onclick=()=>{s.name=i.value.trim()||'Guest';s.id='ZP'+Math.floor(100000+Math.random()*900000);save();draw()};
+    return;
+  }
+  tabs.forEach((t,k)=>{const b=el('button',t,$('n'),k===tab?'on':'');b.onclick=()=>{tab=k;draw()}});
+  el('h1',tabs[tab]);
+  if(tab===1){
+    const i=input('','Room ka naam');
+    const sel=el('select','');[2,4,6,8,10,12].forEach(n=>el('option',n+' seats',sel).value=n);sel.value=8;
+    el('button','Room banayein').onclick=()=>{const t=i.value.trim();if(!t)return i.focus();s.rooms.unshift({t,n:sel.value});save();draw()};
+    if(!s.rooms.length)el('p','Abhi koi room nahi hai.');
+    s.rooms.forEach(r=>el('div','🎙 '+r.t+' ('+r.n+' seats)',null,'card'));
+  }else if(tab===5){
+    el('div','ID: '+s.id,null,'card');
+    const i=input(s.name,'Apna naam');
+    el('button','Naam save karein').onclick=()=>{s.name=i.value.trim()||s.name;save();draw()};
+    el('button','Log out').onclick=()=>{s.id='';tab=0;save();draw()};
+  }else{
+    el('div',tab===0?'Namaste, '+s.name+'! VOICE tab mein room banayein.':'Yeh feature agle module mein aayega.',null,'card');
+  }
+}
+draw();
+</script>
+</body>
+</html>
