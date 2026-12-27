@@ -12906,7 +12906,7 @@ setTimeout(_zayloStartBanWatch, 1800);
 /* ===================== END V23 ===================== */
 
 /* ===================== V24 PERMANENT CLOUD WALLET (COINS NEVER RESET ON REFRESH!) + UPDATE POPUP ===================== */
-const ZAYLO_APP_VERSION = '51';
+const ZAYLO_APP_VERSION = '52';
 let _zayloWalletUnsub = null;
 let _zayloWalletHydrated = false;
 let _zayloLastCloudCoins = null;
@@ -16032,6 +16032,25 @@ setTimeout(function(){
 .z-tx-card.locked{opacity:.48;cursor:not-allowed}
 .z-tx-sample{font-size:18px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:4px;min-height:24px}
 
+
+/* ═══ ZAYLO PLAY V52: OUTER FRAMES IN VOICE/PK + PROFILE SPACING ═══ */
+#roomScreen .vrn-ring,
+#roomScreen .seat,
+#pkScreen .pk-seat-ring,
+#pkScreen .pk-seat-cell,
+#pkScreen .pk-seat-btn,
+#pkScreen .pk-top-ring{
+  overflow:visible !important;
+}
+#roomScreen .vrn-ring img,
+#pkScreen .pk-seat-ring img{
+  border-radius:50% !important;
+}
+#roomScreen .vrn-mic{z-index:8 !important;}
+#roomScreen .vrn-crown{z-index:8 !important;}
+#sMe #meAvatar{margin:0 !important;}
+#sMe .z-rk-tight-box{margin-right:10px !important;}
+
 /* Flying Wings Video inside V42 VIP/Grandmaster Stage */
 .z-fly-wings-vid{
   position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
@@ -16320,7 +16339,7 @@ setTimeout(function(){
       applyOverlayToAvatar(document.getElementById('meAvatar'), activeFrame, adj);
       applyOverlayToAvatar(document.getElementById('homeAvatar'), activeFrame, adj);
 
-      const imgs = document.querySelectorAll('img[data-zuid], .vrn-ring img, .pk-seat img, .dchat-row-v37 img, .avatar, #gSpy img, #gWolf img, #gLudo img, #gDraw img, #gCard img, #gMic img, #gSurv img, #gAlpaca img');
+      const imgs = document.querySelectorAll('img[data-zuid], #roomScreen .vrn-ring img, #pkScreen .pk-seat-ring img, #pkScreen img, .vrn-ring img, .pk-seat img, .dchat-row-v37 img, .avatar, #gSpy img, #gWolf img, #gLudo img, #gDraw img, #gCard img, #gMic img, #gSurv img, #gAlpaca img');
       for (let i = 0; i < imgs.length; i++){
         const im = imgs[i];
         if (im.id === 'meAvatar' || im.id === 'homeAvatar') continue;
@@ -16358,13 +16377,34 @@ setTimeout(function(){
       const activeTx = getActiveTextFx(info);
       applyTextFxToEl(document.getElementById('meName'), activeTx);
       applyTextFxToEl(document.getElementById('homeName'), activeTx);
+      // Apply active Name Text Effect inside Voice Room, PK Room, and Chats for current user!
+      try{
+        const myNmUp = (typeof state !== 'undefined' && state && state.name) ? String(state.name).trim().toUpperCase() : '';
+        if (myNmUp){
+          const nmNodes = document.querySelectorAll('#roomScreen .seat .nm, #pkScreen .pk-seat-nm, #pkScreen .pk-vs-nm, #pkScreen .pk-top-nm, #pkScreen [class*="name"], #roomScreen [class*="name"]');
+          for (let j = 0; j < nmNodes.length; j++){
+            const nd = nmNodes[j];
+            if (nd.children.length > 0) continue;
+            const txt = String(nd.textContent || '').trim().toUpperCase();
+            if (txt === myNmUp) applyTextFxToEl(nd, activeTx);
+          }
+        }
+      }catch(e){}
 
       if (typeof fbDb !== 'undefined' && fbDb && typeof state !== 'undefined' && state && state.uid){
         const rkKey = info.cur.id + ':' + (activeFrame ? activeFrame.id : 'none') + ':' + info.pts;
         if (window._lastSyncedRankKey !== rkKey){
           window._lastSyncedRankKey = rkKey;
+          const _adjNow = loadAdj();
+          const _unlNow = loadUnlocks();
+          const _fPref = (function(){ try{ return localStorage.getItem(getPrefKey()) || 'auto'; }catch(e){ return 'auto'; } })();
+          const _tPref = (function(){ try{ return localStorage.getItem(getTxPrefKey()) || 'auto'; }catch(e){ return 'auto'; } })();
           fbDb.collection('rooms').doc('_zaylo_wallets').collection('users').doc(String(state.uid)).set({
-            rankId: info.cur.id, rankPts: info.pts, rankFrame: activeFrame ? activeFrame.id : '', rankText: activeTx ? activeTx.id : ''
+            rankId: info.cur.id, rankPts: info.pts,
+            rankFrame: activeFrame ? activeFrame.id : '',
+            rankText: activeTx ? activeTx.id : '',
+            rankFramePref: _fPref, rankTextPref: _tPref,
+            rankAdj: _adjNow, rankUnlocks: _unlNow
           }, { merge: true }).catch(function(){});
         }
       }
@@ -16541,6 +16581,30 @@ setTimeout(function(){
     };
   }
 
+  
+  window._zayloHydrateRankFromCloud = function(){
+    try{
+      if (typeof fbDb === 'undefined' || !fbDb || typeof state === 'undefined' || !state || !state.uid) return;
+      const u = String(state.uid);
+      if (window._rankHydratedForUid === u) return;
+      window._rankHydratedForUid = u;
+      fbDb.collection('rooms').doc('_zaylo_wallets').collection('users').doc(u).get().then(function(doc){
+        if (!doc || !doc.exists) return;
+        const d = doc.data() || {};
+        if (d.rankFramePref) localStorage.setItem(getPrefKey(), String(d.rankFramePref));
+        if (d.rankTextPref)  localStorage.setItem(getTxPrefKey(), String(d.rankTextPref));
+        if (d.rankAdj && typeof d.rankAdj === 'object') saveAdj({ z: Number(d.rankAdj.z || 100), x: Number(d.rankAdj.x || 0), y: Number(d.rankAdj.y || 0) });
+        if (d.rankUnlocks && typeof d.rankUnlocks === 'object'){
+          const localU = loadUnlocks();
+          const merged = Object.assign({}, d.rankUnlocks, localU);
+          saveUnlocks(merged);
+        }
+        window.zayloSyncRankUI();
+      }).catch(function(){});
+    }catch(e){}
+  };
+  setTimeout(window._zayloHydrateRankFromCloud, 800);
+  setInterval(window._zayloHydrateRankFromCloud, 5000);
   setTimeout(window.zayloSyncRankUI, 650);
   setInterval(window.zayloSyncRankUI, 1800);
 })();
