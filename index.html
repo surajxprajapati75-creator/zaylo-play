@@ -3034,6 +3034,19 @@ html,body{overscroll-behavior-y:auto;overflow-y:auto;touch-action:pan-y;}
 <div class="modal" id="pkMenuModal"><div class="mbox" style="padding:16px">
   <div class="mhead"><h3>⚔ PK Mode &amp; Controls</h3><button class="mclose" onclick="closeModal('pkMenuModal')">✕</button></div>
   <button type="button" class="btn sm" style="width:100%;margin-bottom:12px;background:linear-gradient(135deg,#7C3AED,#0EA5E9);color:#fff;font-weight:700" onclick="closeModal('pkMenuModal');openModal('musicModal')">🎵 Game Music / Songs &amp; Volume</button>
+  <div class="z-rm-sec" style="margin-top:0;margin-bottom:10px">
+    <div class="z-rm-title">🎨 PK Room Theme (9:16)</div>
+    <div class="z-theme-grid" id="pkThemeGrid"></div>
+  </div>
+  <div class="z-rm-sec" id="pkLockSec" style="margin-bottom:12px">
+    <div class="z-rm-title">🔒 PK Lock (4-Digit Password) <span class="z-lock-state" id="pkLockState">Open</span></div>
+    <div class="z-lock-row">
+      <input type="tel" inputmode="numeric" maxlength="4" pattern="[0-9]*" id="pkLockInput" class="z-lock-inp" placeholder="0000" autocomplete="off">
+      <button type="button" class="z-lock-btn set" onclick="window.zayloSetRoomLock('pk')">Lock</button>
+      <button type="button" class="z-lock-btn clr" onclick="window.zayloClearRoomLock('pk')">Unlock</button>
+    </div>
+    <div class="z-lock-note" id="pkLockNote">Sirf room owner 4-digit password laga ya hata sakte hain.</div>
+  </div>
   <div class="caps" style="margin-bottom:6px;color:#475569">Battle Mode</div>
   <div class="row" style="gap:7px;margin-bottom:12px" id="pkModeRow">
     <button class="btn sm white" style="flex:1" data-mode="1" onclick="setPkMode(1);closeModal('pkMenuModal')">1v1</button>
@@ -12994,7 +13007,7 @@ setTimeout(_zayloStartBanWatch, 1800);
 /* ===================== END V23 ===================== */
 
 /* ===================== V24 PERMANENT CLOUD WALLET (COINS NEVER RESET ON REFRESH!) + UPDATE POPUP ===================== */
-const ZAYLO_APP_VERSION = '55';
+const ZAYLO_APP_VERSION = '56';
 let _zayloWalletUnsub = null;
 let _zayloWalletHydrated = false;
 let _zayloLastCloudCoins = null;
@@ -13863,6 +13876,19 @@ function sendChatGiftNow(idx){
   <button type="button" class="btn sm" style="width:100%;margin-bottom:9px;background:#E0F2FE;color:#0369A1;font-weight:700" onclick="closeModal('vrMenuModal');openUniversalInviteModal()">📩 Invite Friends to Room</button>
   <button type="button" class="btn sm white" style="width:100%;margin-bottom:9px" onclick="closeModal('vrMenuModal');if(typeof copyCurrentRoomId==='function')copyCurrentRoomId()">📋 Copy Room ID</button>
   <button type="button" class="btn sm white" style="width:100%" onclick="closeModal('vrMenuModal');if(typeof openPkFromRoom==='function')openPkFromRoom()">⚔ Go to PK.ROOM</button>
+  <div class="z-rm-sec">
+    <div class="z-rm-title">🎨 Room Theme (9:16)</div>
+    <div class="z-theme-grid" id="vrThemeGrid"></div>
+  </div>
+  <div class="z-rm-sec" id="vrLockSec">
+    <div class="z-rm-title">🔒 Room Lock (4-Digit Password) <span class="z-lock-state" id="vrLockState">Open</span></div>
+    <div class="z-lock-row">
+      <input type="tel" inputmode="numeric" maxlength="4" pattern="[0-9]*" id="vrLockInput" class="z-lock-inp" placeholder="0000" autocomplete="off">
+      <button type="button" class="z-lock-btn set" onclick="window.zayloSetRoomLock('vr')">Lock</button>
+      <button type="button" class="z-lock-btn clr" onclick="window.zayloClearRoomLock('vr')">Unlock</button>
+    </div>
+    <div class="z-lock-note" id="vrLockNote">Sirf room owner 4-digit password laga ya hata sakte hain.</div>
+  </div>
 </div></div>
 
 
@@ -16970,5 +16996,675 @@ setTimeout(function(){
 })();
 </script>
 
+
+<!-- ═══ ZAYLO PLAY V56: SHINING PREMIUM BADGES + 9:16 ROOM THEMES + 4-DIGIT ROOM LOCK ═══ -->
+<style id="zayloV56Styles">
+/* --- Upgraded Shining Animated Premium Badges (matching Name Text Effects) --- */
+@keyframes zTbFlow{
+  0%{background-position:0% 50%}
+  50%{background-position:100% 50%}
+  100%{background-position:0% 50%}
+}
+@keyframes zTbSweep{
+  0%{transform:translateX(-140%) skewX(-22deg)}
+  48%{transform:translateX(190%) skewX(-22deg)}
+  100%{transform:translateX(190%) skewX(-22deg)}
+}
+@keyframes zTbGlowPulse{
+  0%,100%{filter:brightness(1) saturate(1.12)}
+  50%{filter:brightness(1.22) saturate(1.32)}
+}
+@keyframes zTbIconTwinkle{
+  0%,100%{transform:scale(1) rotate(0deg);filter:drop-shadow(0 0 2px rgba(255,255,255,.75))}
+  50%{transform:scale(1.18) rotate(-6deg);filter:drop-shadow(0 0 6px rgba(255,255,255,.98))}
+}
+
+.z-tbadge{
+  position:relative !important;
+  overflow:hidden !important;
+  isolation:isolate;
+  display:inline-flex !important;
+  align-items:center;
+  gap:5px;
+  padding:4.5px 12px !important;
+  border-radius:999px !important;
+  font-size:11px !important;
+  font-weight:900 !important;
+  color:#FFFFFF !important;
+  letter-spacing:.035em !important;
+  white-space:nowrap;
+  border:1.5px solid rgba(255,255,255,.78) !important;
+  background-size:260% 260% !important;
+  text-shadow:0 1px 2px rgba(0,0,0,.65),0 0 8px rgba(255,255,255,.45) !important;
+  animation:zTbFlow 3.4s ease-in-out infinite, zTbGlowPulse 2.6s ease-in-out infinite !important;
+  box-shadow:0 0 12px var(--tb-glow,rgba(255,215,0,.55)), 0 4px 12px rgba(0,0,0,.38), inset 0 1.5px 0 rgba(255,255,255,.68), inset 0 -1.5px 4px rgba(0,0,0,.28) !important;
+}
+.z-tbadge::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  background:linear-gradient(180deg,rgba(255,255,255,.42) 0%,rgba(255,255,255,.06) 45%,rgba(0,0,0,.18) 100%);
+  pointer-events:none;
+  z-index:0;
+}
+.z-tbadge::after{
+  content:"";
+  position:absolute;
+  top:-10%;
+  bottom:-10%;
+  left:0;
+  width:46%;
+  background:linear-gradient(90deg,transparent 0%,rgba(255,255,255,.15) 25%,rgba(255,255,255,.88) 50%,rgba(255,255,255,.15) 75%,transparent 100%);
+  transform:translateX(-140%) skewX(-22deg);
+  animation:zTbSweep 2.9s ease-in-out infinite;
+  pointer-events:none;
+  z-index:1;
+}
+.z-tbadge > *{position:relative;z-index:2}
+.z-tbadge .z-tb-ic{
+  display:inline-block;
+  animation:zTbIconTwinkle 2.1s ease-in-out infinite;
+}
+
+/* Individual multi-color plasma palettes mirroring the 11 Name Text Effects */
+.z-tb-richie{
+  background-image:linear-gradient(110deg,#B45309,#F59E0B,#FEF08A,#F97316,#FDE047,#B45309) !important;
+  --tb-glow:rgba(251,191,36,.72);
+}
+.z-tb-sstar{
+  background-image:linear-gradient(110deg,#0E7490,#06B6D4,#A5F3FC,#2DD4BF,#38BDF8,#0E7490) !important;
+  --tb-glow:rgba(34,211,238,.72);
+}
+.z-tb-sking{
+  background-image:linear-gradient(110deg,#4C1D95,#9333EA,#F5D0FE,#C084FC,#6366F1,#4C1D95) !important;
+  --tb-glow:rgba(192,132,252,.78);
+}
+.z-tb-alleyes{
+  background-image:linear-gradient(110deg,#581C87,#9333EA,#EC4899,#F9A8D4,#7C3AED,#581C87) !important;
+  --tb-glow:rgba(236,72,153,.74);
+}
+.z-tb-spender{
+  background-image:linear-gradient(110deg,#1E3A8A,#2563EB,#7DD3FC,#38BDF8,#1D4ED8,#1E3A8A) !important;
+  --tb-glow:rgba(56,189,248,.74);
+}
+.z-tb-hoarder{
+  background-image:linear-gradient(110deg,#9A3412,#EA580C,#FDE047,#FB923C,#EF4444,#9A3412) !important;
+  --tb-glow:rgba(251,146,60,.74);
+}
+.z-tb-sshot{
+  background-image:linear-gradient(110deg,#1D4ED8,#06B6D4,#E0F2FE,#3B82F6,#818CF8,#1D4ED8) !important;
+  --tb-glow:rgba(96,165,250,.76);
+}
+.z-tb-pking{
+  background-image:linear-gradient(110deg,#881337,#E11D48,#FDA4AF,#FB7185,#F97316,#881337) !important;
+  --tb-glow:rgba(251,113,133,.76);
+}
+.z-tb-vwealth{
+  background-image:linear-gradient(110deg,#6B21A8,#C084FC,#FDE047,#F59E0B,#A855F7,#6B21A8) !important;
+  --tb-glow:rgba(250,204,21,.68);
+}
+.z-tb-wstar{
+  background-image:linear-gradient(110deg,#1E3A8A,#6366F1,#DBEAFE,#60A5FA,#A855F7,#1E3A8A) !important;
+  --tb-glow:rgba(147,197,253,.78);
+}
+
+/* --- 9:16 Room & PK Theme Background Layer --- */
+#roomScreen.z-has-theme, #pkScreen.z-has-theme{
+  position:relative;
+  background:#090B14 !important;
+}
+#roomScreen.z-has-theme .v-neon-art{display:none !important}
+#roomScreen.z-has-theme .vband{background:linear-gradient(180deg,rgba(8,10,22,.56) 0%,rgba(8,10,22,.28) 100%) !important}
+#pkScreen.z-has-theme .pk-spark-layer{opacity:.38}
+#pkScreen.z-has-theme .pk-top{background:linear-gradient(180deg,rgba(8,10,22,.6) 0%,rgba(8,10,22,.2) 100%)}
+
+.z-room-theme-bg{
+  position:absolute;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  background-size:cover;
+  background-position:center center;
+  background-repeat:no-repeat;
+  opacity:0;
+  transition:opacity .35s ease;
+}
+.z-room-theme-bg.on{opacity:1}
+.z-room-theme-bg::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(180deg,rgba(6,8,18,.42) 0%,rgba(6,8,18,.24) 42%,rgba(6,8,18,.64) 100%);
+}
+#roomScreen > :not(.z-room-theme-bg),
+#pkScreen > :not(.z-room-theme-bg){
+  position:relative;
+  z-index:2;
+}
+
+/* --- 3-Dot Menu Theme Picker & 4-Digit Lock UI --- */
+.z-rm-sec{
+  margin-top:12px;
+  padding:11px;
+  border-radius:14px;
+  background:linear-gradient(180deg,#0F172A,#1E293B);
+  border:1px solid rgba(148,163,184,.22);
+  color:#F8FAFC;
+}
+.z-rm-title{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  font-size:12px;
+  font-weight:800;
+  color:#F8FAFC;
+  margin-bottom:8px;
+}
+.z-theme-grid{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:7px;
+}
+.z-theme-card{
+  position:relative;
+  aspect-ratio:9 / 16;
+  border-radius:10px;
+  overflow:hidden;
+  border:2px solid rgba(255,255,255,.18);
+  background:#111827;
+  cursor:pointer;
+  padding:0;
+  transition:transform .14s ease,border-color .14s ease,box-shadow .14s ease;
+}
+.z-theme-card:active{transform:scale(.95)}
+.z-theme-card.active{
+  border-color:#FACC15;
+  box-shadow:0 0 0 2px rgba(250,204,21,.45),0 0 12px rgba(250,204,21,.55);
+}
+.z-theme-card img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+}
+.z-theme-card .z-th-lbl{
+  position:absolute;
+  left:0;right:0;bottom:0;
+  padding:10px 3px 4px;
+  font-size:8.5px;
+  font-weight:800;
+  line-height:1.1;
+  text-align:center;
+  color:#fff;
+  background:linear-gradient(0deg,rgba(0,0,0,.85) 0%,transparent 100%);
+  text-shadow:0 1px 2px rgba(0,0,0,.8);
+}
+.z-theme-card.def{
+  background:linear-gradient(160deg,#312E81,#0F172A,#581C87);
+  display:flex;align-items:center;justify-content:center;
+  flex-direction:column;gap:4px;
+  color:#E2E8F0;font-size:10px;font-weight:800;
+}
+.z-theme-card.active::after{
+  content:"✓";
+  position:absolute;
+  top:4px;right:4px;
+  width:16px;height:16px;
+  border-radius:999px;
+  background:#FACC15;
+  color:#0F172A;
+  font-size:10px;font-weight:900;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 1px 4px rgba(0,0,0,.45);
+}
+
+.z-lock-state{
+  font-size:10px;
+  font-weight:800;
+  padding:2px 8px;
+  border-radius:999px;
+  background:rgba(34,197,94,.2);
+  color:#86EFAC;
+  border:1px solid rgba(34,197,94,.4);
+}
+.z-lock-state.locked{
+  background:rgba(244,63,94,.22);
+  color:#FDA4AF;
+  border-color:rgba(244,63,94,.5);
+}
+.z-lock-row{display:flex;gap:6px;align-items:center}
+.z-lock-inp{
+  width:84px;
+  height:34px;
+  border-radius:10px;
+  border:1.5px solid rgba(148,163,184,.35);
+  background:rgba(2,6,23,.85);
+  color:#FEF08A;
+  text-align:center;
+  font-size:15px;
+  font-weight:900;
+  letter-spacing:.28em;
+  outline:none;
+}
+.z-lock-inp:focus{border-color:#FACC15;box-shadow:0 0 0 2px rgba(250,204,21,.25)}
+.z-lock-btn{
+  flex:1;
+  height:34px;
+  border:none;
+  border-radius:10px;
+  font-size:11px;
+  font-weight:800;
+  cursor:pointer;
+}
+.z-lock-btn.set{background:linear-gradient(135deg,#F59E0B,#EF4444);color:#fff}
+.z-lock-btn.clr{background:rgba(148,163,184,.2);color:#E2E8F0;border:1px solid rgba(148,163,184,.32)}
+.z-lock-btn:disabled,.z-lock-inp:disabled{opacity:.45;cursor:not-allowed}
+.z-lock-note{margin-top:6px;font-size:10px;color:#94A3B8;line-height:1.35}
+.z-lock-pill-hdr{
+  display:none;
+  align-items:center;
+  gap:2px;
+  margin-left:5px;
+  padding:1px 6px;
+  border-radius:999px;
+  font-size:9px;
+  font-weight:800;
+  background:rgba(244,63,94,.85);
+  color:#fff;
+  flex:none;
+}
+.z-lock-pill-hdr.on{display:inline-flex}
+
+/* --- 4-Digit Room PIN Gate Modal --- */
+@keyframes zPinShake{
+  0%,100%{transform:translateX(0)}
+  20%,60%{transform:translateX(-8px)}
+  40%,80%{transform:translateX(8px)}
+}
+.z-pin-shake{animation:zPinShake .35s ease}
+</style>
+
+<div class="modal" id="zRoomPinModal"><div class="mbox" id="zRoomPinBox" style="padding:20px;text-align:center;background:linear-gradient(180deg,#0F172A,#1E293B);color:#F8FAFC;border:1px solid rgba(250,204,21,.35)">
+  <div class="mhead" style="justify-content:center;position:relative">
+    <h3 style="color:#FDE047;margin:0">🔒 Locked Room</h3>
+    <button class="mclose" style="position:absolute;right:0;top:0" onclick="window.zayloCancelPinGate()">✕</button>
+  </div>
+  <div id="zRoomPinSub" style="font-size:12px;color:#CBD5E1;margin:6px 0 14px">Enter 4-digit password to join this room</div>
+  <input type="tel" inputmode="numeric" maxlength="4" pattern="[0-9]*" id="zRoomPinEntry" placeholder="••••" autocomplete="off"
+    style="width:160px;height:48px;border-radius:14px;border:2px solid rgba(250,204,21,.55);background:rgba(2,6,23,.9);color:#FEF08A;text-align:center;font-size:24px;font-weight:900;letter-spacing:.45em;outline:none;margin-bottom:14px">
+  <div style="display:flex;gap:8px">
+    <button type="button" class="btn sm white" style="flex:1" onclick="window.zayloCancelPinGate()">Cancel</button>
+    <button type="button" class="btn sm" style="flex:1.4;background:linear-gradient(135deg,#F59E0B,#EF4444);color:#fff;font-weight:800" onclick="window.zayloSubmitPinGate()">Unlock &amp; Join</button>
+  </div>
+</div></div>
+
+<script id="zayloV56Script">
+(function(){
+  'use strict';
+
+  const Z_ROOM_THEMES = [
+    { id:'default',       name:'Default',       src:'' },
+    { id:'lake',          name:'Golden Lake',   src:'ztheme-lake.webp' },
+    { id:'sunset',        name:'Sunset Guitar', src:'ztheme-sunset.webp' },
+    { id:'money',         name:'Money King',    src:'ztheme-money.webp' },
+    { id:'shadow',        name:'Shadow Devil',  src:'ztheme-shadow.webp' },
+    { id:'diamond_tiger', name:'Diamond Tiger', src:'ztheme-diamond-tiger.webp' },
+    { id:'glam_tiger',    name:'Glam Tiger',    src:'ztheme-glam-tiger.webp' },
+    { id:'cards',         name:'Ace Cards',     src:'ztheme-cards.webp' }
+  ];
+  const THEME_MAP = {};
+  Z_ROOM_THEMES.forEach(function(t){ THEME_MAP[t.id] = t; });
+
+  function getRoomKey(kind){
+    try{
+      if (kind === 'pk'){
+        const code = String(((document.getElementById('pkHeaderRoomId') || {}).textContent || 'N123278')).trim().toLowerCase();
+        return 'pk_' + code;
+      }
+      if (typeof currentRoom !== 'undefined' && currentRoom){
+        if (currentRoom.id) return 'vr_' + String(currentRoom.id).trim().toLowerCase();
+        if (currentRoom.name) return 'vr_' + String(currentRoom.name).trim().toLowerCase().replace(/[^a-z0-9]+/g,'_');
+      }
+    }catch(e){}
+    return kind === 'pk' ? 'pk_n123278' : 'vr_default';
+  }
+  function getFsDocId(kind){
+    if (kind === 'pk'){
+      const code = String(((document.getElementById('pkHeaderRoomId') || {}).textContent || 'N123278')).trim().toLowerCase();
+      return 'pk_' + code;
+    }
+    if (typeof currentRoom !== 'undefined' && currentRoom && currentRoom.id) return String(currentRoom.id);
+    return getRoomKey(kind);
+  }
+  function readLocal(key){
+    try{ return JSON.parse(localStorage.getItem('zaylo_rmcfg_' + key) || '{}') || {}; }catch(e){ return {}; }
+  }
+  function writeLocal(key, patch){
+    const cur = readLocal(key);
+    const next = Object.assign({}, cur, patch || {});
+    try{ localStorage.setItem('zaylo_rmcfg_' + key, JSON.stringify(next)); }catch(e){}
+    return next;
+  }
+  function saveCloud(kind, patch){
+    try{
+      if (typeof fbDb === 'undefined' || !fbDb) return;
+      const docId = getFsDocId(kind);
+      if (!docId) return;
+      fbDb.collection('rooms').doc(docId).collection('meta').doc('style').set(
+        Object.assign({ updatedAt: Date.now(), updatedBy: String((window.state && window.state.uid) || '') }, patch || {}),
+        { merge: true }
+      ).catch(function(){});
+    }catch(e){}
+  }
+
+  function ensureBgLayer(kind){
+    const screen = document.getElementById(kind === 'pk' ? 'pkScreen' : 'roomScreen');
+    if (!screen) return null;
+    const id = kind === 'pk' ? 'zPkThemeBg' : 'zRoomThemeBg';
+    let bg = document.getElementById(id);
+    if (!bg){
+      bg = document.createElement('div');
+      bg.id = id;
+      bg.className = 'z-room-theme-bg';
+      screen.insertBefore(bg, screen.firstChild);
+    }
+    return { screen: screen, bg: bg };
+  }
+
+  function ensureLockPill(kind){
+    const id = kind === 'pk' ? 'zPkLockPill' : 'zVrLockPill';
+    let pill = document.getElementById(id);
+    if (pill) return pill;
+    const target = document.getElementById(kind === 'pk' ? 'pkHeaderRoomName' : 'roomTitle');
+    if (!target || !target.parentNode) return null;
+    pill = document.createElement('span');
+    pill.id = id;
+    pill.className = 'z-lock-pill-hdr';
+    pill.textContent = '🔒 LOCK';
+    target.parentNode.appendChild(pill);
+    return pill;
+  }
+
+  function applyThemeVisual(kind, themeId){
+    const t = THEME_MAP[themeId] || THEME_MAP['default'];
+    const pair = ensureBgLayer(kind);
+    if (!pair) return;
+    if (t.src){
+      pair.bg.style.backgroundImage = 'url("' + t.src + '")';
+      pair.bg.classList.add('on');
+      pair.screen.classList.add('z-has-theme');
+    } else {
+      pair.bg.style.backgroundImage = 'none';
+      pair.bg.classList.remove('on');
+      pair.screen.classList.remove('z-has-theme');
+    }
+    renderThemeGrid(kind, t.id);
+  }
+
+  function renderThemeGrid(kind, activeId){
+    const grid = document.getElementById(kind === 'pk' ? 'pkThemeGrid' : 'vrThemeGrid');
+    if (!grid) return;
+    const cur = activeId || readLocal(getRoomKey(kind)).themeId || 'default';
+    grid.innerHTML = Z_ROOM_THEMES.map(function(t){
+      const cls = 'z-theme-card' + (t.id === 'default' ? ' def' : '') + (cur === t.id ? ' active' : '');
+      if (t.id === 'default'){
+        return '<button type="button" class="' + cls + '" onclick="window.zayloPickRoomTheme(\'' + kind + '\',\'default\')">' +
+               '<span style="font-size:18px">✨</span><span>Default</span></button>';
+      }
+      return '<button type="button" class="' + cls + '" onclick="window.zayloPickRoomTheme(\'' + kind + '\',\'' + t.id + '\')">' +
+             '<img src="' + t.src + '" alt="' + t.name + '" loading="lazy">' +
+             '<span class="z-th-lbl">' + t.name + '</span></button>';
+    }).join('');
+  }
+
+  function isOwnerOf(kind, cfg){
+    const myUid = String((window.state && window.state.uid) || (typeof state !== 'undefined' && state.uid) || '');
+    if (kind === 'vr' && typeof currentRoom !== 'undefined' && currentRoom && currentRoom.mine) return true;
+    if (!cfg || !cfg.ownerUid) return true; // if no owner recorded yet, allow room creator/host in this session to set lock
+    return String(cfg.ownerUid) === myUid;
+  }
+
+  function syncLockUI(kind){
+    const key = getRoomKey(kind);
+    const cfg = readLocal(key);
+    const locked = !!(cfg.locked && cfg.pin && /^\d{4}$/.test(String(cfg.pin)));
+    const pill = ensureLockPill(kind);
+    if (pill) pill.classList.toggle('on', locked);
+
+    const st = document.getElementById(kind === 'pk' ? 'pkLockState' : 'vrLockState');
+    const inp = document.getElementById(kind === 'pk' ? 'pkLockInput' : 'vrLockInput');
+    const note = document.getElementById(kind === 'pk' ? 'pkLockNote' : 'vrLockNote');
+    const sec = document.getElementById(kind === 'pk' ? 'pkLockSec' : 'vrLockSec');
+    const owner = isOwnerOf(kind, cfg);
+
+    if (st){
+      st.textContent = locked ? 'Locked 🔒' : 'Open';
+      st.classList.toggle('locked', locked);
+    }
+    if (sec){
+      sec.querySelectorAll('button,input').forEach(function(el){ el.disabled = !owner; });
+    }
+    if (inp && owner && locked && !inp.value) inp.placeholder = '••••';
+    if (note){
+      note.textContent = owner
+        ? (locked ? 'Password active hai. Badalne ke liye naya 4-digit PIN daalein ya Unlock dabayein.' : 'Sirf room owner 4-digit password laga ya hata sakte hain.')
+        : 'Yeh room owner dwara managed hai — sirf owner lock change kar sakte hain.';
+    }
+  }
+
+  window.zayloPickRoomTheme = function(kind, themeId){
+    const t = THEME_MAP[themeId] ? themeId : 'default';
+    const key = getRoomKey(kind);
+    writeLocal(key, { themeId: t });
+    applyThemeVisual(kind, t);
+    saveCloud(kind, { themeId: t });
+    if (typeof toast === 'function'){
+      toast(t === 'default' ? '✨ Default room theme restored!' : '🎨 Theme applied: ' + THEME_MAP[t].name);
+    }
+  };
+
+  window.zayloSetRoomLock = function(kind){
+    const key = getRoomKey(kind);
+    const cfg = readLocal(key);
+    if (!isOwnerOf(kind, cfg)){
+      if (typeof toast === 'function') toast('Sirf room owner password laga sakte hain.');
+      return;
+    }
+    const inp = document.getElementById(kind === 'pk' ? 'pkLockInput' : 'vrLockInput');
+    const pin = String((inp && inp.value) || '').replace(/\D/g,'').slice(0,4);
+    if (!/^\d{4}$/.test(pin)){
+      if (typeof toast === 'function') toast('Kripya 4-digit number password daalein (jaise 1234).');
+      return;
+    }
+    const myUid = String((window.state && window.state.uid) || (typeof state !== 'undefined' && state.uid) || '');
+    writeLocal(key, { locked: true, pin: pin, ownerUid: myUid });
+    saveCloud(kind, { locked: true, pin: pin, ownerUid: myUid });
+    if (inp) inp.value = '';
+    syncLockUI(kind);
+    if (typeof toast === 'function') toast('🔒 Room locked with 4-digit password!');
+  };
+
+  window.zayloClearRoomLock = function(kind){
+    const key = getRoomKey(kind);
+    const cfg = readLocal(key);
+    if (!isOwnerOf(kind, cfg)){
+      if (typeof toast === 'function') toast('Sirf room owner password hata sakte hain.');
+      return;
+    }
+    const myUid = String((window.state && window.state.uid) || (typeof state !== 'undefined' && state.uid) || '');
+    writeLocal(key, { locked: false, pin: '', ownerUid: cfg.ownerUid || myUid });
+    saveCloud(kind, { locked: false, pin: '', ownerUid: cfg.ownerUid || myUid });
+    syncLockUI(kind);
+    if (typeof toast === 'function') toast('🔓 Room unlocked!');
+  };
+
+  // --- Cloud live sync for active room theme + lock ---
+  let _styleUnsubs = { vr: null, pk: null };
+  function watchRoomStyle(kind){
+    try{
+      if (typeof fbDb === 'undefined' || !fbDb) return;
+      if (_styleUnsubs[kind]){ try{ _styleUnsubs[kind](); }catch(e){} _styleUnsubs[kind] = null; }
+      const docId = getFsDocId(kind);
+      const key = getRoomKey(kind);
+      _styleUnsubs[kind] = fbDb.collection('rooms').doc(docId).collection('meta').doc('style').onSnapshot(function(snap){
+        if (!snap || !snap.exists) return;
+        const d = snap.data() || {};
+        const patch = {};
+        if (typeof d.themeId === 'string') patch.themeId = d.themeId;
+        if (typeof d.locked === 'boolean') patch.locked = d.locked;
+        if (typeof d.pin === 'string') patch.pin = d.pin;
+        if (typeof d.ownerUid === 'string') patch.ownerUid = d.ownerUid;
+        const merged = writeLocal(key, patch);
+        applyThemeVisual(kind, merged.themeId || 'default');
+        syncLockUI(kind);
+      }, function(){});
+    }catch(e){}
+  }
+
+  // --- 4-Digit PIN Gate when entering a locked room ---
+  let _pendingPinJoin = null;
+  function openPinGate(kind, label, expectedPin, onOk){
+    _pendingPinJoin = { kind: kind, expectedPin: String(expectedPin), onOk: onOk };
+    const sub = document.getElementById('zRoomPinSub');
+    if (sub) sub.textContent = (label || 'This room') + ' is locked — enter 4-digit password';
+    const inp = document.getElementById('zRoomPinEntry');
+    if (inp) inp.value = '';
+    if (typeof openModal === 'function') openModal('zRoomPinModal');
+    setTimeout(function(){ if (inp) inp.focus(); }, 120);
+  }
+  window.zayloCancelPinGate = function(){
+    _pendingPinJoin = null;
+    if (typeof closeModal === 'function') closeModal('zRoomPinModal');
+  };
+  window.zayloSubmitPinGate = function(){
+    if (!_pendingPinJoin) return;
+    const inp = document.getElementById('zRoomPinEntry');
+    const entered = String((inp && inp.value) || '').replace(/\D/g,'').slice(0,4);
+    if (entered === _pendingPinJoin.expectedPin){
+      const fn = _pendingPinJoin.onOk;
+      _pendingPinJoin = null;
+      if (typeof closeModal === 'function') closeModal('zRoomPinModal');
+      if (typeof fn === 'function') fn();
+    } else {
+      const box = document.getElementById('zRoomPinBox');
+      if (box){
+        box.classList.remove('z-pin-shake');
+        void box.offsetWidth;
+        box.classList.add('z-pin-shake');
+      }
+      if (typeof toast === 'function') toast('❌ Galat password! Dobara try karein.');
+      if (inp){ inp.value = ''; inp.focus(); }
+    }
+  };
+
+  function checkAndEnter(kind, roomKey, label, isAdmin, proceed){
+    const cfg = readLocal(roomKey);
+    const myUid = String((window.state && window.state.uid) || (typeof state !== 'undefined' && state.uid) || '');
+    const isOwner = !!isAdmin || (cfg.ownerUid && String(cfg.ownerUid) === myUid);
+    if (cfg.locked && cfg.pin && /^\d{4}$/.test(String(cfg.pin)) && !isOwner){
+      openPinGate(kind, label, cfg.pin, proceed);
+      return;
+    }
+    proceed();
+  }
+
+  // Wrap enterRoom cleanly so Voice Room theme + lock + PIN gate work seamlessly
+  if (typeof window.enterRoom === 'function' && !window.enterRoom._zV56Wrapped){
+    const _origEnterRoom = window.enterRoom;
+    window.enterRoom = function(name, cat, isAdmin, roomId){
+      const self = this, args = arguments;
+      const rKey = roomId ? ('vr_' + String(roomId).trim().toLowerCase()) : ('vr_' + String(name || 'default').trim().toLowerCase().replace(/[^a-z0-9]+/g,'_'));
+      checkAndEnter('vr', rKey, name || 'Voice Room', isAdmin, function(){
+        _origEnterRoom.apply(self, args);
+        setTimeout(function(){
+          const cfg = readLocal(getRoomKey('vr'));
+          applyThemeVisual('vr', cfg.themeId || 'default');
+          syncLockUI('vr');
+          watchRoomStyle('vr');
+        }, 60);
+      });
+    };
+    window.enterRoom._zV56Wrapped = true;
+  }
+
+  // Hook openModal so opening 3-dot menus refreshes grids & lock state immediately
+  if (typeof window.openModal === 'function' && !window.openModal._zV56Wrapped){
+    const _origOpenModal = window.openModal;
+    window.openModal = function(id){
+      const r = _origOpenModal.apply(this, arguments);
+      if (id === 'vrMenuModal'){
+        const cfg = readLocal(getRoomKey('vr'));
+        renderThemeGrid('vr', cfg.themeId || 'default');
+        syncLockUI('vr');
+      } else if (id === 'pkMenuModal'){
+        const cfg = readLocal(getRoomKey('pk'));
+        renderThemeGrid('pk', cfg.themeId || 'default');
+        syncLockUI('pk');
+      }
+      return r;
+    };
+    window.openModal._zV56Wrapped = true;
+  }
+
+  // Hook go('pkScreen') for PK theme, lock UI & PIN gate
+  if (typeof window.go === 'function' && !window.go._zV56Wrapped){
+    const _origGo = window.go;
+    window.go = function(screenId){
+      const self = this, args = arguments;
+      if (screenId === 'pkScreen'){
+        const pKey = getRoomKey('pk');
+        checkAndEnter('pk', pKey, 'PK Room', false, function(){
+          _origGo.apply(self, args);
+          setTimeout(function(){
+            const cfg = readLocal(getRoomKey('pk'));
+            applyThemeVisual('pk', cfg.themeId || 'default');
+            syncLockUI('pk');
+            watchRoomStyle('pk');
+          }, 80);
+        });
+        return;
+      }
+      return _origGo.apply(self, args);
+    };
+    window.go._zV56Wrapped = true;
+  }
+
+  // Upgrade existing badge icons with .z-tb-ic span so each icon sparkles cleanly
+  function enhanceBadgeIcons(){
+    document.querySelectorAll('.z-tbadge').forEach(function(el){
+      if (el.dataset.zShine === '1') return;
+      el.dataset.zShine = '1';
+      const first = el.firstChild;
+      if (first && first.nodeType === 3 && first.textContent.trim()){
+        const parts = first.textContent.trim().split(/\s+/);
+        if (parts.length >= 2){
+          const ic = parts.shift();
+          el.innerHTML = '<span class="z-tb-ic">' + ic + '</span><span>' + parts.join(' ') + '</span>';
+        }
+      }
+    });
+  }
+  const _mo = new MutationObserver(function(){ enhanceBadgeIcons(); });
+  if (document.body) _mo.observe(document.body, { childList: true, subtree: true });
+
+  // Initial pass
+  setTimeout(function(){
+    enhanceBadgeIcons();
+    applyThemeVisual('vr', readLocal(getRoomKey('vr')).themeId || 'default');
+    applyThemeVisual('pk', readLocal(getRoomKey('pk')).themeId || 'default');
+    syncLockUI('vr');
+    syncLockUI('pk');
+  }, 300);
+
+  // Enter key submits PIN
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Enter' && document.activeElement && document.activeElement.id === 'zRoomPinEntry'){
+      window.zayloSubmitPinGate();
+    }
+  });
+})();
+</script>
 </body>
 </html>
