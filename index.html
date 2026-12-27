@@ -3307,6 +3307,24 @@ document.addEventListener('click', function(e){
 });
 
 /* ---------------- economy ---------------- */
+
+window.zayloFmtShort = function(n){
+  const v = Math.floor(Math.max(0, Number(n || 0)));
+  if (v >= 10000000){
+    const cr = v / 10000000;
+    return (cr >= 10 ? Math.round(cr * 10) / 10 : Math.round(cr * 100) / 100).toString().replace(/\.0+$/,'') + 'Cr';
+  }
+  if (v >= 100000){
+    const lk = v / 100000;
+    return (lk >= 10 ? Math.round(lk * 10) / 10 : Math.round(lk * 100) / 100).toString().replace(/\.0+$/,'') + 'L';
+  }
+  if (v >= 1000){
+    const k = v / 1000;
+    return (k >= 10 ? Math.round(k) : Math.round(k * 10) / 10).toString().replace(/\.0+$/,'') + 'k';
+  }
+  return String(v);
+};
+
 function setCoins(){
   $$('.coin-val').forEach(function(n){ n.textContent = state.coins.toLocaleString(); });
 }
@@ -4160,7 +4178,7 @@ function renderMe(){
     }
     $('#meUid').textContent = state.uid;
     const cli = charmLevelInfo(state.charm || 0);
-    $('#meCharm').textContent = (state.charm || 0).toLocaleString();
+    $('#meCharm').textContent = window.zayloFmtShort(state.charm || 0);
     $('#meLevel').textContent = cli.level;
     $('#meXp').textContent = cli.inLevel.toLocaleString();
     $('#meXpNeed').textContent = cli.nextNeed.toLocaleString();
@@ -5387,6 +5405,72 @@ function giftFromPlayer(){
 }
 /* ---------------- gift box (30+ gifts, dark reference style) ---------------- */
 const GIFTS = [
+  { n:'Family', p:90, em:'🧩', cat:'package' },
+  { n:'Hat and Mustache', p:99, em:'🤠', cat:'package' },
+  { n:'Lucky Star', p:99, em:'🌟', cat:'package' },
+  { n:'Love Painting', p:99, em:'💄', cat:'package' },
+  { n:'Cap', p:99, em:'🧢', cat:'package' },
+  { n:'Paper Crane', p:99, em:'🕊️', cat:'package' },
+  { n:'Little Crown', p:99, em:'👑', cat:'package' },
+  { n:'Bear Love', p:100, em:'🧸', cat:'package' },
+  { n:'Stinging Bee', p:199, em:'🐝', cat:'package' },
+  { n:'Pinch Face', p:249, em:'🐾', cat:'package' },
+  { n:'Giraffe', p:1000, em:'🦒', cat:'package' },
+  { n:'Watermelon Love', p:1000, em:'🍉', cat:'package' },
+  { n:'Glowing Jellyfish', p:1000, em:'🪼', cat:'package' },
+  { n:'Chasing the Dream', p:1500, em:'👨‍🚀', cat:'package' },
+  { n:'Lover\'s Lock', p:1500, em:'🔒', cat:'package' },
+  { n:'Mystery Firework', p:1999, em:'💖', cat:'package' },
+  { n:'Baby Dragon', p:2000, em:'🐲', cat:'package' },
+  { n:'Stargazing', p:2200, em:'🔭', cat:'package' },
+  { n:'Animal Band', p:2500, em:'🎸', cat:'package' },
+  { n:'Motorcycle', p:2988, em:'🏍️', cat:'package' },
+  { n:'Jacaranda Season', p:2999, em:'🐶', cat:'package' },
+  { n:'Rhythmic Bear', p:2999, em:'🐻', cat:'package' },
+  { n:'Meteor Shower', p:3000, em:'🌠', cat:'package' },
+  { n:'Golden Party', p:3000, em:'🪩', cat:'package' },
+  { n:'Car Drifting', p:3000, em:'🚙', cat:'package' },
+  { n:'Flower Overflow', p:4000, em:'🌸', cat:'package' },
+  { n:'Your Concert', p:4500, em:'🎤', cat:'package' },
+  { n:'Leon the Kitten', p:4888, em:'🦁', cat:'package' },
+  { n:'Pool Party', p:4999, em:'🏊', cat:'package' },
+  { n:'Motorcycle Together', p:5000, em:'🛵', cat:'package' },
+  { n:'Diamond Trophy', p:5000, em:'🏆', cat:'package' },
+  { n:'Victory Wing', p:5000, em:'🕊️', cat:'package' },
+  { n:'Wolf', p:5500, em:'🐺', cat:'package' },
+  { n:'Desert Wolf', p:5500, em:'🐺', cat:'package' },
+  { n:'Work Hard Play Harder', p:6000, em:'🎧', cat:'package' },
+  { n:'Future City', p:6000, em:'🏙️', cat:'package' },
+  { n:'Lili the Leopard', p:6599, em:'🐆', cat:'package' },
+  { n:'Dune Car', p:7700, em:'🚙', cat:'package' },
+  { n:'Lily and Hydrangea', p:7999, em:'💐', cat:'package' },
+  { n:'Dance Battle', p:8000, em:'🕺', cat:'package' },
+  { n:'Leon and Lili', p:9699, em:'🌹', cat:'package' },
+  { n:'Interstellar', p:10000, em:'🌌', cat:'package' },
+  { n:'Sunset Speedway', p:10000, em:'🚘', cat:'package' },
+  { n:'Falcon', p:10999, em:'🦅', cat:'package' },
+  { n:'Aurora', p:12000, em:'🏔️', cat:'package' },
+  { n:'Gimme The Mic', p:12000, em:'🎙️', cat:'package' },
+  { n:'Philippine Eagle', p:15000, em:'🦅', cat:'package' },
+  { n:'Rosa Nebula', p:15000, em:'🌹', cat:'package' },
+  { n:'Future Journey', p:15000, em:'🐳', cat:'package' },
+  { n:'Look! Meteor Shower', p:15000, em:'☄️', cat:'package' },
+  { n:'Gold Coast', p:15000, em:'🌆', cat:'package' },
+  { n:'Riyadh', p:15000, em:'🏙️', cat:'package' },
+  { n:'Diamond Stage', p:15000, em:'💎', cat:'package' },
+  { n:'Party On&On', p:15000, em:'🎉', cat:'package' },
+  { n:'Groove Crew', p:15000, em:'🎶', cat:'package' },
+  { n:'Zaylo Shuttle', p:20000, em:'🚀', cat:'package' },
+  { n:'Rose Carriage', p:25000, em:'🎠', cat:'package' },
+  { n:'Phoenix', p:25999, em:'🔥', cat:'package' },
+  { n:'Adam\'s Dream', p:25999, em:'🪐', cat:'package' },
+  { n:'Dragon Flame', p:26999, em:'🐉', cat:'package' },
+  { n:'Lion', p:29999, em:'🦁', cat:'package' },
+  { n:'Golden Sports Car', p:29999, em:'🏎️', cat:'package' },
+  { n:'Gorilla', p:30000, em:'🦍', cat:'package' },
+  { n:'Leon and Lion', p:34000, em:'👑', cat:'package' },
+  { n:'Zaylo Stars', p:39999, em:'🌠', cat:'package' },
+  { n:'Zaylo Universe', p:44999, em:'🌌', cat:'package' },
   { n:'Rose', p:5, em:'🌹', cat:'package' },
   { n:'Heart', p:10, em:'❤️', cat:'package' },
   { n:'Lovely Egg', p:15, em:'🍳', cat:'package' },
@@ -10185,7 +10269,7 @@ window.addEventListener('beforeunload', function(){
 
 
 /* ================= ZAYLO PLAY SHOP ENGINE (1000097501.mp4 EXACT MATCH) ================= */
-let _zshopTab = 'relationship';
+let _zshopTab = 'frames_text';
 let _activeShopItem = null;
 
 const ZSHOP_DATA = {
@@ -10315,6 +10399,10 @@ function _isShopOwned(itemId){
 function renderZayloShop(){
   const body = document.getElementById('zshopBody');
   if (!body) return;
+  if (_zshopTab === 'frames_text' && typeof window.zayloRenderShopFramesText === 'function'){
+    window.zayloRenderShopFramesText(body);
+    return;
+  }
   const secs = ZSHOP_DATA[_zshopTab] || [];
   let htmlOut = secs.map(function(s){
     const cards = s.items.map(function(it){
@@ -12906,7 +12994,7 @@ setTimeout(_zayloStartBanWatch, 1800);
 /* ===================== END V23 ===================== */
 
 /* ===================== V24 PERMANENT CLOUD WALLET (COINS NEVER RESET ON REFRESH!) + UPDATE POPUP ===================== */
-const ZAYLO_APP_VERSION = '52';
+const ZAYLO_APP_VERSION = '55';
 let _zayloWalletUnsub = null;
 let _zayloWalletHydrated = false;
 let _zayloLastCloudCoins = null;
@@ -13224,7 +13312,8 @@ setTimeout(function(){
     <div style="font-size:36px">🧑‍🎤✨</div>
   </div>
   <div class="zshop-tabs" id="zshopTabs">
-    <button type="button" class="zshop-tab on" onclick="switchZshopTab('relationship',this)">Relationship</button>
+    <button type="button" class="zshop-tab on" onclick="switchZshopTab('frames_text',this)">✨ Frames &amp; Text</button>
+    <button type="button" class="zshop-tab" onclick="switchZshopTab('relationship',this)">Relationship</button>
     <button type="button" class="zshop-tab" onclick="switchZshopTab('decorations',this)">Decorations</button>
     <button type="button" class="zshop-tab" onclick="switchZshopTab('voiceroom',this)">Voice Room</button>
     <button type="button" class="zshop-tab" onclick="switchZshopTab('items',this)">Items</button>
@@ -13683,7 +13772,32 @@ const _ZCG_ITEMS = [
   { em:'👑', n:'Crown', p:500 },
   { em:'🚀', n:'Rocket', p:999 },
   { em:'🏎️', n:'Sports Car', p:2000 },
-  { em:'🏰', n:'Castle', p:5000 }
+  { em:'🏰', n:'Castle', p:5000 },
+  { em:'🌌', n:'Interstellar', p:10000 },
+  { em:'🚘', n:'Sunset Speedway', p:10000 },
+  { em:'🦅', n:'Falcon', p:10999 },
+  { em:'🏔️', n:'Aurora', p:12000 },
+  { em:'🎙️', n:'Gimme The Mic', p:12000 },
+  { em:'🦅', n:'Philippine Eagle', p:15000 },
+  { em:'🌹', n:'Rosa Nebula', p:15000 },
+  { em:'🐳', n:'Future Journey', p:15000 },
+  { em:'☄️', n:'Look! Meteor Shower', p:15000 },
+  { em:'🌆', n:'Gold Coast', p:15000 },
+  { em:'🏙️', n:'Riyadh', p:15000 },
+  { em:'💎', n:'Diamond Stage', p:15000 },
+  { em:'🎉', n:'Party On&On', p:15000 },
+  { em:'🎶', n:'Groove Crew', p:15000 },
+  { em:'🚀', n:'Zaylo Shuttle', p:20000 },
+  { em:'🎠', n:'Rose Carriage', p:25000 },
+  { em:'🔥', n:'Phoenix', p:25999 },
+  { em:'🪐', n:'Adam\'s Dream', p:25999 },
+  { em:'🐉', n:'Dragon Flame', p:26999 },
+  { em:'🦁', n:'Lion', p:29999 },
+  { em:'🏎️', n:'Golden Sports Car', p:29999 },
+  { em:'🦍', n:'Gorilla', p:30000 },
+  { em:'👑', n:'Leon and Lion', p:34000 },
+  { em:'🌠', n:'Zaylo Stars', p:39999 },
+  { em:'🌌', n:'Zaylo Universe', p:44999 }
 ];
 let _zcgMode = 'direct';
 function openChatGiftPicker(mode){
@@ -16051,6 +16165,76 @@ setTimeout(function(){
 #sMe #meAvatar{margin:0 !important;}
 #sMe .z-rk-tight-box{margin-right:10px !important;}
 
+
+/* ═══ ZAYLO PLAY V53: ME PROFILE ALIGNMENT + SHOP FRAMES & TEXT TAB ═══ */
+#sMe .hero > .row:nth-of-type(2){gap:18px !important;align-items:center !important;}
+#sMe #meName{font-size:21px !important;line-height:1.15 !important;vertical-align:middle !important;}
+#sMe #meVipBadge{font-size:10px !important;padding:2px 8px !important;}
+#sMe #meRankPill{font-size:10.5px !important;padding:3px 9px !important;margin-left:0 !important;}
+#sMe #meUid{font-size:12px !important;}
+#sMe .hero .row + .row{margin-top:12px !important;}
+.zshop-ft-sec{font-size:12px;font-weight:800;letter-spacing:.04em;color:#334155;text-transform:uppercase;margin:10px 0 8px;display:flex;align-items:center;justify-content:space-between}
+.zshop-ft-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.zshop-ft-card{background:#0F172A;color:#fff;border-radius:14px;padding:9px 6px;text-align:center;border:1.5px solid rgba(148,163,184,.22);cursor:pointer}
+.zshop-ft-card.active{border-color:#FACC15;box-shadow:0 0 0 1px #FACC15}
+.zshop-ft-card.locked{opacity:.58}
+.zshop-ft-tgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:14px}
+
+
+/* ═══ ZAYLO PLAY V54: GRAND 10,000+ GIFT ANIMATION BOOST ═══ */
+@keyframes zV54GiftPop{
+  0%{transform:scale(.25) rotate(-14deg);opacity:0}
+  55%{transform:scale(1.18) rotate(5deg);opacity:1}
+  100%{transform:scale(1) rotate(0deg);opacity:1}
+}
+@keyframes zV54AuraSpin{
+  0%{transform:translate(-50%,-50%) rotate(0deg)}
+  100%{transform:translate(-50%,-50%) rotate(360deg)}
+}
+#zayloRoyalBookOverlay .z-rbook-icon,
+#zayloRoyalBookOverlay .z-rb-em{
+  animation:zV54GiftPop .75s cubic-bezier(.22,1,.36,1) both !important;
+  filter:drop-shadow(0 0 22px rgba(250,204,21,.95)) !important;
+}
+#zayloRoyalBookOverlay::before{
+  content:'';position:absolute;left:50%;top:50%;width:420px;height:420px;
+  background:conic-gradient(from 0deg,rgba(250,204,21,.22),transparent 18%,rgba(236,72,153,.22) 36%,transparent 54%,rgba(56,189,248,.22) 72%,transparent 90%);
+  border-radius:50%;animation:zV54AuraSpin 9s linear infinite;pointer-events:none;z-index:0;
+}
+
+
+/* ═══ ZAYLO PLAY V55: MISSION-UNLOCKED TITLE BADGES ═══ */
+.z-tbadge{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:4px 11px;border-radius:999px;font-size:11px;font-weight:800;
+  color:#fff;letter-spacing:.02em;white-space:nowrap;
+  border:1.5px solid rgba(255,255,255,.55);
+  box-shadow:0 3px 10px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.45);
+  text-shadow:0 1px 2px rgba(0,0,0,.45);
+}
+.z-tb-richie{background:linear-gradient(90deg,#F59E0B,#FBBF24,#FB923C)}
+.z-tb-sstar{background:linear-gradient(90deg,#06B6D4,#2DD4BF,#0EA5E9)}
+.z-tb-sking{background:linear-gradient(90deg,#7C3AED,#A855F7,#C084FC)}
+.z-tb-alleyes{background:linear-gradient(90deg,#6D28D9,#9333EA,#EC4899)}
+.z-tb-spender{background:linear-gradient(90deg,#2563EB,#38BDF8,#60A5FA)}
+.z-tb-hoarder{background:linear-gradient(90deg,#EA580C,#F97316,#FACC15)}
+.z-tb-sshot{background:linear-gradient(90deg,#1D4ED8,#3B82F6,#38BDF8)}
+.z-tb-pking{background:linear-gradient(90deg,#E11D48,#FB7185,#F97316)}
+.z-tb-vwealth{background:linear-gradient(90deg,#9333EA,#C084FC,#F59E0B)}
+.z-tb-wstar{background:linear-gradient(90deg,#1E40AF,#60A5FA,#93C5FD)}
+
+.z-tb-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 14px}
+.z-tb-card{
+  background:rgba(15,23,42,.92);border:1.5px solid rgba(148,163,184,.22);
+  border-radius:14px;padding:9px 8px;text-align:center;cursor:pointer;color:#fff;
+}
+.z-tb-card.active{border-color:#FACC15;box-shadow:0 0 0 1px #FACC15}
+.z-tb-card.locked{opacity:.52}
+
+/* Clean Profile Row Order (per Screenshot_20261227_235452) */
+#sMe .hero > .row:nth-of-type(2) > div:nth-of-type(2){display:flex;flex-direction:column;gap:5px;min-width:0}
+#sMe #meBadgeRow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:2px}
+
 /* Flying Wings Video inside V42 VIP/Grandmaster Stage */
 .z-fly-wings-vid{
   position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
@@ -16081,6 +16265,11 @@ setTimeout(function(){
       <button onclick="window._zayloSelectTextFx('auto')" style="font-size:11px;font-weight:800;padding:4px 10px;border-radius:99px;border:1px solid rgba(250,204,21,.55);background:rgba(250,204,21,.16);color:#FDE047;cursor:pointer">Auto Rank Text</button>
     </div>
     <div id="zayloRankTexts" class="z-tx-grid"></div>
+    <div style="margin-top:18px;display:flex;align-items:center;justify-content:space-between">
+      <div style="font-size:12.5px;font-weight:800;letter-spacing:.03em;color:#CBD5E1;text-transform:uppercase">🎖 Mission Title Badges</div>
+      <button onclick="window._zayloSelectTitleBadge('auto')" style="font-size:11px;font-weight:800;padding:4px 10px;border-radius:99px;border:1px solid rgba(56,189,248,.55);background:rgba(56,189,248,.16);color:#7DD3FC;cursor:pointer">Auto Badge</button>
+    </div>
+    <div id="zayloRankBadges" class="z-tb-grid"></div>
   </div>
 </div>
 
@@ -16179,6 +16368,58 @@ setTimeout(function(){
       }
     }catch(e){}
   };
+  
+  const TITLE_BADGES = [
+    { id:'richie',   name:'Richie Rich',   ic:'👑', cls:'z-tb-richie',   req:'10k+ Coins',  check:function(s){ return Number(s.coins||0) >= 10000; } },
+    { id:'sstar',    name:'Shining Star',  ic:'💎', cls:'z-tb-sstar',    req:'5k+ Charm',   check:function(s){ return Number(s.charm||0) >= 5000; } },
+    { id:'sking',    name:'Shining King',  ic:'👑', cls:'z-tb-sking',    req:'50k+ Charm',  check:function(s){ return Number(s.charm||0) >= 50000; } },
+    { id:'alleyes',  name:'All Eyes On',   ic:'✨', cls:'z-tb-alleyes',  req:'25k+ Charm',  check:function(s){ return Number(s.charm||0) >= 25000; } },
+    { id:'spender',  name:'Big Spender',   ic:'💰', cls:'z-tb-spender',  req:'10+ Games',   check:function(s){ return Number(s.games||0) >= 10 || Number(s.coins||0) >= 50000; } },
+    { id:'hoarder',  name:'Money Hoarder', ic:'💵', cls:'z-tb-hoarder',  req:'1L+ Coins',   check:function(s){ return Number(s.coins||0) >= 100000; } },
+    { id:'sshot',    name:'Shining Shot',  ic:'💠', cls:'z-tb-sshot',    req:'25+ Wins',    check:function(s){ return Number(s.wins||0) >= 25; } },
+    { id:'pking',    name:'Popular King',  ic:'🔥', cls:'z-tb-pking',    req:'2.5L+ Charm', check:function(s){ return Number(s.charm||0) >= 250000; } },
+    { id:'vwealth',  name:'Vast Wealth',   ic:'🪙', cls:'z-tb-vwealth',  req:'10L+ Coins',  check:function(s){ return Number(s.coins||0) >= 1000000; } },
+    { id:'wstar',    name:'Weekly Star',   ic:'🛡️', cls:'z-tb-wstar',    req:'10L+ Charm',  check:function(s){ return Number(s.charm||0) >= 1000000; } }
+  ];
+  function getTbPrefKey(){ return 'zaylo_title_badge_pref_' + getUid(); }
+  function getUnlockedTitleBadges(){
+    const s = (typeof state !== 'undefined' && state) ? state : {};
+    return TITLE_BADGES.filter(function(b){ try{ return !!b.check(s); }catch(e){ return false; } });
+  }
+  function getActiveTitleBadge(){
+    const unl = getUnlockedTitleBadges();
+    if (!unl.length) return null;
+    let pref = 'auto';
+    try{ pref = localStorage.getItem(getTbPrefKey()) || 'auto'; }catch(e){}
+    if (pref === 'none') return null;
+    if (pref !== 'auto'){
+      const hit = unl.find(function(b){ return b.id === pref; });
+      if (hit) return hit;
+    }
+    return unl[unl.length - 1];
+  }
+  window._zayloSelectTitleBadge = function(id){
+    try{
+      localStorage.setItem(getTbPrefKey(), String(id || 'auto'));
+      window.zayloSyncRankUI();
+      if (document.getElementById('zayloRankModal') && document.getElementById('zayloRankModal').classList.contains('open')) window.openZayloRankModal();
+      if (typeof renderZayloShop === 'function' && document.getElementById('zayloShopModal') && document.getElementById('zayloShopModal').classList.contains('open')) renderZayloShop();
+      if (typeof toast === 'function') toast(id === 'auto' ? '🎖 Auto Title Badge set!' : '✨ Title Badge equipped!');
+    }catch(e){}
+  };
+  function renderTitleBadgesHtml(){
+    const s = (typeof state !== 'undefined' && state) ? state : {};
+    const act = getActiveTitleBadge();
+    return TITLE_BADGES.map(function(b){
+      const unl = !!b.check(s);
+      const isAct = unl && act && act.id === b.id;
+      return '<div class="z-tb-card' + (isAct ? ' active' : '') + (unl ? '' : ' locked') + '" onclick="' + (unl ? "window._zayloSelectTitleBadge('" + b.id + "')" : "if(typeof toast==='function')toast('🔒 Mission: " + b.req + " complete karke unlock karein!')") + '">' +
+        '<div style="display:flex;justify-content:center;margin-bottom:4px"><span class="z-tbadge ' + b.cls + '">' + b.ic + ' ' + b.name + '</span></div>' +
+        '<div style="font-size:9.5px;color:' + (isAct ? '#4ADE80' : (unl ? '#7DD3FC' : '#94A3B8')) + ';font-weight:700">' + (isAct ? '✓ Equipped' : (unl ? 'Tap to Equip' : ('🔒 ' + b.req))) + '</div>' +
+      '</div>';
+    }).join('');
+  }
+
   function rankIndex(id){ return RANKS.findIndex(function(r){ return r.id === id; }); }
   function frameById(id){ return FRAMES.find(function(f){ return f.id === id; }) || null; }
   function getUid(){ try{ return (typeof state !== 'undefined' && state && state.uid) ? String(state.uid) : 'me'; }catch(e){ return 'me'; } }
@@ -16374,7 +16615,18 @@ setTimeout(function(){
       }
 
       window.zayloApplyFramesEverywhere(activeFrame);
-      const activeTx = getActiveTextFx(info);
+      const activeTb = getActiveTitleBadge();
+      const meVipEl = document.getElementById('meVipBadge');
+      if (meVipEl && meVipEl.parentNode && meVipEl.parentNode.parentNode){
+        let br = document.getElementById('meBadgeRow');
+        if (!br){
+          br = document.createElement('div');
+          br.id = 'meBadgeRow';
+          meVipEl.parentNode.parentNode.appendChild(br);
+        }
+        br.innerHTML = activeTb ? ('<span class="z-tbadge ' + activeTb.cls + '" style="cursor:pointer" onclick="openZayloRankModal()">' + activeTb.ic + ' ' + activeTb.name + '</span>') : '';
+      }
+            const activeTx = getActiveTextFx(info);
       applyTextFxToEl(document.getElementById('meName'), activeTx);
       applyTextFxToEl(document.getElementById('homeName'), activeTx);
       // Apply active Name Text Effect inside Voice Room, PK Room, and Chats for current user!
@@ -16403,7 +16655,7 @@ setTimeout(function(){
             rankId: info.cur.id, rankPts: info.pts,
             rankFrame: activeFrame ? activeFrame.id : '',
             rankText: activeTx ? activeTx.id : '',
-            rankFramePref: _fPref, rankTextPref: _tPref,
+            rankFramePref: _fPref, rankTextPref: _tPref, rankBadgePref: (function(){ try{ return localStorage.getItem(getTbPrefKey()) || 'auto'; }catch(e){ return 'auto'; } })(),
             rankAdj: _adjNow, rankUnlocks: _unlNow
           }, { merge: true }).catch(function(){});
         }
@@ -16547,6 +16799,7 @@ setTimeout(function(){
         '</div>';
       }).join('');
     }
+    const _rb = document.getElementById('zayloRankBadges'); if (_rb) _rb.innerHTML = renderTitleBadgesHtml();
     modal.classList.add('open');
   };
 
@@ -16593,6 +16846,7 @@ setTimeout(function(){
         const d = doc.data() || {};
         if (d.rankFramePref) localStorage.setItem(getPrefKey(), String(d.rankFramePref));
         if (d.rankTextPref)  localStorage.setItem(getTxPrefKey(), String(d.rankTextPref));
+        if (d.rankBadgePref) localStorage.setItem(getTbPrefKey(), String(d.rankBadgePref));
         if (d.rankAdj && typeof d.rankAdj === 'object') saveAdj({ z: Number(d.rankAdj.z || 100), x: Number(d.rankAdj.x || 0), y: Number(d.rankAdj.y || 0) });
         if (d.rankUnlocks && typeof d.rankUnlocks === 'object'){
           const localU = loadUnlocks();
@@ -16603,7 +16857,113 @@ setTimeout(function(){
       }).catch(function(){});
     }catch(e){}
   };
-  setTimeout(window._zayloHydrateRankFromCloud, 800);
+
+  window.zayloRenderShopFramesText = function(container){
+    if (!container) return;
+    const info = window.zayloGetRankInfo();
+    const af = getActiveFrameObj(info);
+    const at = getActiveTextFx(info);
+    const dp = (typeof myAvatarUrl === 'function') ? myAvatarUrl() : '';
+    const myNm = (typeof state !== 'undefined' && state && state.name) ? String(state.name) : 'SURAJ';
+
+    const fCards = FRAMES.map(function(fr){
+      const req = RANKS.find(function(r){ return r.id === fr.unlock; });
+      const unl = info.idx >= rankIndex(fr.unlock);
+      const leftMs = unl ? getRankTimeLeftMs(fr.unlock, info.unlocks) : 0;
+      const exp = unl && leftMs <= 0;
+      const act = unl && !exp && af && af.id === fr.id;
+      const sub = !unl ? ('🔒 ' + (req ? req.name : '') + ' · ' + fr.days + 'd') : (exp ? '⌛ Expired' : (act ? ('✓ ' + fmtLeft(leftMs)) : ('⏱ ' + fmtLeft(leftMs))));
+      return '<div class="zshop-ft-card' + (act ? ' active' : '') + ((!unl || exp) ? ' locked' : '') + '" onclick="' + ((unl && !exp) ? "window._zayloSelectRankFrame('" + fr.id + "');if(typeof renderZayloShop==='function')renderZayloShop();" : "if(typeof toast==='function')toast('🔒 " + (req ? req.ic + ' ' + req.name : '') + " rank par unlock hoga!')") + '">' +
+        '<div class="z-rk-fprev" style="width:50px;height:50px;margin:0 auto 5px">' +
+          '<img class="dp" src="' + dp + '" alt="">' +
+          '<img class="z-rk-frame-ov' + (fr.anim ? ' z-fr-anim' : '') + '" style="width:' + fr.scale + '%;height:' + fr.scale + '%" src="' + fr.img + '" alt="">' +
+        '</div>' +
+        '<div style="font-size:10.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + fr.name + '</div>' +
+        '<div style="font-size:9px;color:' + (act ? '#4ADE80' : (unl && !exp ? '#7DD3FC' : '#94A3B8')) + ';font-weight:700">' + sub + '</div>' +
+      '</div>';
+    }).join('');
+
+    const tCards = TEXT_FX.map(function(tx){
+      const req = RANKS.find(function(r){ return r.id === tx.unlock; });
+      const unl = info.idx >= rankIndex(tx.unlock);
+      const leftMs = unl ? getRankTimeLeftMs(tx.unlock, info.unlocks) : 0;
+      const exp = unl && leftMs <= 0;
+      const act = unl && !exp && at && at.id === tx.id;
+      const sub = !unl ? ('🔒 ' + (req ? req.name : '') + ' · ' + tx.days + 'd') : (exp ? '⌛ Expired' : (act ? ('✓ ' + fmtLeft(leftMs)) : ('⏱ ' + fmtLeft(leftMs))));
+      return '<div class="zshop-ft-card' + (act ? ' active' : '') + ((!unl || exp) ? ' locked' : '') + '" onclick="' + ((unl && !exp) ? "window._zayloSelectTextFx('" + tx.id + "');if(typeof renderZayloShop==='function')renderZayloShop();" : "if(typeof toast==='function')toast('🔒 " + (req ? req.ic + ' ' + req.name : '') + " rank par unlock hoga!')") + '">' +
+        '<div class="z-tx-sample z-tx-fx ' + tx.cls + '" style="font-size:17px">' + myNm.replace(/</g,'&lt;') + '</div>' +
+        '<div style="font-size:10.5px;font-weight:800">' + tx.name + '</div>' +
+        '<div style="font-size:9px;color:' + (act ? '#4ADE80' : (unl && !exp ? '#FDE047' : '#94A3B8')) + ';font-weight:700">' + sub + '</div>' +
+      '</div>';
+    }).join('');
+
+    container.innerHTML =
+      '<div class="zshop-ft-sec"><span>🖼 Rank Avatar Frames (11)</span><button type="button" onclick="window._zayloSelectRankFrame(\'auto\');renderZayloShop();" style="font-size:10px;font-weight:800;padding:3px 8px;border-radius:99px;border:none;background:#0EA5E9;color:#fff;cursor:pointer">Auto</button></div>' +
+      '<div class="zshop-ft-grid">' + fCards + '</div>' +
+      '<div class="zshop-ft-sec"><span>✨ Name Text Effects (11)</span><button type="button" onclick="window._zayloSelectTextFx(\'auto\');renderZayloShop();" style="font-size:10px;font-weight:800;padding:3px 8px;border-radius:99px;border:none;background:#F59E0B;color:#fff;cursor:pointer">Auto</button></div>' +
+      '<div class="zshop-ft-tgrid">' + tCards + '</div>' +
+      '<div class="zshop-ft-sec"><span>🎖 Mission Title Badges (10)</span><button type="button" onclick="window._zayloSelectTitleBadge(\'auto\')" style="font-size:10px;font-weight:800;padding:3px 8px;border-radius:99px;border:none;background:#10B981;color:#fff;cursor:pointer">Auto</button></div>' +
+      '<div class="z-tb-grid">' + renderTitleBadgesHtml() + '</div>' +
+      '<div style="text-align:center;margin:8px 0 4px"><button type="button" onclick="closeModal(\'zayloShopModal\');openZayloRankModal();" style="padding:9px 16px;border:none;border-radius:12px;background:linear-gradient(135deg,#6366F1,#A855F7);color:#fff;font-weight:800;font-size:12px;cursor:pointer">🎯 Open Full Rank Ladder &amp; Frame Adjust</button></div>';
+  };
+
+  // Dual-key wallet backup/restore by Firebase UID so Logout -> Login NEVER resets coins/charm/frames/text!
+  window._zayloBackupWalletByFb = function(){
+    try{
+      if (typeof fbDb === 'undefined' || !fbDb || typeof state === 'undefined' || !state || !state.firebaseUid) return;
+      const fbU = String(state.firebaseUid);
+      const coinsNow = Number(state.coins || 0);
+      const charmNow = Number(state.charm || 0);
+      if (coinsNow <= 0 && charmNow <= 0) return; // Never overwrite real balance with 0!
+      fbDb.collection('rooms').doc('_zaylo_wallets').collection('by_fb').doc(fbU).set({
+        uid: String(state.uid || ''),
+        name: String(state.name || ''),
+        coins: coinsNow,
+        charm: charmNow,
+        xp: Number(state.xp || 0),
+        photoURL: (state.photoURL && state.photoURL.length < 180000) ? state.photoURL : '',
+        rankFramePref: localStorage.getItem(getPrefKey()) || 'auto',
+        rankTextPref: localStorage.getItem(getTxPrefKey()) || 'auto',
+        rankAdj: loadAdj(),
+        rankUnlocks: loadUnlocks(),
+        updatedAt: Date.now()
+      }, { merge: true }).catch(function(){});
+    }catch(e){}
+  };
+
+  window._zayloRestoreWalletByFb = function(){
+    try{
+      if (typeof fbDb === 'undefined' || !fbDb || typeof state === 'undefined' || !state || !state.firebaseUid) return;
+      const fbU = String(state.firebaseUid);
+      if (window._fbWalletRestored === fbU) return;
+      window._fbWalletRestored = fbU;
+      fbDb.collection('rooms').doc('_zaylo_wallets').collection('by_fb').doc(fbU).get().then(function(doc){
+        if (!doc || !doc.exists) return;
+        const d = doc.data() || {};
+        let touched = false;
+        if (Number(d.coins || 0) > Number(state.coins || 0)){ state.coins = Number(d.coins); touched = true; }
+        if (Number(d.charm || 0) > Number(state.charm || 0)){ state.charm = Number(d.charm); touched = true; }
+        if (Number(d.xp || 0) > Number(state.xp || 0)){ state.xp = Number(d.xp); touched = true; }
+        if (d.rankFramePref) localStorage.setItem(getPrefKey(), String(d.rankFramePref));
+        if (d.rankTextPref)  localStorage.setItem(getTxPrefKey(), String(d.rankTextPref));
+        if (d.rankBadgePref) localStorage.setItem(getTbPrefKey(), String(d.rankBadgePref));
+        if (d.rankAdj && typeof d.rankAdj === 'object') saveAdj({ z: Number(d.rankAdj.z || 100), x: Number(d.rankAdj.x || 0), y: Number(d.rankAdj.y || 0) });
+        if (d.rankUnlocks && typeof d.rankUnlocks === 'object'){
+          saveUnlocks(Object.assign({}, d.rankUnlocks, loadUnlocks()));
+        }
+        if (touched){
+          if (typeof save === 'function') save();
+          if (typeof setCoins === 'function') setCoins();
+          if (typeof renderMe === 'function') renderMe();
+        }
+        window.zayloSyncRankUI();
+      }).catch(function(){});
+    }catch(e){}
+  };
+
+  setTimeout(window._zayloRestoreWalletByFb, 900);
+  setInterval(window._zayloBackupWalletByFb, 12000);
+    setTimeout(window._zayloHydrateRankFromCloud, 800);
   setInterval(window._zayloHydrateRankFromCloud, 5000);
   setTimeout(window.zayloSyncRankUI, 650);
   setInterval(window.zayloSyncRankUI, 1800);
