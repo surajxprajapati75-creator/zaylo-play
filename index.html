@@ -1822,6 +1822,7 @@ html,body{overscroll-behavior-y:auto;overflow-y:auto;touch-action:pan-y;}
 <meta name="theme-color" content="#00C2FF">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Metal+Mania&family=UnifrakturMaguntia&display=swap">
 </head>
 <body>
 <div class="app" id="app">
@@ -12905,7 +12906,7 @@ setTimeout(_zayloStartBanWatch, 1800);
 /* ===================== END V23 ===================== */
 
 /* ===================== V24 PERMANENT CLOUD WALLET (COINS NEVER RESET ON REFRESH!) + UPDATE POPUP ===================== */
-const ZAYLO_APP_VERSION = '48';
+const ZAYLO_APP_VERSION = '51';
 let _zayloWalletUnsub = null;
 let _zayloWalletHydrated = false;
 let _zayloLastCloudCoins = null;
@@ -15843,43 +15844,57 @@ setTimeout(function(){
 .z-rk-ace_master{background:linear-gradient(135deg,#4C1D95,#EC4899,#38BDF8);color:#fff;box-shadow:0 0 22px rgba(236,72,153,.9);animation:zVipGlowPulse 1.8s ease-in-out infinite}
 .z-rk-conqueror{background:linear-gradient(135deg,#000000,#B45309,#FDE047,#FF2E63);color:#FFFBEB;border:1px solid #FDE047 !important;box-shadow:0 0 24px rgba(253,224,71,.95);animation:zVipGlowPulse 1.6s ease-in-out infinite}
 
-.z-rk-av-host{position:relative !important;display:inline-flex !important;align-items:center;justify-content:center;overflow:visible !important}
+/* STRICT BLOCK WRAPPER: Frame ALWAYS centers on top of the DP circle — NEVER beside it! */
 .z-rk-tight-box{
-  position:relative !important;display:inline-flex !important;
-  align-items:center !important;justify-content:center !important;
-  flex-shrink:0 !important;overflow:visible !important;vertical-align:middle;
+  position:relative !important;display:block !important;
+  flex-shrink:0 !important;overflow:visible !important;
+  box-sizing:border-box !important;
 }
-.z-rk-tight-box > img.avatar,
-.z-rk-tight-box > img{
-  display:block !important;position:relative !important;z-index:2 !important;
+.z-rk-tight-box > img.z-rk-dp-img{
+  display:block !important;width:100% !important;height:100% !important;
+  border-radius:50% !important;object-fit:cover !important;
+  position:relative !important;z-index:2 !important;margin:0 !important;
 }
-
 .z-rk-frame-ov{
-  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
-  width:146%;height:146%;max-width:none !important;max-height:none !important;
-  pointer-events:none;z-index:4;object-fit:contain;
+  position:absolute !important;left:50% !important;top:50% !important;
+  transform:translate(calc(-50% + var(--zfx, 0px)), calc(-50% + var(--zfy, 0px))) !important;
+  max-width:none !important;max-height:none !important;
+  margin:0 !important;padding:0 !important;border:0 !important;
+  pointer-events:none !important;z-index:4 !important;
+  object-fit:contain !important;mix-blend-mode:normal !important;
+  background:transparent !important;
 }
-.z-rk-frame-ov.blend-screen{mix-blend-mode:screen}
-.z-rk-frame-ov.blend-normal{mix-blend-mode:normal}
-.z-rk-frame-ov.round-soft{border-radius:16px}
+@keyframes zFrameBreath{
+  0%,100%{filter:drop-shadow(0 0 6px rgba(250,204,21,.55))}
+  50%{filter:drop-shadow(0 0 13px rgba(250,204,21,.95))}
+}
+.z-rk-frame-ov.z-fr-anim{animation:zFrameBreath 2.6s ease-in-out infinite}
 
 /* Rank Modal */
 #zayloRankModal{
   position:fixed;inset:0;z-index:9996;display:none;align-items:flex-end;justify-content:center;
-  background:rgba(10,12,26,.72);padding:0;
+  background:rgba(10,12,26,.76);padding:0;
 }
 #zayloRankModal.open{display:flex}
 .z-rk-sheet{
-  width:100%;max-width:480px;max-height:88vh;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  width:100%;max-width:480px;max-height:90vh;overflow-y:auto;-webkit-overflow-scrolling:touch;
   background:linear-gradient(180deg,#161830 0%,#0F1124 100%);
-  color:#fff;border-radius:24px 24px 0 0;padding:16px 16px 26px;
+  color:#fff;border-radius:24px 24px 0 0;padding:16px 16px 28px;
   border-top:1px solid rgba(255,255,255,.16);box-shadow:0 -12px 36px rgba(0,0,0,.5);
 }
 .z-rk-hero-card{
   background:linear-gradient(135deg,rgba(255,255,255,.09),rgba(255,255,255,.03));
-  border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:16px 14px;
-  display:flex;align-items:center;gap:14px;margin-top:10px;
+  border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:18px 14px;
+  display:flex;align-items:center;gap:16px;margin-top:10px;
 }
+.z-rk-adj-box{
+  margin-top:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);
+  border-radius:14px;padding:10px 12px;
+}
+.z-rk-adj-row{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:11px;color:#CBD5E1;font-weight:700}
+.z-rk-adj-row span.lbl{width:54px;flex-shrink:0}
+.z-rk-adj-row input[type=range]{flex:1;accent-color:#FACC15;height:20px}
+.z-rk-adj-row span.val{width:38px;text-align:right;color:#FDE047;font-variant-numeric:tabular-nums}
 .z-rk-bar{height:8px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden;margin-top:7px}
 .z-rk-bar > i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#38BDF8,#A855F7,#FACC15);transition:width .35s ease}
 .z-rk-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}
@@ -15892,12 +15907,130 @@ setTimeout(function(){
 .z-rk-fgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
 .z-rk-fcard{
   background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.12);
-  border-radius:14px;padding:8px 6px;text-align:center;cursor:pointer;position:relative;
+  border-radius:14px;padding:10px 6px 8px;text-align:center;cursor:pointer;position:relative;
 }
 .z-rk-fcard.active{border-color:#FACC15;background:rgba(250,204,21,.12)}
 .z-rk-fcard.locked{opacity:.48;cursor:not-allowed}
-.z-rk-fprev{width:58px;height:58px;margin:0 auto 5px;position:relative;display:flex;align-items:center;justify-content:center}
-.z-rk-fprev img.dp{width:38px;height:38px;border-radius:50%;object-fit:cover;background:#222}
+.z-rk-fprev{width:54px;height:54px;margin:0 auto 6px;position:relative;display:block}
+.z-rk-fprev img.dp{width:100%;height:100%;border-radius:50%;object-fit:cover;background:#222;display:block;position:relative;z-index:2}
+
+
+/* ═══ ZAYLO PLAY V50: LIVE RANK TEXT EFFECTS (WORKS ON ANY NAME!) ═══ */
+@keyframes zTxSweep{
+  0%{background-position:0% 50%}
+  50%{background-position:100% 50%}
+  100%{background-position:0% 50%}
+}
+@keyframes zTxLightning{
+  0%,88%,100%{text-shadow:0 0 8px rgba(192,38,211,.95),0 0 18px rgba(168,85,247,.8),0 2px 2px #000}
+  91%{text-shadow:0 0 18px #fff,0 0 28px #D946EF,0 0 40px #A855F7}
+  94%{text-shadow:0 0 6px rgba(192,38,211,.7)}
+  96%{text-shadow:0 0 20px #F5D0FE,0 0 34px #C026D3}
+}
+@keyframes zTxRedPulse{
+  0%,100%{filter:drop-shadow(0 0 4px rgba(239,68,68,.95)) drop-shadow(0 0 10px rgba(220,38,38,.7))}
+  50%{filter:drop-shadow(0 0 8px rgba(255,100,100,1)) drop-shadow(0 0 18px rgba(239,68,68,.95))}
+}
+@keyframes zTxDiamondSparkle{
+  0%,100%{filter:drop-shadow(0 0 5px rgba(255,255,255,.95)) drop-shadow(0 0 12px rgba(186,230,253,.8))}
+  50%{filter:drop-shadow(0 0 10px #fff) drop-shadow(0 0 22px rgba(224,242,254,1))}
+}
+
+.z-tx-fx{
+  display:inline-block !important;
+  -webkit-background-clip:text !important;
+  background-clip:text !important;
+  -webkit-text-fill-color:transparent !important;
+  color:transparent !important;
+  background-size:220% 220% !important;
+  letter-spacing:.03em;
+}
+/* Gold: SHINE Ruby Rose */
+.z-tx-gold_shine{
+  font-family:'Cinzel Decorative',serif !important;font-weight:700 !important;
+  background-image:linear-gradient(120deg,#7F1D1D 0%,#EF4444 35%,#FECACA 50%,#B91C1C 70%,#7F1D1D 100%) !important;
+  animation:zTxSweep 3.4s ease-in-out infinite !important;
+  filter:drop-shadow(0 0 4px rgba(239,68,68,.65));
+}
+/* Platinum: PRIME Electric Blue */
+.z-tx-plat_prime{
+  font-family:'Metal Mania',cursive !important;font-weight:400 !important;letter-spacing:.05em !important;
+  background-image:linear-gradient(110deg,#0C4A6E 0%,#0EA5E9 35%,#E0F2FE 50%,#1D4ED8 72%,#0C4A6E 100%) !important;
+  animation:zTxSweep 2.8s linear infinite !important;
+  filter:drop-shadow(0 0 5px rgba(14,165,233,.8));
+}
+/* Diamond: Brahmxn Emerald Gothic */
+.z-tx-dia_emerald{
+  font-family:'UnifrakturMaguntia',serif !important;font-weight:400 !important;
+  background-image:linear-gradient(120deg,#064E3B 0%,#10B981 30%,#D1FAE5 50%,#059669 72%,#064E3B 100%) !important;
+  animation:zTxSweep 3s ease-in-out infinite !important;
+  filter:drop-shadow(0 0 6px rgba(16,185,129,.85));
+}
+/* Heroic: DEXTER Ice-Steel Blade */
+.z-tx-hero_steel{
+  font-family:'Metal Mania',cursive !important;font-weight:400 !important;letter-spacing:.05em !important;
+  background-image:linear-gradient(135deg,#475569 0%,#E2E8F0 32%,#38BDF8 50%,#94A3B8 72%,#1E293B 100%) !important;
+  animation:zTxSweep 2.6s ease-in-out infinite !important;
+  filter:drop-shadow(0 0 6px rgba(56,189,248,.9));
+}
+/* Master: VALEN Blue Chrome Starlight */
+.z-tx-mast_valen{
+  font-family:'Cinzel Decorative',serif !important;font-weight:900 !important;
+  background-image:linear-gradient(115deg,#1E3A8A 0%,#60A5FA 28%,#FFFFFF 48%,#2563EB 68%,#1E3A8A 100%) !important;
+  animation:zTxSweep 2.4s linear infinite !important;
+  filter:drop-shadow(0 0 8px rgba(96,165,250,.95));
+}
+/* Grandmaster: MASGOTHIC Purple Lightning */
+.z-tx-gm_lightning{
+  font-family:'Metal Mania',cursive !important;font-weight:400 !important;letter-spacing:.05em !important;
+  background-image:linear-gradient(110deg,#3B0764 0%,#E879F9 30%,#FFFFFF 48%,#9333EA 70%,#1E1B4B 100%) !important;
+  animation:zTxSweep 2.2s linear infinite,zTxLightning 2.4s infinite !important;
+}
+/* Elite Crown: VERY RARE Red Electro Chrome */
+.z-tx-ec_veryrare{
+  font-family:'UnifrakturMaguntia',serif !important;font-weight:400 !important;
+  background-image:linear-gradient(115deg,#991B1B 0%,#F8FAFC 32%,#FF1E56 50%,#CBD5E1 70%,#7F1D1D 100%) !important;
+  animation:zTxSweep 2.1s linear infinite,zTxRedPulse 1.8s ease-in-out infinite !important;
+}
+/* Crown: MCPARKER Red Chain Neon */
+.z-tx-cr_neon{
+  font-family:'Metal Mania',cursive !important;font-weight:400 !important;letter-spacing:.06em !important;
+  background-image:linear-gradient(120deg,#E2E8F0 0%,#EF4444 35%,#FFFFFF 50%,#DC2626 68%,#CBD5E1 100%) !important;
+  animation:zTxSweep 1.9s linear infinite,zTxRedPulse 1.5s ease-in-out infinite !important;
+}
+/* Ace: Faceted Crystal Diamond Chrome */
+.z-tx-ace_crystal{
+  font-family:'UnifrakturMaguntia',serif !important;font-weight:400 !important;
+  background-image:linear-gradient(120deg,#94A3B8 0%,#FFFFFF 26%,#BAE6FD 48%,#F0F9FF 68%,#64748B 100%) !important;
+  animation:zTxSweep 2s linear infinite,zTxDiamondSparkle 1.8s ease-in-out infinite !important;
+}
+/* Ace Master: RIXI Ruby Spider Chrome */
+.z-tx-acem_ruby{
+  font-family:'Cinzel Decorative',serif !important;font-weight:900 !important;
+  background-image:linear-gradient(120deg,#450A0A 0%,#F43F5E 25%,#FFFFFF 50%,#E11D48 75%,#450A0A 100%) !important;
+  animation:zTxSweep 1.7s linear infinite,zTxRedPulse 1.4s ease-in-out infinite !important;
+}
+/* Conqueror: ASTRX Cosmic Violet Plasma Chrome */
+@keyframes zTxAstrxGlow{
+  0%,100%{filter:drop-shadow(0 0 7px rgba(192,132,252,.98)) drop-shadow(0 0 15px rgba(147,51,234,.92)) drop-shadow(0 0 2px #fff)}
+  50%{filter:drop-shadow(0 0 11px rgba(245,208,254,1)) drop-shadow(0 0 22px rgba(168,85,247,1)) drop-shadow(0 0 4px #E879F9)}
+}
+.z-tx-conq_dragon{
+  font-family:'Metal Mania',cursive !important;font-weight:400 !important;
+  letter-spacing:.06em !important;
+  transform:skewX(-10deg) !important;
+  background-image:linear-gradient(115deg,#4C1D95 0%,#A855F7 20%,#FFFFFF 36%,#C084FC 50%,#7E22CE 68%,#F5D0FE 84%,#4C1D95 100%) !important;
+  animation:zTxSweep 1.5s linear infinite,zTxAstrxGlow 1.9s ease-in-out infinite !important;
+}
+
+.z-tx-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.z-tx-card{
+  background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.12);
+  border-radius:14px;padding:10px 8px;text-align:center;cursor:pointer;overflow:hidden;
+}
+.z-tx-card.active{border-color:#FACC15;background:rgba(250,204,21,.13)}
+.z-tx-card.locked{opacity:.48;cursor:not-allowed}
+.z-tx-sample{font-size:18px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:4px;min-height:24px}
 
 /* Flying Wings Video inside V42 VIP/Grandmaster Stage */
 .z-fly-wings-vid{
@@ -15924,6 +16057,11 @@ setTimeout(function(){
       <button onclick="window._zayloSelectRankFrame('auto')" style="font-size:11px;font-weight:800;padding:4px 10px;border-radius:99px;border:1px solid rgba(56,189,248,.5);background:rgba(56,189,248,.16);color:#7DD3FC;cursor:pointer">Auto Rank Frame</button>
     </div>
     <div id="zayloRankFrames" class="z-rk-fgrid"></div>
+    <div style="margin-top:18px;display:flex;align-items:center;justify-content:space-between">
+      <div style="font-size:12.5px;font-weight:800;letter-spacing:.03em;color:#CBD5E1;text-transform:uppercase">✨ Name Text Effects</div>
+      <button onclick="window._zayloSelectTextFx('auto')" style="font-size:11px;font-weight:800;padding:4px 10px;border-radius:99px;border:1px solid rgba(250,204,21,.55);background:rgba(250,204,21,.16);color:#FDE047;cursor:pointer">Auto Rank Text</button>
+    </div>
+    <div id="zayloRankTexts" class="z-tx-grid"></div>
   </div>
 </div>
 
@@ -15942,44 +16080,102 @@ setTimeout(function(){
     { id:'crown',       name:'Crown',       ic:'♕',  min:1000000,  days:13, frame:'rank_master',      label:'Crown Dragon (13d)' },
     { id:'ace',         name:'Ace',         ic:'🌟', min:2000000,  days:15, frame:'rank_master',      label:'Ace Dragon (15d)' },
     { id:'ace_master',  name:'Ace Master',  ic:'⚡', min:4000000,  days:15, frame:'bonus_crimson',    label:'Crimson Orb (15d)' },
-    { id:'conqueror',   name:'Conqueror',   ic:'🏆', min:10000000, days:30, frame:'rank_grandmaster', label:'Conqueror LV60 (30d)' }
+    { id:'conqueror',   name:'Conqueror',   ic:'🏆', min:10000000, days:30, frame:'rank_conqueror',   label:'Ruby Dragon (30d)' }
   ];
 
-  // Frames start at Gold (3d), Platinum (3d), Diamond (5d), Heroic (5d), Master/GM (7d), Elite/Crown (13d), Ace/AceM (15d), Conqueror (30d)
+  // Hard balanced Charm curve (small gifts = tiny charm, big gifts = moderately more)
   window.zayloCalcGiftCharm = function(coins){
     const c = Math.max(0, Number(coins || 0));
     if (c <= 0) return 0;
-    if (c < 100) return Math.max(1, Math.round(c * 0.03));      // small gifts: 1-3 charm
-    if (c < 1000) return Math.max(3, Math.round(c * 0.05));     // medium gifts: 5% (100->5, 500->25)
-    if (c < 10000) return Math.max(50, Math.round(c * 0.08));   // big gifts: 8% (1k->80, 5k->400)
-    return Math.max(800, Math.round(c * 0.10));                 // royal gifts: 10% (10k->1k, 50k->5k)
+    if (c < 100) return Math.max(1, Math.round(c * 0.03));
+    if (c < 1000) return Math.max(3, Math.round(c * 0.05));
+    if (c < 10000) return Math.max(50, Math.round(c * 0.08));
+    return Math.max(800, Math.round(c * 0.10));
   };
+
+  // ALL 11 frames are TRUE TRANSPARENT RGBA WebP — ZERO black boxes ever!
   const FRAMES = [
-    { id:'rank_gold',        name:'Gold Ring', scale:'124%',      unlock:'gold',        days:3,  img:'zrank-gold.webp',        vid:'',                       blend:'normal' },
-    { id:'rank_platinum',    name:'Blue Wave', scale:'128%',      unlock:'platinum',    days:3,  img:'zrank-platinum.webp',    vid:'',                       blend:'normal' },
-    { id:'rank_diamond',     name:'Blue Wing', scale:'142%',      unlock:'diamond',     days:5,  img:'zrank-diamond.webp',     vid:'',                       blend:'screen' },
-    { id:'bonus_floral',     name:'Lavender', scale:'136%',       unlock:'diamond',     days:5,  img:'zframe-floral.webp',     vid:'',                       blend:'screen' },
-    { id:'rank_heroic',      name:'Red Lily', scale:'136%',       unlock:'heroic',      days:5,  img:'zrank-heroic.webp',      vid:'',                       blend:'screen' },
-    { id:'bonus_cat',        name:'Wisteria Cat', scale:'140%',   unlock:'heroic',      days:5,  img:'zframe-cat.webp',        vid:'',                       blend:'screen' },
-    { id:'rank_master',      name:'Dragon Crown', scale:'140%',   unlock:'master',      days:7,  img:'zrank-master.webp',      vid:'zrank-master.mp4',       blend:'screen' },
-    { id:'bonus_crimson',    name:'Crimson Orb', scale:'136%',    unlock:'master',      days:7,  img:'zframe-crimson.webp',    vid:'',                       blend:'normal' },
-    { id:'rank_grandmaster', name:'LV60 Unicorn', scale:'146%',   unlock:'grandmaster', days:7,  img:'zrank-grandmaster.webp', vid:'zrank-grandmaster.mp4',  blend:'screen' },
-    { id:'bonus_shield',     name:'Royal Shield', scale:'138%',   unlock:'elite_crown', days:13, img:'zframe-shield.webp',     vid:'',                       blend:'screen' }
+    { id:'rank_gold',        name:'Gold Ring',     unlock:'gold',        days:3,  scale:122, img:'zrank-gold.webp',        anim:false },
+    { id:'rank_platinum',    name:'Blue Wave',     unlock:'platinum',    days:3,  scale:128, img:'zrank-platinum.webp',    anim:false },
+    { id:'rank_diamond',     name:'Blue Wing',     unlock:'diamond',     days:5,  scale:138, img:'zrank-diamond.webp',     anim:false },
+    { id:'bonus_floral',     name:'Lavender',      unlock:'diamond',     days:5,  scale:134, img:'zframe-floral.webp',     anim:false },
+    { id:'rank_heroic',      name:'Red Lily',      unlock:'heroic',      days:5,  scale:134, img:'zrank-heroic.webp',      anim:false },
+    { id:'bonus_cat',        name:'Wisteria Cat',  unlock:'heroic',      days:5,  scale:138, img:'zframe-cat.webp',        anim:false },
+    { id:'rank_master',      name:'Dragon Crown',  unlock:'master',      days:7,  scale:138, img:'zrank-master.webp',      anim:true  },
+    { id:'bonus_crimson',    name:'Crimson Orb',   unlock:'master',      days:7,  scale:136, img:'zframe-crimson.webp',    anim:false },
+    { id:'rank_grandmaster', name:'LV60 Unicorn',  unlock:'grandmaster', days:7,  scale:140, img:'zrank-grandmaster.webp', anim:true  },
+    { id:'bonus_shield',     name:'Royal Shield',  unlock:'elite_crown', days:13, scale:136, img:'zframe-shield.webp',     anim:false },
+    { id:'rank_conqueror',   name:'Ruby Dragon',   unlock:'conqueror',   days:30, scale:134, img:'zrank-conqueror.webp',   anim:true  }
   ];
 
+  const TEXT_FX = [
+    { id:'gold_shine',   name:'Shine Ruby',     unlock:'gold',        days:3,  cls:'z-tx-gold_shine' },
+    { id:'plat_prime',   name:'Prime Blue',     unlock:'platinum',    days:3,  cls:'z-tx-plat_prime' },
+    { id:'dia_emerald',  name:'Emerald Gothic', unlock:'diamond',     days:5,  cls:'z-tx-dia_emerald' },
+    { id:'hero_steel',   name:'Steel Blade',    unlock:'heroic',      days:5,  cls:'z-tx-hero_steel' },
+    { id:'mast_valen',   name:'Blue Chrome',    unlock:'master',      days:7,  cls:'z-tx-mast_valen' },
+    { id:'gm_lightning', name:'Violet Thunder', unlock:'grandmaster', days:7,  cls:'z-tx-gm_lightning' },
+    { id:'ec_veryrare',  name:'Electro Red',    unlock:'elite_crown', days:13, cls:'z-tx-ec_veryrare' },
+    { id:'cr_neon',      name:'Neon Chain',     unlock:'crown',       days:13, cls:'z-tx-cr_neon' },
+    { id:'ace_crystal',  name:'Diamond Ice',    unlock:'ace',         days:15, cls:'z-tx-ace_crystal' },
+    { id:'acem_ruby',    name:'Ruby Spider',    unlock:'ace_master',  days:15, cls:'z-tx-acem_ruby' },
+    { id:'conq_dragon',  name:'Astrx Violet',    unlock:'conqueror',   days:30, cls:'z-tx-conq_dragon' }
+  ];
+  const ALL_TX_CLS = TEXT_FX.map(function(t){ return t.cls; });
+  function textFxById(id){ return TEXT_FX.find(function(t){ return t.id === id; }) || null; }
+  function getTxPrefKey(){ return 'zaylo_rank_text_pref_' + getUid(); }
+  function getActiveTextFx(rankInfo){
+    const ri = rankInfo || window.zayloGetRankInfo();
+    if (ri.idx < rankIndex('gold')) return null;
+    let pref = 'auto';
+    try{ pref = localStorage.getItem(getTxPrefKey()) || 'auto'; }catch(e){}
+    if (pref === 'none') return null;
+    if (pref !== 'auto'){
+      const chosen = textFxById(pref);
+      if (chosen && ri.idx >= rankIndex(chosen.unlock) && getRankTimeLeftMs(chosen.unlock, ri.unlocks) > 0) return chosen;
+    }
+    for (let i = ri.idx; i >= rankIndex('gold'); i--){
+      const r = RANKS[i];
+      const match = TEXT_FX.find(function(t){ return t.unlock === r.id; });
+      if (match && getRankTimeLeftMs(r.id, ri.unlocks) > 0) return match;
+    }
+    return null;
+  }
+  function applyTextFxToEl(el, txObj){
+    if (!el) return;
+    el.classList.remove('z-tx-fx');
+    ALL_TX_CLS.forEach(function(c){ el.classList.remove(c); });
+    if (txObj){
+      el.classList.add('z-tx-fx');
+      el.classList.add(txObj.cls);
+    }
+  }
+  window._zayloSelectTextFx = function(txId){
+    try{
+      localStorage.setItem(getTxPrefKey(), String(txId || 'auto'));
+      window.zayloSyncRankUI();
+      window.openZayloRankModal();
+      if (typeof toast === 'function'){
+        toast(txId === 'auto' ? '✨ Auto Rank Text set!' : (txId === 'none' ? 'Text effect removed.' : '🔥 Text effect applied to your name!'));
+      }
+    }catch(e){}
+  };
   function rankIndex(id){ return RANKS.findIndex(function(r){ return r.id === id; }); }
   function frameById(id){ return FRAMES.find(function(f){ return f.id === id; }) || null; }
-
   function getUid(){ try{ return (typeof state !== 'undefined' && state && state.uid) ? String(state.uid) : 'me'; }catch(e){ return 'me'; } }
   function getPrefKey(){ return 'zaylo_rank_frame_pref_' + getUid(); }
   function getUnlocksKey(){ return 'zaylo_rank_unlocks_' + getUid(); }
+  function getAdjKey(){ return 'zaylo_frame_adj_' + getUid(); }
 
-  function loadUnlocks(){
-    try{ return JSON.parse(localStorage.getItem(getUnlocksKey()) || '{}') || {}; }catch(e){ return {}; }
+  function loadUnlocks(){ try{ return JSON.parse(localStorage.getItem(getUnlocksKey()) || '{}') || {}; }catch(e){ return {}; } }
+  function saveUnlocks(u){ try{ localStorage.setItem(getUnlocksKey(), JSON.stringify(u || {})); }catch(e){} }
+  function loadAdj(){
+    try{
+      const a = JSON.parse(localStorage.getItem(getAdjKey()) || '{}') || {};
+      return { z: Number(a.z || 100), x: Number(a.x || 0), y: Number(a.y || 0) };
+    }catch(e){ return { z:100, x:0, y:0 }; }
   }
-  function saveUnlocks(u){
-    try{ localStorage.setItem(getUnlocksKey(), JSON.stringify(u || {})); }catch(e){}
-  }
+  function saveAdj(a){ try{ localStorage.setItem(getAdjKey(), JSON.stringify(a)); }catch(e){} }
 
   function syncRankUnlocks(rankIdx){
     const u = loadUnlocks();
@@ -16022,9 +16218,7 @@ setTimeout(function(){
   window.zayloGetRankInfo = function(ptsInput){
     const pts = (typeof ptsInput === 'number') ? ptsInput : window.zayloGetRankPts();
     let idx = 0;
-    for (let i = 0; i < RANKS.length; i++){
-      if (pts >= RANKS[i].min) idx = i;
-    }
+    for (let i = 0; i < RANKS.length; i++){ if (pts >= RANKS[i].min) idx = i; }
     const cur = RANKS[idx];
     const next = RANKS[idx + 1] || null;
     const pct = next ? Math.min(100, Math.max(2, Math.round(((pts - cur.min) / (next.min - cur.min)) * 100))) : 100;
@@ -16034,7 +16228,7 @@ setTimeout(function(){
 
   function getActiveFrameObj(rankInfo){
     const ri = rankInfo || window.zayloGetRankInfo();
-    if (ri.idx < rankIndex('gold')) return null; // Bronze & Silver = ZERO frame
+    if (ri.idx < rankIndex('gold')) return null;
     let pref = 'auto';
     try{ pref = localStorage.getItem(getPrefKey()) || 'auto'; }catch(e){}
     if (pref === 'none') return null;
@@ -16044,107 +16238,97 @@ setTimeout(function(){
         return chosen;
       }
     }
-    // Auto: pick highest unlocked NON-EXPIRED rank frame
     for (let i = ri.idx; i >= rankIndex('gold'); i--){
       const r = RANKS[i];
-      if (r.frame && getRankTimeLeftMs(r.id, ri.unlocks) > 0){
-        return frameById(r.frame);
-      }
+      if (r.frame && getRankTimeLeftMs(r.id, ri.unlocks) > 0) return frameById(r.frame);
     }
     return null;
   }
 
-  function makeFrameHtml(frameObj, sizeScale){
-    if (!frameObj) return '';
-    const sz = sizeScale || '146%';
-    const bCls = frameObj.blend === 'normal' ? 'blend-normal' : 'blend-screen';
-    if (frameObj.vid){
-      return '<video class="z-rk-frame-ov ' + bCls + '" style="width:' + sz + ';height:' + sz + '" autoplay loop muted playsinline poster="' + frameObj.img + '" data-fallback="' + frameObj.img + '" onerror="window._zayloVidFallback(this)">' +
-        '<source src="' + frameObj.vid + '" type="video/mp4">' +
-      '</video>';
-    }
-    return '<img class="z-rk-frame-ov ' + bCls + '" style="width:' + sz + ';height:' + sz + '" src="' + frameObj.img + '" alt="" onerror="this.style.display=\'none\'">';
+  function framePct(frameObj, adj){
+    const base = (frameObj && frameObj.scale) ? frameObj.scale : 134;
+    const z = (adj && adj.z) ? adj.z : 100;
+    return Math.round(base * (z / 100));
   }
-  window._zayloVidFallback = function(v){
-    try{
-      const src = v.getAttribute('data-fallback');
-      if (!src){ v.remove(); return; }
-      const img = document.createElement('img');
-      img.className = v.className;
-      img.style.cssText = v.style.cssText;
-      img.src = src;
-      img.onerror = function(){ this.style.display = 'none'; };
-      if (v.parentNode) v.parentNode.replaceChild(img, v);
-    }catch(e){}
-  };
 
-  function applyOverlayToAvatar(imgEl, frameObj, scale){
+  function makeFrameHtml(frameObj, adj){
+    if (!frameObj) return '';
+    const pct = framePct(frameObj, adj) + '%';
+    const ax = ((adj && adj.x) ? adj.x : 0) + 'px';
+    const ay = ((adj && adj.y) ? adj.y : 0) + 'px';
+    const cls = 'z-rk-frame-ov' + (frameObj.anim ? ' z-fr-anim' : '');
+    return '<img class="' + cls + '" data-fid="' + frameObj.id + '" style="width:' + pct + ';height:' + pct + ';--zfx:' + ax + ';--zfy:' + ay + '" src="' + frameObj.img + '" alt="" onerror="this.style.display=\'none\'">';
+  }
+
+  function applyOverlayToAvatar(imgEl, frameObj, adj){
     if (!imgEl || !imgEl.parentNode) return;
     if (imgEl.closest && imgEl.closest('#zayloRankModal')) return;
-    // Wrap ONLY the <img> inside a tight box so siblings (camera badge, labels) never skew center!
     let box = imgEl.parentNode;
-    if (!box.classList || !box.classList.contains('z-rk-tight-box')){
+    const isWrapped = box.classList && box.classList.contains('z-rk-tight-box');
+    if (!frameObj){
+      if (isWrapped){
+        const old = box.querySelector('.z-rk-frame-ov');
+        if (old) old.remove();
+      }
+      return;
+    }
+    if (!isWrapped){
       const tag = box.tagName ? box.tagName.toLowerCase() : '';
       if (tag === 'button' || tag === 'body' || tag === 'html') return;
-      if (!frameObj) return; // Don't wrap unnecessarily when no frame
+      const w = Math.round(imgEl.getBoundingClientRect().width || imgEl.offsetWidth || imgEl.clientWidth || 0);
+      const h = Math.round(imgEl.getBoundingClientRect().height || imgEl.offsetHeight || imgEl.clientHeight || 0);
+      const sz = Math.max(w, h);
       const newBox = document.createElement('span');
       newBox.className = 'z-rk-tight-box';
-      const w = imgEl.offsetWidth || imgEl.clientWidth;
-      const h = imgEl.offsetHeight || imgEl.clientHeight;
-      if (w > 12 && h > 12){
-        newBox.style.width = w + 'px';
-        newBox.style.height = h + 'px';
-      }
+      if (sz > 14){ newBox.style.width = sz + 'px'; newBox.style.height = sz + 'px'; }
       box.insertBefore(newBox, imgEl);
+      imgEl.classList.add('z-rk-dp-img');
       newBox.appendChild(imgEl);
       box = newBox;
     } else {
-      const w = imgEl.offsetWidth || imgEl.clientWidth;
-      const h = imgEl.offsetHeight || imgEl.clientHeight;
-      if (w > 12 && h > 12){
-        box.style.width = w + 'px';
-        box.style.height = h + 'px';
+      const w = Math.round(box.getBoundingClientRect().width || 0);
+      if (w < 14){
+        const iw = Math.round(imgEl.offsetWidth || 64);
+        box.style.width = iw + 'px'; box.style.height = iw + 'px';
       }
     }
+
     const existing = box.querySelector('.z-rk-frame-ov');
-    const wantId = frameObj ? frameObj.id : '';
-    if (!frameObj){
-      if (existing) existing.remove();
+    const pct = framePct(frameObj, adj) + '%';
+    const ax = ((adj && adj.x) ? adj.x : 0) + 'px';
+    const ay = ((adj && adj.y) ? adj.y : 0) + 'px';
+    if (existing && existing.getAttribute('data-fid') === frameObj.id){
+      // Just update transform/size live (zero flicker!)
+      existing.style.width = pct;
+      existing.style.height = pct;
+      existing.style.setProperty('--zfx', ax);
+      existing.style.setProperty('--zfy', ay);
       return;
     }
-    const useScale = frameObj.scale || scale || '136%';
-    if (existing && existing.getAttribute('data-fid') === wantId) return;
     if (existing) existing.remove();
     const wrap = document.createElement('span');
-    wrap.innerHTML = makeFrameHtml(frameObj, useScale);
+    wrap.innerHTML = makeFrameHtml(frameObj, adj);
     const el = wrap.firstElementChild;
-    if (el){
-      el.setAttribute('data-fid', wantId);
-      box.appendChild(el);
-    }
+    if (el) box.appendChild(el);
   }
 
-  // Apply user's active frame EVERYWHERE (Profile, Home, Voice Room, PK Room, Chats, Games)
   window.zayloApplyFramesEverywhere = function(activeFrame){
     try{
+      const adj = loadAdj();
       const myU = getUid();
       const myDp = (typeof myAvatarUrl === 'function') ? myAvatarUrl() : '';
-      applyOverlayToAvatar(document.getElementById('meAvatar'), activeFrame, '152%');
-      applyOverlayToAvatar(document.getElementById('homeAvatar'), activeFrame, '150%');
+      applyOverlayToAvatar(document.getElementById('meAvatar'), activeFrame, adj);
+      applyOverlayToAvatar(document.getElementById('homeAvatar'), activeFrame, adj);
 
-      // Scan all avatar imgs in rooms, games, chats matching current user
-      const imgs = document.querySelectorAll('img[data-zuid], .vrn-ring img, .pk-seat img, .dchat-row-v37 img, .avatar');
+      const imgs = document.querySelectorAll('img[data-zuid], .vrn-ring img, .pk-seat img, .dchat-row-v37 img, .avatar, #gSpy img, #gWolf img, #gLudo img, #gDraw img, #gCard img, #gMic img, #gSurv img, #gAlpaca img');
       for (let i = 0; i < imgs.length; i++){
         const im = imgs[i];
         if (im.id === 'meAvatar' || im.id === 'homeAvatar') continue;
+        if (im.classList && im.classList.contains('z-rk-frame-ov')) continue;
         if (im.closest && im.closest('#zayloRankModal')) continue;
         const zuid = im.getAttribute('data-zuid');
         const isMe = (zuid && String(zuid) === myU) || (myDp && im.src && im.src === myDp && im.naturalWidth > 0);
-        if (isMe){
-          const rectW = im.clientWidth || 40;
-          const sc = rectW < 34 ? '156%' : '148%';
-          applyOverlayToAvatar(im, activeFrame, sc);
-        }
+        if (isMe) applyOverlayToAvatar(im, activeFrame, adj);
       }
     }catch(e){}
   };
@@ -16154,7 +16338,6 @@ setTimeout(function(){
       const info = window.zayloGetRankInfo();
       const activeFrame = getActiveFrameObj(info);
 
-      // Update Rank Pill on Me Screen next to VIP badge
       const vb = document.getElementById('meVipBadge');
       if (vb && vb.parentNode){
         let pill = document.getElementById('meRankPill');
@@ -16171,22 +16354,45 @@ setTimeout(function(){
         pill.title = 'Tap to view Ranks & Frames';
       }
 
-      // Apply everywhere (Profile, Home, Voice Room, PK Room, Games, Chats)
       window.zayloApplyFramesEverywhere(activeFrame);
+      const activeTx = getActiveTextFx(info);
+      applyTextFxToEl(document.getElementById('meName'), activeTx);
+      applyTextFxToEl(document.getElementById('homeName'), activeTx);
 
-      // Sync lightweight rank metadata to Firestore wallet doc (never touches coins/charm/name!)
       if (typeof fbDb !== 'undefined' && fbDb && typeof state !== 'undefined' && state && state.uid){
         const rkKey = info.cur.id + ':' + (activeFrame ? activeFrame.id : 'none') + ':' + info.pts;
         if (window._lastSyncedRankKey !== rkKey){
           window._lastSyncedRankKey = rkKey;
           fbDb.collection('rooms').doc('_zaylo_wallets').collection('users').doc(String(state.uid)).set({
-            rankId: info.cur.id,
-            rankPts: info.pts,
-            rankFrame: activeFrame ? activeFrame.id : ''
+            rankId: info.cur.id, rankPts: info.pts, rankFrame: activeFrame ? activeFrame.id : '', rankText: activeTx ? activeTx.id : ''
           }, { merge: true }).catch(function(){});
         }
       }
     }catch(e){}
+  };
+
+  window._zayloSetAdj = function(key, val){
+    const a = loadAdj();
+    a[key] = Number(val);
+    saveAdj(a);
+    const lbl = document.getElementById('zAdjVal_' + key);
+    if (lbl) lbl.textContent = key === 'z' ? (a.z + '%') : (a.x === 0 && key === 'x' ? '0px' : (a[key] + 'px'));
+    const info = window.zayloGetRankInfo();
+    const af = getActiveFrameObj(info);
+    // Live update hero preview & everywhere!
+    const hp = document.querySelector('#zayloRankHero .z-rk-frame-ov');
+    if (hp && af){
+      const pct = framePct(af, a) + '%';
+      hp.style.width = pct; hp.style.height = pct;
+      hp.style.setProperty('--zfx', a.x + 'px');
+      hp.style.setProperty('--zfy', a.y + 'px');
+    }
+    window.zayloApplyFramesEverywhere(af);
+  };
+  window._zayloResetAdj = function(){
+    saveAdj({ z:100, x:0, y:0 });
+    window.zayloSyncRankUI();
+    window.openZayloRankModal();
   };
 
   window._zayloSelectRankFrame = function(frameId){
@@ -16205,6 +16411,7 @@ setTimeout(function(){
     if (!modal) return;
     const info = window.zayloGetRankInfo();
     const activeFrame = getActiveFrameObj(info);
+    const adj = loadAdj();
     const dp = (typeof myAvatarUrl === 'function') ? myAvatarUrl() : '';
 
     const hero = document.getElementById('zayloRankHero');
@@ -16215,9 +16422,9 @@ setTimeout(function(){
       const actLeft = activeFrame ? fmtLeft(getRankTimeLeftMs(activeFrame.unlock, info.unlocks)) : '';
       hero.innerHTML =
         '<div class="z-rk-hero-card">' +
-          '<div class="z-rk-fprev" style="width:74px;height:74px;flex-shrink:0">' +
-            '<img class="dp" src="' + dp + '" style="width:50px;height:50px" alt="">' +
-            makeFrameHtml(activeFrame, '148%') +
+          '<div class="z-rk-fprev" style="width:62px;height:62px;flex-shrink:0">' +
+            '<img class="dp" src="' + dp + '" alt="">' +
+            makeFrameHtml(activeFrame, adj) +
           '</div>' +
           '<div style="flex:1;min-width:0">' +
             '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">' +
@@ -16228,6 +16435,15 @@ setTimeout(function(){
             '<div class="z-rk-bar"><i style="width:' + info.pct + '%"></i></div>' +
             '<div style="font-size:10.5px;color:#94A3B8;margin-top:4px">' + (activeFrame ? ('Active: ' + activeFrame.name + ' · ⏱ ' + actLeft) : 'Gold (3,500 Charm) par pehla 3-day frame unlock hoga!') + '</div>' +
           '</div>' +
+        '</div>' +
+        '<div class="z-rk-adj-box">' +
+          '<div style="display:flex;align-items:center;justify-content:space-between">' +
+            '<span style="font-size:11.5px;font-weight:800;color:#E2E8F0">🎯 Frame Fit Adjust (Size / Position)</span>' +
+            '<button onclick="window._zayloResetAdj()" style="font-size:10px;font-weight:800;padding:3px 8px;border-radius:99px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;cursor:pointer">↺ Reset</button>' +
+          '</div>' +
+          '<div class="z-rk-adj-row"><span class="lbl">Size</span><input type="range" min="85" max="135" value="' + adj.z + '" oninput="window._zayloSetAdj(\'z\',this.value)"><span class="val" id="zAdjVal_z">' + adj.z + '%</span></div>' +
+          '<div class="z-rk-adj-row"><span class="lbl">Left/Right</span><input type="range" min="-18" max="18" value="' + adj.x + '" oninput="window._zayloSetAdj(\'x\',this.value)"><span class="val" id="zAdjVal_x">' + adj.x + 'px</span></div>' +
+          '<div class="z-rk-adj-row"><span class="lbl">Up/Down</span><input type="range" min="-18" max="18" value="' + adj.y + '" oninput="window._zayloSetAdj(\'y\',this.value)"><span class="val" id="zAdjVal_y">' + adj.y + 'px</span></div>' +
         '</div>';
     }
 
@@ -16236,8 +16452,7 @@ setTimeout(function(){
       ladder.innerHTML = RANKS.map(function(r, i){
         const isCur = i === info.idx;
         const isUnl = i <= info.idx;
-        const cls = 'z-rk-tier' + (isCur ? ' current' : (isUnl ? ' unlocked' : ''));
-        return '<div class="' + cls + '">' +
+        return '<div class="z-rk-tier' + (isCur ? ' current' : (isUnl ? ' unlocked' : '')) + '">' +
           '<div style="font-size:22px;line-height:1">' + r.ic + '</div>' +
           '<div style="min-width:0">' +
             '<div style="font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + r.name + '</div>' +
@@ -16263,7 +16478,7 @@ setTimeout(function(){
         return '<div class="z-rk-fcard' + (isAct ? ' active' : '') + ((!unlocked || expired) ? ' locked' : '') + '" onclick="' + ((unlocked && !expired) ? "window._zayloSelectRankFrame('" + fr.id + "')" : "if(typeof toast==='function')toast('" + (expired ? '⌛ Yeh frame expire ho gaya hai!' : ('🔒 ' + (reqRank ? reqRank.ic + ' ' + reqRank.name : '') + ' (' + fr.days + ' days) par unlock hoga!')) + "')") + '">' +
           '<div class="z-rk-fprev">' +
             '<img class="dp" src="' + dp + '" alt="">' +
-            '<img class="z-rk-frame-ov ' + (fr.blend === 'normal' ? 'blend-normal' : 'blend-screen') + '" style="width:142%;height:142%" src="' + fr.img + '" alt="">' +
+            '<img class="z-rk-frame-ov' + (fr.anim ? ' z-fr-anim' : '') + '" style="width:' + fr.scale + '%;height:' + fr.scale + '%" src="' + fr.img + '" alt="">' +
           '</div>' +
           '<div style="font-size:11px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + fr.name + '</div>' +
           '<div style="font-size:9.5px;color:' + subColor + ';font-weight:700">' + subText + '</div>' +
@@ -16271,10 +16486,30 @@ setTimeout(function(){
       }).join('');
     }
 
+    const txGrid = document.getElementById('zayloRankTexts');
+    if (txGrid){
+      const actTx = getActiveTextFx(info);
+      const myNm = (typeof state !== 'undefined' && state && state.name) ? String(state.name) : 'SURAJ';
+      txGrid.innerHTML = TEXT_FX.map(function(tx){
+        const reqRank = RANKS.find(function(r){ return r.id === tx.unlock; });
+        const unlocked = info.idx >= rankIndex(tx.unlock);
+        const leftMs = unlocked ? getRankTimeLeftMs(tx.unlock, info.unlocks) : 0;
+        const expired = unlocked && leftMs <= 0;
+        const isAct = unlocked && !expired && (actTx && actTx.id === tx.id);
+        const subText = !unlocked
+          ? ('🔒 ' + (reqRank ? reqRank.name : '') + ' (' + tx.days + 'd)')
+          : (expired ? '⌛ Expired' : (isAct ? ('✓ ' + fmtLeft(leftMs)) : ('⏱ ' + fmtLeft(leftMs))));
+        const subColor = !unlocked ? '#94A3B8' : (expired ? '#F87171' : (isAct ? '#4ADE80' : '#FDE047'));
+        return '<div class="z-tx-card' + (isAct ? ' active' : '') + ((!unlocked || expired) ? ' locked' : '') + '" onclick="' + ((unlocked && !expired) ? "window._zayloSelectTextFx('" + tx.id + "')" : "if(typeof toast==='function')toast('" + (expired ? '⌛ Yeh text effect expire ho gaya hai!' : ('🔒 ' + (reqRank ? reqRank.ic + ' ' + reqRank.name : '') + ' (' + tx.days + ' days) par unlock hoga!')) + "')") + '">' +
+          '<div class="z-tx-sample z-tx-fx ' + tx.cls + '">' + myNm.replace(/</g,'&lt;') + '</div>' +
+          '<div style="font-size:10.5px;font-weight:800;color:#E2E8F0">' + tx.name + '</div>' +
+          '<div style="font-size:9.5px;color:' + subColor + ';font-weight:700">' + subText + '</div>' +
+        '</div>';
+      }).join('');
+    }
     modal.classList.add('open');
   };
 
-  // Hook renderMe so rank pill & frame stay updated automatically
   const _origRenderMe = window.renderMe;
   if (typeof _origRenderMe === 'function'){
     window.renderMe = function(){
@@ -16284,7 +16519,6 @@ setTimeout(function(){
     };
   }
 
-  // Upgrade V42 flying entry to show glowing cyan wings video (zentry-wings.mp4) behind the banner!
   const _origVipFly = window.zayloTriggerVipFlyEntry;
   if (typeof _origVipFly === 'function'){
     window.zayloTriggerVipFlyEntry = function(opts){
@@ -16307,9 +16541,8 @@ setTimeout(function(){
     };
   }
 
-  // Keep frames visible across screen switches (rooms, games, chats)
-  setTimeout(window.zayloSyncRankUI, 700);
-  setInterval(window.zayloSyncRankUI, 2000);
+  setTimeout(window.zayloSyncRankUI, 650);
+  setInterval(window.zayloSyncRankUI, 1800);
 })();
 </script>
 
