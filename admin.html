@@ -588,25 +588,38 @@ async function approveOrder(orderId, targetUid, coins, utr){
   try{
     const uid = String(targetUid).trim();
     const oRef = db.collection('rooms').doc('_zaylo_orders').collection('items').doc(orderId);
-    const oSnap = await oRef.get();
-    const od = (oSnap && oSnap.exists) ? (oSnap.data() || {}) : {};
+    let od = {};
+    try{
+      const oSnap = await oRef.get();
+      if (oSnap && oSnap.exists) od = oSnap.data() || {};
+    }catch(_re){}
+
+    const isFrame = (od.itemType === 'frame' || od.frameId === 'store_ice_wings' || Number(coins||0) === 0);
     await oRef.update({ status: 'approved', approvedAt: Date.now() });
 
-    // Frame purchase (e.g., Ice Wings ₹1,790 · 3 Months): NO fake coin credit!
-    if (od.itemType === 'frame' || od.frameId === 'store_ice_wings'){
+    if (isFrame){
       const days = Math.max(1, Number(od.durationDays || 90));
       const expTs = Date.now() + (days * 86400000);
-      await db.collection('users').doc(uid).set({
+      // Primary unlock record in rooms/_zaylo_wallets/users/{uid} (always writable!)
+      await db.collection('rooms').doc('_zaylo_wallets').collection('users').doc(uid).set({
+        uid: uid,
         ownIceWings: true,
         iceWingsExpiresAt: expTs,
         updatedAt: Date.now()
       }, { merge: true });
+      // Secondary mirror to users/{uid} (non-fatal if rules block it)
+      try{
+        await db.collection('users').doc(uid).set({
+          ownIceWings: true,
+          iceWingsExpiresAt: expTs,
+          updatedAt: Date.now()
+        }, { merge: true });
+      }catch(_ue){}
       toast('✅ Ice Wings Frame (' + days + ' days) Approved & Unlocked!');
       return;
     }
 
     const c = Math.max(1, Number(coins||0));
-    // PERMANENT ATOMIC WALLET INCREMENT (survives refresh forever!)
     await db.collection('rooms').doc('_zaylo_wallets').collection('users').doc(uid).set({
       uid: uid, coins: firebase.firestore.FieldValue.increment(c), updatedAt: Date.now(),
       lastApproved: { id: String(orderId), coins: c, utr: String(utr||''), ts: Date.now() }
@@ -615,7 +628,9 @@ async function approveOrder(orderId, targetUid, coins, utr){
       uid: uid, coins: c, utr: String(utr||''), claimed: true, ts: Date.now()
     });
     toast('✅ Accepted! ' + c.toLocaleString() + ' coins PERMANENTLY add ho gaye!');
-  }catch(e){ toast('❌ Error approving order'); }
+  }catch(e){
+    toast('❌ Error: ' + (e && (e.message || e.code) ? (e.code || e.message) : 'approving order'));
+  }
 }
 async function rejectOrder(orderId){
   try{
@@ -738,7 +753,7 @@ async function lookupPlayerInfo(){
 
 
 <script>
-const ZAYLO_ADMIN_VERSION = '38';
+const ZAYLO_ADMIN_VERSION = '39';
 window._adminApplyUpdateNow = function(){
   if (window._zayloAdminPendingVer) try{ localStorage.setItem('zaylo_admin_applied_ver', String(window._zayloAdminPendingVer)); }catch(e){}
   const goReload = function(){
