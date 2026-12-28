@@ -2346,7 +2346,7 @@ html,body{overscroll-behavior-y:auto;overflow-y:auto;touch-action:pan-y;}
       <button class="iconbtn lite" onclick="openModal('visitorsModal')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 19.5c.9-3.4 3.7-5.3 7-5.3s6.1 1.9 7 5.3"/></svg></button>
     </div>
-    <div class="row" style="position:relative;z-index:2;gap:14px;margin-top:10px">
+    <div class="row z-me-hero-row" style="position:relative;z-index:2;gap:14px;margin-top:10px;align-items:flex-start">
       <div style="position:relative">
         <img class="avatar lg" id="meAvatar" alt="avatar" style="cursor:pointer" onclick="document.getElementById('mePhotoInput').click()" title="Tap to pick photo from gallery">
         <input type="file" id="mePhotoInput" accept="image/*" style="display:none" onchange="uploadMyAvatar(this)">
@@ -12973,7 +12973,7 @@ setTimeout(_zayloStartBanWatch, 1800);
 /* ===================== END V23 ===================== */
 
 /* ===================== V24 PERMANENT CLOUD WALLET (COINS NEVER RESET ON REFRESH!) + UPDATE POPUP ===================== */
-const ZAYLO_APP_VERSION = '62';
+const ZAYLO_APP_VERSION = '63';
 let _zayloWalletUnsub = null;
 let _zayloWalletHydrated = false;
 let _zayloLastCloudCoins = null;
@@ -16483,13 +16483,17 @@ setTimeout(function(){
 
   function getActiveFrameObj(rankInfo){
     const ri = rankInfo || window.zayloGetRankInfo();
-    if (ri.idx < rankIndex('gold')) return null;
     let pref = 'auto';
     try{ pref = localStorage.getItem(getPrefKey()) || 'auto'; }catch(e){}
     if (pref === 'none') return null;
+    if (pref === 'store_ice_wings'){
+      const _iceOk = (typeof window.zayloIsIceWingsActive === 'function') ? window.zayloIsIceWingsActive() : false;
+      if (_iceOk) return frameById('store_ice_wings');
+    }
+    if (ri.idx < rankIndex('gold')) return null;
     if (pref !== 'auto'){
       const chosen = frameById(pref);
-      if (chosen && ri.idx >= rankIndex(chosen.unlock) && getRankTimeLeftMs(chosen.unlock, ri.unlocks) > 0){
+      if (chosen && chosen.id !== 'store_ice_wings' && ri.idx >= rankIndex(chosen.unlock) && getRankTimeLeftMs(chosen.unlock, ri.unlocks) > 0){
         return chosen;
       }
     }
@@ -16612,12 +16616,15 @@ setTimeout(function(){
       window.zayloApplyFramesEverywhere(activeFrame);
       const activeTb = getActiveTitleBadge();
       const meVipEl = document.getElementById('meVipBadge');
-      if (meVipEl && meVipEl.parentNode && meVipEl.parentNode.parentNode){
+      const _meAvEl = document.getElementById('meAvatar');
+      if (_meAvEl && _meAvEl.parentNode){
         let br = document.getElementById('meBadgeRow');
         if (!br){
           br = document.createElement('div');
           br.id = 'meBadgeRow';
-          meVipEl.parentNode.parentNode.appendChild(br);
+        }
+        if (br.parentNode !== _meAvEl.parentNode){
+          _meAvEl.parentNode.appendChild(br);
         }
         br.innerHTML = activeTb ? ('<span class="z-tbadge ' + activeTb.cls + '" style="cursor:pointer" onclick="openZayloRankModal()">' + activeTb.ic + ' ' + activeTb.name + '</span>') : '';
       }
@@ -16753,16 +16760,25 @@ setTimeout(function(){
     const fg = document.getElementById('zayloRankFrames');
     if (fg){
       fg.innerHTML = FRAMES.map(function(fr){
+        const _isIce = fr.id === 'store_ice_wings';
+        const _iceOk = _isIce && (typeof window.zayloIsIceWingsActive === 'function') && window.zayloIsIceWingsActive();
+        const _iceExp = _isIce && (typeof window.zayloGetIceWingsExp === 'function') ? window.zayloGetIceWingsExp() : 0;
+        const _icePend = _isIce && !_iceOk && (typeof window.zayloGetIcePendingUtr === 'function') && !!window.zayloGetIcePendingUtr();
         const reqRank = RANKS.find(function(r){ return r.id === fr.unlock; });
-        const unlocked = info.idx >= rankIndex(fr.unlock);
-        const leftMs = unlocked ? getRankTimeLeftMs(fr.unlock, info.unlocks) : 0;
-        const expired = unlocked && leftMs <= 0;
+        const unlocked = _isIce ? _iceOk : (info.idx >= rankIndex(fr.unlock));
+        const leftMs = _isIce ? (_iceOk ? Math.max(0, _iceExp - Date.now()) : 0) : (unlocked ? getRankTimeLeftMs(fr.unlock, info.unlocks) : 0);
+        const expired = !_isIce && unlocked && leftMs <= 0;
         const isAct = unlocked && !expired && (activeFrame && activeFrame.id === fr.id);
-        const subText = !unlocked
-          ? ('🔒 ' + (reqRank ? reqRank.name : '') + ' (' + fr.days + 'd)')
-          : (expired ? '⌛ Expired' : (isAct ? ('✓ ' + fmtLeft(leftMs)) : ('⏱ ' + fmtLeft(leftMs))));
-        const subColor = !unlocked ? '#94A3B8' : (expired ? '#F87171' : (isAct ? '#4ADE80' : '#7DD3FC'));
-        return '<div class="z-rk-fcard' + (isAct ? ' active' : '') + ((!unlocked || expired) ? ' locked' : '') + '" onclick="' + ((unlocked && !expired) ? "window._zayloSelectRankFrame('" + fr.id + "')" : "if(typeof toast==='function')toast('" + (expired ? '⌛ Yeh frame expire ho gaya hai!' : ('🔒 ' + (reqRank ? reqRank.ic + ' ' + reqRank.name : '') + ' (' + fr.days + ' days) par unlock hoga!')) + "')") + '">' +
+        const subText = _isIce
+          ? (_iceOk ? ((isAct ? '✓ ' : '⏱ ') + fmtLeft(leftMs)) : (_icePend ? '⏳ Pending Approval' : '₹1,790 · 3 Months'))
+          : (!unlocked ? ('🔒 ' + (reqRank ? reqRank.name : '') + ' (' + fr.days + 'd)') : (expired ? '⌛ Expired' : (isAct ? ('✓ ' + fmtLeft(leftMs)) : ('⏱ ' + fmtLeft(leftMs)))));
+        const subColor = _isIce
+          ? (_iceOk ? (isAct ? '#4ADE80' : '#7DD3FC') : (_icePend ? '#FDE047' : '#7DD3FC'))
+          : (!unlocked ? '#94A3B8' : (expired ? '#F87171' : (isAct ? '#4ADE80' : '#7DD3FC')));
+        const _cardClick = _isIce
+          ? (_iceOk ? "window._zayloSelectRankFrame('store_ice_wings')" : "if(typeof window.zayloBuyIceWingsFrame==='function')window.zayloBuyIceWingsFrame()")
+          : ((unlocked && !expired) ? "window._zayloSelectRankFrame('" + fr.id + "')" : "if(typeof toast==='function')toast('" + (expired ? '⌛ Yeh frame expire ho gaya hai!' : ('🔒 ' + (reqRank ? reqRank.ic + ' ' + reqRank.name : '') + ' (' + fr.days + ' days) par unlock hoga!')) + "')");
+        return '<div class="z-rk-fcard' + (isAct ? ' active' : '') + ((!_isIce && (!unlocked || expired)) ? ' locked' : '') + '" onclick="' + _cardClick + '">' +
           '<div class="z-rk-fprev">' +
             '<img class="dp" src="' + dp + '" alt="">' +
             '<img class="z-rk-frame-ov' + (fr.anim ? ' z-fr-anim' : '') + '" style="width:' + fr.scale + '%;height:' + fr.scale + '%" src="' + fr.img + '" alt="">' +
@@ -16862,13 +16878,22 @@ setTimeout(function(){
     const myNm = (typeof state !== 'undefined' && state && state.name) ? String(state.name) : 'SURAJ';
 
     const fCards = FRAMES.map(function(fr){
+      const _isIce = fr.id === 'store_ice_wings';
+      const _iceOk = _isIce && (typeof window.zayloIsIceWingsActive === 'function') && window.zayloIsIceWingsActive();
+      const _iceExp = _isIce && (typeof window.zayloGetIceWingsExp === 'function') ? window.zayloGetIceWingsExp() : 0;
+      const _icePend = _isIce && !_iceOk && (typeof window.zayloGetIcePendingUtr === 'function') && !!window.zayloGetIcePendingUtr();
       const req = RANKS.find(function(r){ return r.id === fr.unlock; });
-      const unl = info.idx >= rankIndex(fr.unlock);
-      const leftMs = unl ? getRankTimeLeftMs(fr.unlock, info.unlocks) : 0;
-      const exp = unl && leftMs <= 0;
+      const unl = _isIce ? _iceOk : (info.idx >= rankIndex(fr.unlock));
+      const leftMs = _isIce ? (_iceOk ? Math.max(0, _iceExp - Date.now()) : 0) : (unl ? getRankTimeLeftMs(fr.unlock, info.unlocks) : 0);
+      const exp = !_isIce && unl && leftMs <= 0;
       const act = unl && !exp && af && af.id === fr.id;
-      const sub = !unl ? ('🔒 ' + (req ? req.name : '') + ' · ' + fr.days + 'd') : (exp ? '⌛ Expired' : (act ? ('✓ ' + fmtLeft(leftMs)) : ('⏱ ' + fmtLeft(leftMs))));
-      return '<div class="zshop-ft-card' + (act ? ' active' : '') + ((!unl || exp) ? ' locked' : '') + '" onclick="' + ((unl && !exp) ? "window._zayloSelectRankFrame('" + fr.id + "');if(typeof renderZayloShop==='function')renderZayloShop();" : "if(typeof toast==='function')toast('🔒 " + (req ? req.ic + ' ' + req.name : '') + " rank par unlock hoga!')") + '">' +
+      const sub = _isIce
+        ? (_iceOk ? ((act ? '✓ ' : '⏱ ') + fmtLeft(leftMs)) : (_icePend ? '⏳ Pending Approval' : '₹1,790 · 3 Months'))
+        : (!unl ? ('🔒 ' + (req ? req.name : '') + ' · ' + fr.days + 'd') : (exp ? '⌛ Expired' : (act ? ('✓ ' + fmtLeft(leftMs)) : ('⏱ ' + fmtLeft(leftMs)))));
+      const _shClick = _isIce
+        ? (_iceOk ? "window._zayloSelectRankFrame('store_ice_wings');if(typeof renderZayloShop==='function')renderZayloShop();" : "if(typeof window.zayloBuyIceWingsFrame==='function')window.zayloBuyIceWingsFrame()")
+        : ((unl && !exp) ? "window._zayloSelectRankFrame('" + fr.id + "');if(typeof renderZayloShop==='function')renderZayloShop();" : "if(typeof toast==='function')toast('🔒 " + (req ? req.ic + ' ' + req.name : '') + " rank par unlock hoga!')");
+      return '<div class="zshop-ft-card' + (act ? ' active' : '') + ((!_isIce && (!unl || exp)) ? ' locked' : '') + '" onclick="' + _shClick + '">' +
         '<div class="z-rk-fprev" style="width:50px;height:50px;margin:0 auto 5px">' +
           '<img class="dp" src="' + dp + '" alt="">' +
           '<img class="z-rk-frame-ov' + (fr.anim ? ' z-fr-anim' : '') + '" style="width:' + fr.scale + '%;height:' + fr.scale + '%" src="' + fr.img + '" alt="">' +
@@ -18453,6 +18478,12 @@ body.z-bomb-shaking{animation:zBombScreenShake .48s ease}
     const exp = getIceExp();
     return exp > Date.now();
   }
+  function getIcePendingUtr(){
+    try{ return localStorage.getItem('zaylo_ice_pending_utr_' + uidStr()) || ''; }catch(e){ return ''; }
+  }
+  window.zayloIsIceWingsActive = isIceActive;
+  window.zayloGetIceWingsExp = getIceExp;
+  window.zayloGetIcePendingUtr = getIcePendingUtr;
   function grantIce90Days(customExp){
     const exp = Number(customExp || (Date.now() + 90 * 86400000));
     try{
@@ -18584,7 +18615,10 @@ body.z-bomb-shaking{animation:zBombScreenShake .48s ease}
         const d = snap.data() || {};
         if (d.ownIceWings && d.iceWingsExpiresAt && Number(d.iceWingsExpiresAt) > Date.now()){
           grantIce90Days(Number(d.iceWingsExpiresAt));
+          try{ localStorage.removeItem('zaylo_ice_pending_utr_' + myUid); }catch(e){}
           patchIceWingsCards();
+          if (typeof window.zayloRefreshRankDecor === 'function') window.zayloRefreshRankDecor();
+          if (typeof window.zayloRenderShopFramesText === 'function') window.zayloRenderShopFramesText();
         }
       }, function(){});
     }catch(e){}
@@ -18596,5 +18630,189 @@ body.z-bomb-shaking{animation:zBombScreenShake .48s ease}
   setTimeout(function(){ patchIceWingsCards(); watchIceOrderApproval(); }, 400);
 })();
 </script>
+
+<!-- ===== ZAYLO V63: Profile Exact Alignment + Conqueror Lion Room Entry ===== -->
+<style>
+/* Exact Profile Alignment on #meScreen */
+#meScreen .z-me-hero-row > div:first-child{
+  display:flex !important;flex-direction:column !important;align-items:center !important;
+  flex-shrink:0 !important;width:96px !important;min-width:96px !important;
+}
+#meScreen .z-me-hero-row > div:first-child .iconbtn[title="Change photo"]{
+  top:52px !important;bottom:auto !important;right:4px !important;
+}
+#meScreen #meBadgeRow{
+  display:flex !important;justify-content:center !important;align-items:center !important;
+  width:100% !important;margin-top:8px !important;position:relative;z-index:6;
+}
+#meScreen #meBadgeRow .z-tbadge{
+  font-size:10px !important;padding:3px 9px !important;max-width:110px !important;
+  white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important;
+}
+#meScreen .z-me-hero-row > div:nth-child(2){
+  display:flex !important;flex-direction:column !important;justify-content:center !important;
+  padding-top:4px !important;min-width:0 !important;flex:1 !important;gap:2px !important;
+}
+#meScreen #meRankPill{
+  margin-top:2px !important;align-self:flex-start !important;
+}
+
+/* Conqueror Red-Lightning Lion Room Entry Animation (zero black BG via mix-blend-mode: screen) */
+#zConqEntryOverlay{
+  position:fixed;inset:0;z-index:999998;display:none;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 50% 45%, rgba(127,29,29,.42), rgba(0,0,0,.86) 72%);
+  overflow:hidden;cursor:pointer;animation:zCqFadeIn .28s ease-out;
+}
+#zConqEntryOverlay.show{display:flex}
+#zConqEntryVideo{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  mix-blend-mode:screen;pointer-events:none;z-index:1;
+}
+#zConqHeroCard{
+  position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;gap:12px;
+  opacity:0;transform:scale(.55);pointer-events:none;
+  transition:opacity .45s cubic-bezier(.16,1,.3,1), transform .5s cubic-bezier(.16,1,.3,1);
+}
+#zConqHeroCard.reveal{opacity:1;transform:scale(1)}
+.z-cq-dp-wrap{
+  position:relative;width:128px;height:128px;display:flex;align-items:center;justify-content:center;
+  filter:drop-shadow(0 0 28px rgba(239,68,68,.85));
+}
+.z-cq-dp-wrap img.cq-dp{
+  width:96px;height:96px;border-radius:50%;object-fit:cover;
+  border:3px solid #FACC15;box-shadow:0 0 24px rgba(239,68,68,.75);
+}
+.z-cq-dp-wrap img.cq-frame{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  pointer-events:none;z-index:2;
+}
+.z-cq-name{
+  font-family:'Fredoka',sans-serif;font-size:24px;font-weight:700;color:#fff;
+  text-shadow:0 0 18px rgba(239,68,68,.95), 0 2px 6px rgba(0,0,0,.9);
+  letter-spacing:.5px;
+}
+.z-cq-banner{
+  padding:5px 16px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:.8px;
+  color:#FEF08A;text-transform:uppercase;
+  background:linear-gradient(90deg,rgba(153,27,27,.92),rgba(220,38,38,.92),rgba(153,27,27,.92));
+  border:1.5px solid #FACC15;
+  box-shadow:0 0 20px rgba(239,68,68,.75), inset 0 1px 0 rgba(255,255,255,.35);
+}
+@keyframes zCqFadeIn{from{opacity:0}to{opacity:1}}
+</style>
+
+<div id="zConqEntryOverlay" onclick="this.classList.remove('show');var v=document.getElementById('zConqEntryVideo');if(v){v.pause();v.currentTime=0;}">
+  <video id="zConqEntryVideo" src="zentry-conqueror-lion.mp4" playsinline muted preload="auto"></video>
+  <div id="zConqHeroCard">
+    <div class="z-cq-dp-wrap">
+      <img class="cq-dp" id="zConqDpImg" src="" alt="">
+      <img class="cq-frame" id="zConqFrameImg" src="" alt="" style="display:none;width:142%;height:142%">
+    </div>
+    <div class="z-cq-name" id="zConqNameTxt">Conqueror</div>
+    <div class="z-cq-banner" id="zConqRoomTxt">👑 CONQUEROR ENTERED!</div>
+  </div>
+</div>
+
+<script>
+(function(){
+  let _cqTimer1 = null, _cqTimer2 = null, _cqLastKey = '';
+
+  function isUserConqueror(){
+    try{
+      if (typeof window.zayloGetRankInfo === 'function'){
+        const ri = window.zayloGetRankInfo();
+        if (ri && ri.cur && ri.cur.id === 'conqueror') return true;
+      }
+      const ch = Number((window.state && window.state.charm) || (typeof state !== 'undefined' && state.charm) || 0);
+      return ch >= 10000000;
+    }catch(e){ return false; }
+  }
+
+  window.zayloTriggerConquerorEntry = function(roomLabel){
+    if (!isUserConqueror()) return;
+    const nowBucket = String(roomLabel || 'Room') + '_' + Math.floor(Date.now() / 4000);
+    if (_cqLastKey === nowBucket) return;
+    _cqLastKey = nowBucket;
+
+    const ov = document.getElementById('zConqEntryOverlay');
+    const vid = document.getElementById('zConqEntryVideo');
+    const card = document.getElementById('zConqHeroCard');
+    const dpEl = document.getElementById('zConqDpImg');
+    const frEl = document.getElementById('zConqFrameImg');
+    const nmEl = document.getElementById('zConqNameTxt');
+    const rmEl = document.getElementById('zConqRoomTxt');
+    if (!ov || !vid || !card) return;
+
+    // Populate user's REAL DP + active equipped Frame + Name
+    const dpUrl = (typeof myAvatarUrl === 'function') ? myAvatarUrl() : (document.getElementById('meAvatar') ? document.getElementById('meAvatar').src : '');
+    if (dpEl) dpEl.src = dpUrl || '';
+
+    const activeFr = (typeof window.zayloGetActiveFrameObj === 'function') ? window.zayloGetActiveFrameObj() : null;
+    // Fallback: grab active frame overlay from #meAvatar parent if helper unavailable
+    let frSrc = activeFr && activeFr.img ? activeFr.img : '';
+    let frScale = activeFr && activeFr.scale ? activeFr.scale : 142;
+    if (!frSrc){
+      const meFr = document.querySelector('#meScreen .z-me-hero-row .z-rk-frame-ov');
+      if (meFr && meFr.src){ frSrc = meFr.getAttribute('src') || meFr.src; frScale = 142; }
+    }
+    if (frEl){
+      if (frSrc){
+        frEl.src = frSrc;
+        frEl.style.width = frScale + '%';
+        frEl.style.height = frScale + '%';
+        frEl.style.display = 'block';
+      } else {
+        frEl.style.display = 'none';
+      }
+    }
+
+    const myName = String((window.state && window.state.name) || (typeof state !== 'undefined' && state.name) || 'Conqueror');
+    if (nmEl) nmEl.textContent = myName;
+    if (rmEl) rmEl.textContent = '👑 CONQUEROR ENTERED · ' + String(roomLabel || 'ROOM').toUpperCase();
+
+    clearTimeout(_cqTimer1); clearTimeout(_cqTimer2);
+    card.classList.remove('reveal');
+    ov.classList.add('show');
+
+    try{
+      vid.currentTime = 0;
+      const p = vid.play();
+      if (p && p.catch) p.catch(function(){});
+    }catch(e){}
+
+    // Reveal REAL DP + Frame + Name right as the red-lightning lion finishes sprinting (~1.95s)
+    _cqTimer1 = setTimeout(function(){ card.classList.add('reveal'); }, 1950);
+    // Cleanly fade out and stop video at ~4.4s
+    _cqTimer2 = setTimeout(function(){
+      ov.classList.remove('show');
+      card.classList.remove('reveal');
+      try{ vid.pause(); vid.currentTime = 0; }catch(e){}
+    }, 4400);
+  };
+
+  // Expose enterRoom hook (Voice Room)
+  const _origEnterRoom = window.enterRoom;
+  if (typeof _origEnterRoom === 'function'){
+    window.enterRoom = function(name, cat, isAdmin, roomId){
+      const r = _origEnterRoom.apply(this, arguments);
+      setTimeout(function(){ window.zayloTriggerConquerorEntry(name || 'Voice Room'); }, 180);
+      return r;
+    };
+  }
+
+  // Expose go('pkScreen') hook (PK Room)
+  const _origGo = window.go;
+  if (typeof _origGo === 'function'){
+    window.go = function(screenId){
+      const r = _origGo.apply(this, arguments);
+      if (screenId === 'pkScreen'){
+        setTimeout(function(){ window.zayloTriggerConquerorEntry('PK Room'); }, 180);
+      }
+      return r;
+    };
+  }
+})();
+</script>
+
 </body>
 </html>

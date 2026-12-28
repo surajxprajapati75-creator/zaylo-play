@@ -513,7 +513,7 @@ function startListeners(){
         '<div class="row"><b>' + esc(o.name||'Player') + ' <span style="color:var(--mut);font-weight:500">(ID: ' + esc(o.uid) + ')</span></b>' + badge + '</div>' +
         '<div style="font-size:12.5px;margin:5px 0">₹<b>' + Number(o.amountInr||0) + '</b> → <b style="color:var(--gold)">' + Number(o.coins||0).toLocaleString() + ' 🪙</b> · <span style="color:var(--mut)">' + fmtDate(o.ts) + '</span></div>' +
         '<div class="row"><div>UTR: <code>' + esc(o.utr) + '</code></div><button class="btn sm" onclick="navigator.clipboard.writeText(\'' + esc(o.utr) + '\');toast(\'UTR copied!\')">Copy</button></div>' +
-        (isPend ? '<div class="row" style="margin-top:9px"><button class="btn grn sm" style="flex:1" onclick="approveOrder(\'' + o._id + '\',\'' + esc(o.uid) + '\',' + Number(o.coins||0) + ',\'' + esc(o.utr) + '\')">✅ Accept &amp; Send Coins</button><button class="btn red sm" onclick="rejectOrder(\'' + o._id + '\')">✕ Reject</button></div>' : '') +
+        (isPend ? '<div class="row" style="margin-top:9px"><button class="btn grn sm" style="flex:1" onclick="approveOrder(\'' + o._id + '\',\'' + esc(o.uid) + '\',' + Number(o.coins||0) + ',\'' + esc(o.utr) + '\')">' + ((o.itemType==='frame'||o.frameId==='store_ice_wings') ? '✅ Approve Frame (3 Mo)' : '✅ Accept &amp; Send Coins') + '</button><button class="btn red sm" onclick="rejectOrder(\'' + o._id + '\')">✕ Reject</button></div>' : '') +
       '</div>';
     }).join('');
   }, () => {});
@@ -587,25 +587,30 @@ function startListeners(){
 async function approveOrder(orderId, targetUid, coins, utr){
   try{
     const uid = String(targetUid).trim();
+    const oRef = db.collection('rooms').doc('_zaylo_orders').collection('items').doc(orderId);
+    const oSnap = await oRef.get();
+    const od = (oSnap && oSnap.exists) ? (oSnap.data() || {}) : {};
+    await oRef.update({ status: 'approved', approvedAt: Date.now() });
+
+    // Frame purchase (e.g., Ice Wings ₹1,790 · 3 Months): NO fake coin credit!
+    if (od.itemType === 'frame' || od.frameId === 'store_ice_wings'){
+      const days = Math.max(1, Number(od.durationDays || 90));
+      const expTs = Date.now() + (days * 86400000);
+      await db.collection('users').doc(uid).set({
+        ownIceWings: true,
+        iceWingsExpiresAt: expTs,
+        updatedAt: Date.now()
+      }, { merge: true });
+      toast('✅ Ice Wings Frame (' + days + ' days) Approved & Unlocked!');
+      return;
+    }
+
     const c = Math.max(1, Number(coins||0));
-    await db.collection('rooms').doc('_zaylo_orders').collection('items').doc(orderId).update({
-      status: 'approved', approvedAt: Date.now()
-    });
     // PERMANENT ATOMIC WALLET INCREMENT (survives refresh forever!)
     await db.collection('rooms').doc('_zaylo_wallets').collection('users').doc(uid).set({
       uid: uid, coins: firebase.firestore.FieldValue.increment(c), updatedAt: Date.now(),
       lastApproved: { id: String(orderId), coins: c, utr: String(utr||''), ts: Date.now() }
     }, { merge: true });
-    // Also send celebration notification flag
-    // If this is a 3-Month Ice Wings Frame order, grant ownIceWings + 90d expiry directly!
-    try{
-      const oSnap = await db.collection('rooms').doc('_zaylo_orders').collection('items').doc(orderId).get();
-      const od = oSnap && oSnap.exists ? (oSnap.data() || {}) : {};
-      if (od.itemType === 'frame' || od.frameId === 'store_ice_wings'){
-        const exp90 = Date.now() + (Number(od.durationDays || 90) * 86400000);
-        await db.collection('users').doc(uid).set({ ownIceWings: true, iceWingsExpiresAt: exp90 }, { merge: true });
-      }
-    }catch(_fe){}
     await db.collection('rooms').doc('_zaylo_credits').collection('items').doc('ord_' + orderId).set({
       uid: uid, coins: c, utr: String(utr||''), claimed: true, ts: Date.now()
     });
@@ -733,7 +738,7 @@ async function lookupPlayerInfo(){
 
 
 <script>
-const ZAYLO_ADMIN_VERSION = '37';
+const ZAYLO_ADMIN_VERSION = '38';
 window._adminApplyUpdateNow = function(){
   if (window._zayloAdminPendingVer) try{ localStorage.setItem('zaylo_admin_applied_ver', String(window._zayloAdminPendingVer)); }catch(e){}
   const goReload = function(){
