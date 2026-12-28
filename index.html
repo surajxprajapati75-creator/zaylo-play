@@ -5957,7 +5957,13 @@ function chatPush(who, text, sys){
 function renderChat(){
   try{
     const log = $('#chatLog'); if (!log) return;
-    log.innerHTML = chatMessages.map(function(m){
+    log.innerHTML = chatMessages.filter(function(m){
+      if (!m) return false;
+      if (m.type === 'vip_entry') return false;
+      const _tx = String(m.text || '') + ' ' + String(m.who || '');
+      if (/rinky\s*devi|entered the room/i.test(_tx)) return false;
+      return true;
+    }).map(function(m){
       const label = m.me ? 'You' : m.who;
       const skinCls = (m.me && state.activeSkin) ? (' skin-' + state.activeSkin) : '';
       const _vi = m.me ? getVipInfo().cur : null; const vipTag = (_vi ? (' <span class="vip-title-pill vt-' + _vi.tier + '" style="font-size:8px;padding:1px 5px">' + _vi.ic + ' Lv.' + _vi.lv + '</span>') : '') + ((m.me && state.activeTitle) ? (' <span class="pro-title-pill">' + state.activeTitle + '</span>') : '');
@@ -12972,7 +12978,7 @@ setTimeout(_zayloStartBanWatch, 1800);
 /* ===================== END V23 ===================== */
 
 /* ===================== V24 PERMANENT CLOUD WALLET (COINS NEVER RESET ON REFRESH!) + UPDATE POPUP ===================== */
-const ZAYLO_APP_VERSION = '65';
+const ZAYLO_APP_VERSION = '66';
 let _zayloWalletUnsub = null;
 let _zayloWalletHydrated = false;
 let _zayloLastCloudCoins = null;
@@ -15723,12 +15729,7 @@ setTimeout(function(){
         id: myU + '_' + Math.floor(ts / 5000),
         uid: myU, name: myNm, photoURL: myDp, vipLv: lv, roomLabel: roomLabel
       });
-      if (typeof fbDb !== 'undefined' && fbDb && rid){
-        fbDb.collection('rooms').doc(rid).collection('messages').add({
-          type: 'vip_entry', uid: myU, name: myNm, photoURL: myDp,
-          vipLv: lv, roomLabel: roomLabel, text: '👑 VIP ' + lv + ' ' + myNm + ' entered the room!', ts: ts
-        }).catch(function(){});
-      }
+      /* v66: vip_entry Firestore broadcast permanently disabled */
     }catch(e){}
   }
 
@@ -15743,7 +15744,7 @@ setTimeout(function(){
         snap.docChanges().forEach(function(chg){
           if (chg.type !== 'added') return;
           const d = chg.doc.data() || {};
-          if (d.type === 'vip_entry' && Number(d.ts || 0) >= joinTs){
+          if (false && d.type === 'vip_entry' && Number(d.ts || 0) >= joinTs){
             window.zayloTriggerVipEntry({
               id: chg.doc.id, uid: d.uid, name: d.name,
               photoURL: d.photoURL, vipLv: d.vipLv || 1, roomLabel: d.roomLabel || roomLabel
@@ -16305,8 +16306,7 @@ setTimeout(function(){
     { id:'rank_grandmaster', name:'LV60 Unicorn',  unlock:'grandmaster', days:7,  scale:140, img:'zrank-grandmaster.webp', anim:true  },
     { id:'bonus_shield',     name:'Royal Shield',  unlock:'elite_crown', days:13, scale:136, img:'zframe-shield.webp',     anim:false },
     { id:'rank_conqueror',   name:'Ruby Dragon',   unlock:'conqueror',   days:30, scale:134, img:'zrank-conqueror.webp',   anim:true  },
-    { id:'bonus_gothic_ruby',  name:'Gothic Ruby',  unlock:'heroic',  days:15, scale:138, img:'zframe-gothic-ruby.webp',  anim:false },
-    { id:'store_ice_wings',    name:'Ice Wings ₹1790', unlock:'bronze', days:90,  scale:134, img:'zframe-ice-wings.webp', anim:true, storePrice:1790, video:'zframe-ice-wings.mp4' }
+    { id:'bonus_gothic_ruby',  name:'Gothic Ruby',  unlock:'heroic',  days:15, scale:138, img:'zframe-gothic-ruby.webp',  anim:false }
   ];
 
   const TEXT_FX = [
@@ -16484,7 +16484,7 @@ setTimeout(function(){
     let pref = 'auto';
     try{ pref = localStorage.getItem(getPrefKey()) || 'auto'; }catch(e){}
     if (pref === 'none') return null;
-    if (pref === 'store_ice_wings'){
+    if (pref === 'store_ice_wings'){ pref = 'auto'; } if (false){
       const _iceOk = (typeof window.zayloIsIceWingsActive === 'function') ? window.zayloIsIceWingsActive() : false;
       if (_iceOk) return frameById('store_ice_wings');
     }
@@ -18706,6 +18706,227 @@ img[src*="zframe-ice-wings"]{
 }
 </style>
 
+
+
+<!-- ===== ZAYLO V66: Winter Wonderland 9:16 Home Screen + Snow Caps + Wind + Clean Rooms ===== -->
+<style>
+/* Permanently hide removed Ice Wings ₹1790 store card & modal */
+#zStoreIceCard, #zIceWingsModal, [onclick*="zayloBuyIceWingsFrame"], [data-ice-card="1"]{
+  display:none !important;
+}
+
+/* Home Screen 9:16 Starry Snowy Pine Forest Backdrop (6th image) */
+#homeScreen{
+  position:relative !important;
+  background:#061326 url('zhome-winter-sky-9x16.webp') center bottom / cover no-repeat fixed !important;
+  overflow-x:hidden !important;
+}
+#homeScreen .band{
+  background:transparent !important;
+  position:relative !important;z-index:2 !important;
+}
+#homeScreen .band .bandbg{
+  opacity:0 !important;display:none !important;
+}
+#homeScreen .sheet{
+  background:transparent !important;
+  box-shadow:none !important;
+  border-top:none !important;
+  position:relative !important;z-index:2 !important;
+}
+#homeScreen .sec-title{
+  color:#F0F9FF !important;
+  text-shadow:0 2px 10px rgba(0,0,0,.8), 0 0 14px rgba(125,211,252,.65) !important;
+}
+#homeScreen .sec-title + .muted, #homeScreen .muted{
+  color:rgba(224,242,254,.9) !important;
+  text-shadow:0 1px 6px rgba(0,0,0,.75) !important;
+}
+#homeScreen #homeName{
+  color:#FFFFFF !important;
+  text-shadow:0 1px 8px rgba(0,0,0,.75), 0 0 12px rgba(56,189,248,.65) !important;
+}
+
+/* 5th Image: Glowing Blue Flowers & Fairy String Lights Overlay (mix-blend-mode: screen) */
+@keyframes zHomeLightsGlow{
+  0%,100%{opacity:.82;filter:brightness(1.06) drop-shadow(0 0 10px rgba(147,197,253,.55));}
+  50%{opacity:1;filter:brightness(1.28) drop-shadow(0 0 22px rgba(186,230,253,.95));}
+}
+#zHomeFlowersGlow{
+  position:fixed;inset:0;width:100%;height:100%;
+  background:url('zhome-flowers-9x16.webp') center / cover no-repeat;
+  mix-blend-mode:screen;
+  pointer-events:none;
+  z-index:1;
+  animation:zHomeLightsGlow 3.2s ease-in-out infinite;
+  opacity:.88;
+}
+body:not([data-screen="homeScreen"]) #zHomeFlowersGlow,
+body:not([data-screen="homeScreen"]) #zHomeSnowFx{
+  display:none !important;
+}
+
+/* Heavy Winter Snow Canvas (wind + snowflakes + icy sparkles over ALL game cards!) */
+#zHomeSnowFx{
+  position:fixed;inset:0;width:100%;height:100%;
+  pointer-events:none;z-index:3;
+}
+
+/* Heavy Thick Snow Caps, Frost Glass Borders & Ice Shimmer on ALL Home Screen Game Cards */
+#homeScreen .sheet .winter-banner,
+#homeScreen .sheet .banner,
+#homeScreen .sheet .gcard,
+#homeScreen .sheet .gamecard,
+#homeScreen .sheet .g-tile,
+#homeScreen .sheet button.card,
+#homeScreen .sheet > div > button,
+#homeScreen .band .card.pulse{
+  position:relative !important;
+  overflow:visible !important;
+  border:1.5px solid rgba(224,242,254,.72) !important;
+  box-shadow:
+    0 8px 22px rgba(2,12,27,.48),
+    0 0 14px rgba(125,211,252,.38),
+    inset 0 2px 0 rgba(255,255,255,.85),
+    inset 0 0 18px rgba(186,230,253,.22) !important;
+}
+/* Thick fluffy white snow cap piled along the top of every game card! */
+#homeScreen .sheet .winter-banner::before,
+#homeScreen .sheet .banner::before,
+#homeScreen .sheet .gcard::before,
+#homeScreen .sheet .gamecard::before,
+#homeScreen .sheet .g-tile::before{
+  content:'';
+  position:absolute;
+  top:-6px;left:6px;right:6px;height:14px;
+  pointer-events:none;z-index:5;
+  background:
+    radial-gradient(ellipse 22% 90% at 14% 65%, #ffffff 0%, #e0f2fe 72%, transparent 100%),
+    radial-gradient(ellipse 26% 100% at 42% 60%, #ffffff 0%, #f0f9ff 74%, transparent 100%),
+    radial-gradient(ellipse 24% 88% at 70% 66%, #ffffff 0%, #e0f2fe 70%, transparent 100%),
+    radial-gradient(ellipse 18% 82% at 91% 68%, #ffffff 0%, #dbeafe 72%, transparent 100%);
+  filter:drop-shadow(0 2px 4px rgba(56,189,248,.45));
+  border-radius:999px;
+}
+/* Soft icy drift & frosty icicle glint at bottom of cards */
+#homeScreen .sheet .banner::after,
+#homeScreen .sheet .gcard::after,
+#homeScreen .sheet .gamecard::after,
+#homeScreen .sheet .g-tile::after{
+  content:'❄️';
+  position:absolute;
+  top:-9px;right:10px;font-size:12px;
+  pointer-events:none;z-index:6;
+  filter:drop-shadow(0 0 6px rgba(255,255,255,.95));
+}
+/* Frosted glass translucent Ranking / Tasks / Friends pills */
+#homeScreen .band .card.pulse{
+  background:rgba(15,35,68,.58) !important;
+  backdrop-filter:blur(10px) !important;
+  -webkit-backdrop-filter:blur(10px) !important;
+  color:#F0F9FF !important;
+}
+#homeScreen .band .card.pulse .caps{
+  color:#E0F2FE !important;
+}
+</style>
+
+<div id="zHomeFlowersGlow" aria-hidden="true"></div>
+<canvas id="zHomeSnowFx" aria-hidden="true"></canvas>
+
+<script>
+(function(){
+  // Sync body[data-screen] cleanly without MutationObserver
+  function syncActiveScreenAttr(){
+    try{
+      const act = document.querySelector('.screen.active');
+      const id = act ? act.id : 'homeScreen';
+      document.body.setAttribute('data-screen', id);
+    }catch(e){}
+  }
+  const _v66OrigGo = window.go;
+  if (typeof _v66OrigGo === 'function'){
+    window.go = function(screenId){
+      const r = _v66OrigGo.apply(this, arguments);
+      setTimeout(syncActiveScreenAttr, 20);
+      return r;
+    };
+  }
+  syncActiveScreenAttr();
+  setInterval(syncActiveScreenAttr, 1200);
+
+  // Also apply snow caps to dynamic grid game cards inside #homeScreen .sheet
+  function dressHomeSnowCards(){
+    try{
+      document.querySelectorAll('#homeScreen .sheet button, #homeScreen .sheet .card').forEach(function(el){
+        if (el.closest('.sec-title')) return;
+        const r = el.getBoundingClientRect();
+        if (r.width >= 90 && r.height >= 48) el.classList.add('g-tile');
+      });
+    }catch(e){}
+  }
+  setTimeout(dressHomeSnowCards, 500);
+  setTimeout(dressHomeSnowCards, 1800);
+
+  // Heavy Winter Snow + Wind + Ice Sparkles Canvas on Home Screen
+  const cv = document.getElementById('zHomeSnowFx');
+  if (!cv) return;
+  const ctx = cv.getContext('2d');
+  let W = 0, H = 0;
+  function resize(){
+    W = cv.width = window.innerWidth;
+    H = cv.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize, { passive:true });
+
+  const COUNT = 78;
+  const flakes = [];
+  for (let i = 0; i < COUNT; i++){
+    flakes.push({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      r: Math.random() * 3.2 + 0.9,
+      vy: Math.random() * 1.45 + 0.55,
+      vx: Math.random() * 1.1 + 0.35,   // diagonal winter wind drift
+      a: Math.random() * 0.65 + 0.3,
+      wob: Math.random() * Math.PI * 2,
+      sparkle: Math.random() < 0.16
+    });
+  }
+
+  let t = 0;
+  function tick(){
+    if (document.body.getAttribute('data-screen') !== 'homeScreen'){
+      ctx.clearRect(0, 0, W, H);
+      requestAnimationFrame(tick);
+      return;
+    }
+    t += 0.015;
+    const windGust = Math.sin(t * 0.9) * 0.9 + 0.85;
+    ctx.clearRect(0, 0, W, H);
+    for (let i = 0; i < flakes.length; i++){
+      const f = flakes[i];
+      f.wob += 0.03;
+      f.x += f.vx * windGust + Math.sin(f.wob) * 0.35;
+      f.y += f.vy;
+      if (f.y > H + 10){ f.y = -8; f.x = Math.random() * W; }
+      if (f.x > W + 10){ f.x = -8; f.y = Math.random() * H; }
+      ctx.save();
+      ctx.globalAlpha = f.sparkle ? (f.a * (0.65 + 0.35 * Math.sin(t * 6 + f.wob))) : f.a;
+      ctx.fillStyle = f.sparkle ? '#BAE6FD' : '#FFFFFF';
+      ctx.shadowColor = f.sparkle ? '#7DD3FC' : '#E0F2FE';
+      ctx.shadowBlur = f.sparkle ? 10 : 5;
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
 
 </body>
 </html>
