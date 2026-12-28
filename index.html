@@ -5489,46 +5489,6 @@ const GIFTS = [
   { n:'Leon and Lion', p:34000, em:'👑', cat:'package' },
   { n:'Zaylo Stars', p:39999, em:'🌠', cat:'package' },
   { n:'Zaylo Universe', p:44999, em:'🌌', cat:'package' },
-  { n:'Rose', p:5, em:'🌹', cat:'package' },
-  { n:'Heart', p:10, em:'❤️', cat:'package' },
-  { n:'Lovely Egg', p:15, em:'🍳', cat:'package' },
-  { n:'Tiramisu', p:20, em:'🍰', cat:'package' },
-  { n:'Bubble Tea', p:25, em:'🧋', cat:'package' },
-  { n:'Yellow Duck', p:30, em:'🦆', cat:'package' },
-  { n:'Love U', p:50, em:'💋', cat:'package' },
-  { n:'Zaylo Star', p:99, em:'⭐', cat:'package' },
-  { n:'Sweet Candy', p:10, em:'🍬', cat:'package' },
-  { n:'Lollipop', p:15, em:'🍭', cat:'package' },
-  { n:'Cupcake', p:22, em:'🧁', cat:'package' },
-  { n:'Donut', p:28, em:'🍩', cat:'package' },
-  { n:'Coffee Cup', p:35, em:'☕', cat:'package' },
-  { n:'Ice Cream', p:40, em:'🍦', cat:'package' },
-  { n:'Chocolate', p:48, em:'🍫', cat:'package' },
-  { n:'Strawberry', p:55, em:'🍓', cat:'package' },
-  { n:'Cherry Love', p:65, em:'🍒', cat:'package' },
-  { n:'Peach Blush', p:70, em:'🍑', cat:'package' },
-  { n:'Butterfly', p:85, em:'🦋', cat:'package' },
-  { n:'Tulip Bouquet', p:110, em:'🌷', cat:'package' },
-  { n:'Sunflower', p:125, em:'🌻', cat:'package' },
-  { n:'Hibiscus', p:140, em:'🌺', cat:'package' },
-  { n:'Pink Ribbon', p:160, em:'🎀', cat:'package' },
-  { n:'Lucky Clover', p:180, em:'🍀', cat:'package' },
-  { n:'Cute Bunny', p:200, em:'🐰', cat:'package' },
-  { n:'Kitty Paw', p:220, em:'🐾', cat:'package' },
-  { n:'Panda Hug', p:250, em:'🐼', cat:'package' },
-  { n:'Koala Kiss', p:280, em:'🐨', cat:'package' },
-  { n:'Flamingo', p:320, em:'🦩', cat:'package' },
-  { n:'Unicorn Charm', p:399, em:'🦄', cat:'package' },
-  { n:'Magic Wand', p:450, em:'🪄', cat:'package' },
-  { n:'Party Popper', p:520, em:'🎉', cat:'package' },
-  { n:'Balloon Pack', p:600, em:'🎈', cat:'package' },
-  { n:'Music Note', p:680, em:'🎵', cat:'package' },
-  { n:'Starlight Jar', p:750, em:'🫙', cat:'package' },
-  { n:'Pearl Bracelet', p:880, em:'📿', cat:'package' },
-  { n:'Silver Pendant', p:990, em:'🥈', cat:'package' },
-  { n:'Glow Ring', p:1200, em:'💫', cat:'package' },
-  { n:'Rainbow Heart', p:1500, em:'🌈', cat:'package' },
-  { n:'Golden Rose', p:2500, em:'🥀', cat:'package' },
   { n:'Kiss Mark', p:10, em:'😘', cat:'gift' },
   { n:'Wink Star', p:18, em:'😉', cat:'gift' },
   { n:'Soft Teddy', p:45, em:'🧸', cat:'gift' },
@@ -5835,6 +5795,7 @@ function sendGift(){
     }
     addCoins(-totalCost); state.vipPts = (state.vipPts || 0) + totalCost;
     const charmGain = (typeof window.zayloCalcGiftCharm==='function'?window.zayloCalcGiftCharm(totalCost):Math.max(1,Math.round(totalCost*0.05)));
+    if ((totalCost >= 10000 || g.p >= 10000) && typeof window.zayloTriggerBombGift === 'function'){ window.zayloTriggerBombGift(g, totalCost, state.name || 'You', rc.name || 'Friend', qty); }
     if (rc.key === 'me'){ state.charm += charmGain; save(); rc.charm = state.charm; }
     else {
       const p = playerByKey(rc.key);
@@ -13012,7 +12973,7 @@ setTimeout(_zayloStartBanWatch, 1800);
 /* ===================== END V23 ===================== */
 
 /* ===================== V24 PERMANENT CLOUD WALLET (COINS NEVER RESET ON REFRESH!) + UPDATE POPUP ===================== */
-const ZAYLO_APP_VERSION = '57';
+const ZAYLO_APP_VERSION = '60';
 let _zayloWalletUnsub = null;
 let _zayloWalletHydrated = false;
 let _zayloLastCloudCoins = null;
@@ -16344,7 +16305,10 @@ setTimeout(function(){
     { id:'bonus_crimson',    name:'Crimson Orb',   unlock:'master',      days:7,  scale:136, img:'zframe-crimson.webp',    anim:false },
     { id:'rank_grandmaster', name:'LV60 Unicorn',  unlock:'grandmaster', days:7,  scale:140, img:'zrank-grandmaster.webp', anim:true  },
     { id:'bonus_shield',     name:'Royal Shield',  unlock:'elite_crown', days:13, scale:136, img:'zframe-shield.webp',     anim:false },
-    { id:'rank_conqueror',   name:'Ruby Dragon',   unlock:'conqueror',   days:30, scale:134, img:'zrank-conqueror.webp',   anim:true  }
+    { id:'rank_conqueror',   name:'Ruby Dragon',   unlock:'conqueror',   days:30, scale:134, img:'zrank-conqueror.webp',   anim:true  },
+    { id:'bonus_blue_phoenix', name:'Blue Phoenix', unlock:'diamond', days:15, scale:142, img:'zframe-blue-phoenix.webp', anim:false },
+    { id:'bonus_gothic_ruby',  name:'Gothic Ruby',  unlock:'heroic',  days:15, scale:138, img:'zframe-gothic-ruby.webp',  anim:false },
+    { id:'store_ice_wings',    name:'Ice Wings ₹1790', unlock:'bronze', days:365, scale:150, img:'zframe-ice-wings.webp', anim:true, storePrice:1790, video:'zframe-ice-wings.mp4' }
   ];
 
   const TEXT_FX = [
@@ -17348,7 +17312,13 @@ setTimeout(function(){
     { id:'shadow',        name:'Shadow Devil',  src:'ztheme-shadow.webp' },
     { id:'diamond_tiger', name:'Diamond Tiger', src:'ztheme-diamond-tiger.webp' },
     { id:'glam_tiger',    name:'Glam Tiger',    src:'ztheme-glam-tiger.webp' },
-    { id:'cards',         name:'Ace Cards',     src:'ztheme-cards.webp' }
+    { id:'cards',         name:'Ace Cards',     src:'ztheme-cards.webp' },
+    { id:'patience_swan', name:'Patience Swans', src:'ztheme-patience-swan.webp' },
+    { id:'blue_swan',     name:'Blue Swans',     src:'ztheme-blue-swan.webp' },
+    { id:'sea_cats',      name:'Sea Cats',       src:'ztheme-sea-cats.webp' },
+    { id:'mist_bmw',      name:'Mist BMW',       src:'ztheme-mist-bmw.webp' },
+    { id:'pink_bmw',      name:'Pink BMW',       src:'ztheme-pink-bmw.webp' },
+    { id:'magenta_sea',   name:'Magenta Sea',    src:'ztheme-magenta-sea.webp' }
   ];
   const THEME_MAP = {};
   Z_ROOM_THEMES.forEach(function(t){ THEME_MAP[t.id] = t; });
@@ -17965,6 +17935,376 @@ setTimeout(function(){
       }
     }catch(e){}
   }, 450);
+})();
+</script>
+
+<!-- ═══ ZAYLO PLAY V58: BOMB EXPLOSION POPUP FOR 10,000+ GIFTS ═══ -->
+<style id="zayloV58Styles">
+@keyframes zBombFlash{
+  0%{opacity:0;transform:scale(.2)}
+  18%{opacity:1;transform:scale(1.5)}
+  100%{opacity:0;transform:scale(2.6)}
+}
+@keyframes zBombWave{
+  0%{transform:translate(-50%,-50%) scale(.1);opacity:1;border-width:12px}
+  100%{transform:translate(-50%,-50%) scale(2.8);opacity:0;border-width:1px}
+}
+@keyframes zBombBurstPop{
+  0%{transform:scale(.08) rotate(-18deg);opacity:0}
+  38%{transform:scale(1.22) rotate(5deg);opacity:1}
+  58%{transform:scale(.94) rotate(-2deg);opacity:1}
+  78%{transform:scale(1.06) rotate(1deg);opacity:1}
+  100%{transform:scale(1) rotate(0deg);opacity:1}
+}
+@keyframes zBombEmPulse{
+  0%,100%{transform:scale(1);filter:drop-shadow(0 0 24px rgba(250,204,21,.95)) drop-shadow(0 0 48px rgba(244,63,94,.75))}
+  50%{transform:scale(1.16);filter:drop-shadow(0 0 38px rgba(255,255,255,1)) drop-shadow(0 0 64px rgba(250,204,21,.95))}
+}
+@keyframes zBombParticle{
+  0%{transform:translate(-50%,-50%) scale(1.2);opacity:1}
+  100%{transform:translate(calc(-50% + var(--bx)), calc(-50% + var(--by))) scale(.15) rotate(var(--br));opacity:0}
+}
+@keyframes zBombScreenShake{
+  0%,100%{transform:translate(0,0)}
+  12%{transform:translate(-9px,7px)}
+  24%{transform:translate(9px,-6px)}
+  36%{transform:translate(-7px,-8px)}
+  48%{transform:translate(7px,6px)}
+  60%{transform:translate(-4px,4px)}
+  75%{transform:translate(4px,-3px)}
+}
+@keyframes zBombGlowSpin{
+  0%{transform:translate(-50%,-50%) rotate(0deg)}
+  100%{transform:translate(-50%,-50%) rotate(360deg)}
+}
+body.z-bomb-shaking{animation:zBombScreenShake .48s ease}
+
+#zayloBombOverlay{
+  position:fixed;
+  inset:0;
+  z-index:100005;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  background:radial-gradient(circle at center,rgba(245,158,11,.55) 0%,rgba(190,18,60,.45) 38%,rgba(2,6,23,.92) 78%);
+  backdrop-filter:blur(6px);
+  -webkit-backdrop-filter:blur(6px);
+}
+#zayloBombOverlay.on{display:flex}
+.zb-flash{
+  position:absolute;inset:0;
+  background:radial-gradient(circle at center,#FFFFFF 0%,#FEF08A 28%,rgba(249,115,22,.6) 55%,transparent 75%);
+  animation:zBombFlash .72s ease-out forwards;
+  pointer-events:none;
+}
+.zb-wave{
+  position:absolute;left:50%;top:50%;
+  width:240px;height:240px;border-radius:999px;
+  border:8px solid #FDE047;
+  box-shadow:0 0 36px #F59E0B,inset 0 0 28px #FB7185;
+  animation:zBombWave .95s cubic-bezier(.16,1,.3,1) forwards;
+  pointer-events:none;
+}
+.zb-wave.w2{border-color:#FB7185;animation-delay:.14s;animation-duration:1.1s}
+.zb-rays{
+  position:absolute;left:50%;top:50%;
+  width:520px;height:520px;border-radius:999px;
+  background:conic-gradient(from 0deg,rgba(250,204,21,.42) 0deg 14deg,transparent 14deg 36deg,rgba(244,63,94,.38) 36deg 50deg,transparent 50deg 72deg,rgba(56,189,248,.38) 72deg 86deg,transparent 86deg 108deg,rgba(250,204,21,.42) 108deg 122deg,transparent 122deg 144deg,rgba(192,132,252,.4) 144deg 158deg,transparent 158deg 180deg,rgba(250,204,21,.42) 180deg 194deg,transparent 194deg 216deg,rgba(244,63,94,.38) 216deg 230deg,transparent 230deg 252deg,rgba(56,189,248,.38) 252deg 266deg,transparent 266deg 288deg,rgba(250,204,21,.42) 288deg 302deg,transparent 302deg 324deg,rgba(192,132,252,.4) 324deg 338deg,transparent 338deg 360deg);
+  filter:blur(2px);
+  animation:zBombGlowSpin 8s linear infinite;
+  pointer-events:none;
+}
+.zb-particle{
+  position:absolute;left:50%;top:50%;
+  font-size:22px;line-height:1;
+  pointer-events:none;
+  animation:zBombParticle 1.25s cubic-bezier(.12,.85,.25,1) forwards;
+}
+.zb-card{
+  position:relative;z-index:5;
+  width:min(88vw,340px);
+  padding:24px 20px 20px;
+  border-radius:26px;
+  text-align:center;
+  background:linear-gradient(160deg,rgba(24,24,48,.96),rgba(88,28,135,.92) 52%,rgba(136,19,55,.94));
+  border:2.5px solid #FDE047;
+  box-shadow:0 0 42px rgba(250,204,21,.75),0 0 90px rgba(244,63,94,.55),inset 0 2px 0 rgba(255,255,255,.45);
+  animation:zBombBurstPop .58s cubic-bezier(.22,1.35,.36,1) forwards;
+}
+.zb-tag{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:4px 12px;border-radius:999px;
+  font-size:10.5px;font-weight:900;letter-spacing:.1em;
+  color:#0F172A;background:linear-gradient(90deg,#FDE047,#F59E0B,#FB923C);
+  box-shadow:0 0 14px rgba(250,204,21,.85);
+  margin-bottom:10px;
+}
+.zb-emoji{
+  font-size:84px;line-height:1.05;margin:4px 0 8px;
+  animation:zBombEmPulse 1.15s ease-in-out infinite;
+}
+.zb-name{
+  font-family:'Fredoka',sans-serif;
+  font-size:26px;font-weight:800;line-height:1.15;
+  background:linear-gradient(90deg,#FFFFFF,#FEF08A,#FDA4AF,#FDE047);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 2px 8px rgba(0,0,0,.65));
+}
+.zb-coins{
+  display:inline-flex;align-items:center;gap:6px;
+  margin-top:10px;padding:6px 16px;border-radius:999px;
+  background:rgba(2,6,23,.72);
+  border:1.5px solid rgba(250,204,21,.72);
+  color:#FDE047;font-size:15px;font-weight:900;
+}
+.zb-route{
+  margin-top:10px;font-size:12.5px;font-weight:700;color:#F8FAFC;
+  text-shadow:0 1px 4px rgba(0,0,0,.75);
+}
+.zb-tap{margin-top:12px;font-size:10px;color:#CBD5E1;opacity:.8}
+</style>
+
+<div id="zayloBombOverlay" onclick="this.classList.remove('on')"></div>
+
+<script id="zayloV58Script">
+(function(){
+  'use strict';
+  let _zbTimer = null;
+
+  function fmtNum(n){
+    try{ return Number(n || 0).toLocaleString('en-IN'); }catch(e){ return String(n || 0); }
+  }
+
+  window.zayloTriggerBombGift = function(gift, totalCoins, senderName, receiverName, qty){
+    const ov = document.getElementById('zayloBombOverlay');
+    if (!ov) return;
+    if (_zbTimer){ clearTimeout(_zbTimer); _zbTimer = null; }
+
+    const em = (gift && gift.em) || '👑';
+    const nm = (gift && gift.n) || 'Royal Gift';
+    const q = Math.max(1, Number(qty || 1));
+    const coins = Number(totalCoins || (gift && gift.p) || 0);
+
+    // Trigger screen micro-shake
+    document.body.classList.remove('z-bomb-shaking');
+    void document.body.offsetWidth;
+    document.body.classList.add('z-bomb-shaking');
+    setTimeout(function(){ document.body.classList.remove('z-bomb-shaking'); }, 520);
+
+    // Generate 28 radial flying bomb particles
+    const glyphs = [em, '💥', '✨', '🔥', '⭐', '💎', '🎉', '💫'];
+    let particles = '';
+    for (let i = 0; i < 28; i++){
+      const angle = (Math.PI * 2 * i) / 28 + (Math.random() - 0.5) * 0.25;
+      const dist = 120 + Math.random() * 195;
+      const bx = Math.round(Math.cos(angle) * dist) + 'px';
+      const by = Math.round(Math.sin(angle) * dist) + 'px';
+      const br = Math.round((Math.random() - 0.5) * 520) + 'deg';
+      const g = glyphs[i % glyphs.length];
+      particles += '<span class="zb-particle" style="--bx:' + bx + ';--by:' + by + ';--br:' + br + ';animation-delay:' + (Math.random()*0.12).toFixed(2) + 's">' + g + '</span>';
+    }
+
+    ov.innerHTML =
+      '<div class="zb-flash"></div>' +
+      '<div class="zb-rays"></div>' +
+      '<div class="zb-wave"></div>' +
+      '<div class="zb-wave w2"></div>' +
+      particles +
+      '<div class="zb-card">' +
+        '<div class="zb-tag">💥 MEGA GIFT BOOM 💥</div>' +
+        '<div class="zb-emoji">' + em + '</div>' +
+        '<div class="zb-name">' + nm + (q > 1 ? ' ×' + q : '') + '</div>' +
+        '<div class="zb-coins">🪙 ' + fmtNum(coins) + ' Coins</div>' +
+        '<div class="zb-route">' + (senderName || 'Someone') + '  ➜  ' + (receiverName || 'Friend') + '</div>' +
+        '<div class="zb-tap">Tap anywhere to close</div>' +
+      '</div>';
+
+    ov.classList.add('on');
+    try{ if (typeof sfx !== 'undefined' && sfx.win) sfx.win(); }catch(e){}
+    _zbTimer = setTimeout(function(){ ov.classList.remove('on'); }, 3900);
+  };
+})();
+</script>
+
+<!-- ═══ ZAYLO PLAY V60: 6 NEW 9:16 THEMES + 2 RGBA FRAMES + ₹1,790 ANIMATED STORE FRAME ═══ -->
+<style id="zayloV60Styles">
+.z-store-ice-card{
+  margin:10px 0 14px;
+  padding:14px;
+  border-radius:18px;
+  background:linear-gradient(135deg,#0B1120,#0F294A 52%,#1E1B4B);
+  border:2px solid #38BDF8;
+  box-shadow:0 0 22px rgba(56,189,248,.38),inset 0 1px 0 rgba(255,255,255,.25);
+  color:#F8FAFC;
+  display:flex;
+  align-items:center;
+  gap:14px;
+}
+.z-store-ice-prev{
+  position:relative;
+  width:92px;
+  height:92px;
+  flex:none;
+  border-radius:16px;
+  background:#020617;
+  border:1.5px solid rgba(56,189,248,.55);
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.z-store-ice-prev video{
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  mix-blend-mode:screen;
+  pointer-events:none;
+}
+.z-ice-price-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  padding:3px 10px;
+  border-radius:999px;
+  background:linear-gradient(90deg,#F59E0B,#EF4444);
+  color:#fff;
+  font-size:11px;
+  font-weight:900;
+  margin-top:4px;
+}
+.z-ice-btn{
+  margin-top:8px;
+  padding:7px 14px;
+  border:none;
+  border-radius:999px;
+  background:linear-gradient(135deg,#0EA5E9,#2563EB);
+  color:#fff;
+  font-size:11.5px;
+  font-weight:800;
+  cursor:pointer;
+  box-shadow:0 4px 12px rgba(14,165,233,.45);
+}
+.z-ice-btn.owned{background:linear-gradient(135deg,#10B981,#059669)}
+.z-ice-btn.active{background:linear-gradient(135deg,#F59E0B,#D97706)}
+
+/* Live animated Ice Wings overlay (transparent black-BG via screen blend) */
+.z-ice-wings-vid-ov{
+  position:absolute;
+  left:50%;
+  top:50%;
+  width:155%;
+  height:155%;
+  transform:translate(-50%,-50%);
+  object-fit:contain;
+  mix-blend-mode:screen;
+  pointer-events:none;
+  z-index:6;
+}
+</style>
+
+<script id="zayloV60Script">
+(function(){
+  'use strict';
+
+  function iceOwnKey(){
+    const uid = String((window.state && window.state.uid) || (typeof state !== 'undefined' && state.uid) || 'me');
+    return 'zaylo_own_ice_wings_' + uid;
+  }
+  function isIceOwned(){
+    try{ return localStorage.getItem(iceOwnKey()) === '1' || localStorage.getItem('zaylo_own_ice_wings_global') === '1'; }catch(e){ return false; }
+  }
+  function setIceOwned(){
+    try{
+      localStorage.setItem(iceOwnKey(), '1');
+      localStorage.setItem('zaylo_own_ice_wings_global', '1');
+      if (typeof fbDb !== 'undefined' && fbDb){
+        const uid = String((window.state && window.state.uid) || (typeof state !== 'undefined' && state.uid) || '');
+        if (uid) fbDb.collection('users').doc(uid).set({ ownIceWings: true }, { merge: true }).catch(function(){});
+      }
+    }catch(e){}
+  }
+
+  window.zayloBuyIceWingsFrame = function(){
+    if (isIceOwned()){
+      try{
+        const uid = String((window.state && window.state.uid) || (typeof state !== 'undefined' && state.uid) || 'me');
+        localStorage.setItem('zaylo_rank_frame_pref_' + uid, 'store_ice_wings');
+        if (typeof window.zayloRefreshRankDecor === 'function') window.zayloRefreshRankDecor();
+        if (typeof toast === 'function') toast('❄️ Ice Wings Animated Frame equipped!');
+      }catch(e){}
+      renderIceStoreCard();
+      return;
+    }
+    // Check balance or trigger UPI / coins payment note cleanly
+    const msg = 'Ice Wings Animated Frame price: ₹1,790 (BG removed, live looping video!). Confirm purchase?';
+    if (confirm(msg)){
+      // Save purchase intent & open recharge/payment modal if available, else unlock after owner verification toast
+      if (typeof openModal === 'function' && document.getElementById('rechargeModal')){
+        openModal('rechargeModal');
+      }
+      if (typeof toast === 'function'){
+        toast('💎 Ice Wings Frame (₹1,790) — Admin verification / payment ke baad unlock ho jayega!');
+      }
+    }
+  };
+
+  function renderIceStoreCard(){
+    const body = document.getElementById('zshopBody');
+    if (!body) return;
+    const isFt = (typeof _zshopTab === 'undefined') || _zshopTab === 'frames_text';
+    const old = document.getElementById('zStoreIceCard');
+    if (!isFt){ if (old) old.remove(); return; }
+
+    const owned = isIceOwned();
+    let card = old;
+    if (!card){
+      card = document.createElement('div');
+      card.id = 'zStoreIceCard';
+      card.className = 'z-store-ice-card';
+      body.insertBefore(card, body.firstChild);
+    }
+    card.innerHTML =
+      '<div class="z-store-ice-prev">' +
+        '<video src="zframe-ice-wings.mp4" poster="zframe-ice-wings.webp" autoplay loop muted playsinline></video>' +
+      '</div>' +
+      '<div style="flex:1;min-width:0">' +
+        '<div style="font-size:10px;font-weight:800;color:#7DD3FC;letter-spacing:.06em">✨ STORE EXCLUSIVE · ANIMATED</div>' +
+        '<div style="font-family:Fredoka,sans-serif;font-size:17px;font-weight:700;color:#fff;margin-top:1px">Ice Wings Frame</div>' +
+        '<div style="font-size:10.5px;color:#CBD5E1;line-height:1.3;margin-top:2px">Live looping transparent glowing wings — Profile, Voice Room &amp; PK Room!</div>' +
+        '<div class="z-ice-price-pill">₹1,790</div><br>' +
+        '<button type="button" class="z-ice-btn' + (owned ? ' owned' : '') + '" onclick="window.zayloBuyIceWingsFrame()">' +
+          (owned ? '✅ Equip Animated Frame' : '🛒 Buy Frame · ₹1,790') +
+        '</button>' +
+      '</div>';
+  }
+
+  // Watch Shop body renders so our ₹1,790 animated store frame card stays pinned at top of Frames & Text tab
+  if (typeof window.zayloRenderShopFramesText === 'function' && !window.zayloRenderShopFramesText._zV60Wrapped){
+    const _origFT = window.zayloRenderShopFramesText;
+    window.zayloRenderShopFramesText = function(body){
+      const r = _origFT.apply(this, arguments);
+      setTimeout(renderIceStoreCard, 30);
+      return r;
+    };
+    window.zayloRenderShopFramesText._zV60Wrapped = true;
+  }
+
+  // Also ensure the card renders if user opens Shop directly
+  document.addEventListener('click', function(e){
+    if (e.target && e.target.closest && e.target.closest('[onclick*="zshop"], [onclick*="openShop"], .zshop-tab')){
+      setTimeout(renderIceStoreCard, 120);
+    }
+  });
+
+  // Expose helper so Admin / Owner can grant Ice Wings frame cleanly
+  window.zayloUnlockIceWingsNow = function(){
+    setIceOwned();
+    renderIceStoreCard();
+    if (typeof toast === 'function') toast('❄️ Ice Wings Animated Frame unlocked!');
+  };
+
+  setTimeout(renderIceStoreCard, 500);
 })();
 </script>
 </body>
