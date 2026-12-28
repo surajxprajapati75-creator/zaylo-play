@@ -12973,7 +12973,7 @@ setTimeout(_zayloStartBanWatch, 1800);
 /* ===================== END V23 ===================== */
 
 /* ===================== V24 PERMANENT CLOUD WALLET (COINS NEVER RESET ON REFRESH!) + UPDATE POPUP ===================== */
-const ZAYLO_APP_VERSION = '60';
+const ZAYLO_APP_VERSION = '61';
 let _zayloWalletUnsub = null;
 let _zayloWalletHydrated = false;
 let _zayloLastCloudCoins = null;
@@ -16308,7 +16308,7 @@ setTimeout(function(){
     { id:'rank_conqueror',   name:'Ruby Dragon',   unlock:'conqueror',   days:30, scale:134, img:'zrank-conqueror.webp',   anim:true  },
     { id:'bonus_blue_phoenix', name:'Blue Phoenix', unlock:'diamond', days:15, scale:142, img:'zframe-blue-phoenix.webp', anim:false },
     { id:'bonus_gothic_ruby',  name:'Gothic Ruby',  unlock:'heroic',  days:15, scale:138, img:'zframe-gothic-ruby.webp',  anim:false },
-    { id:'store_ice_wings',    name:'Ice Wings ₹1790', unlock:'bronze', days:365, scale:150, img:'zframe-ice-wings.webp', anim:true, storePrice:1790, video:'zframe-ice-wings.mp4' }
+    { id:'store_ice_wings',    name:'Ice Wings ₹1790', unlock:'bronze', days:90,  scale:150, img:'zframe-ice-wings.webp', anim:true, storePrice:1790, video:'zframe-ice-wings.mp4' }
   ];
 
   const TEXT_FX = [
@@ -18305,6 +18305,293 @@ body.z-bomb-shaking{animation:zBombScreenShake .48s ease}
   };
 
   setTimeout(renderIceStoreCard, 500);
+})();
+</script>
+
+<!-- ═══ ZAYLO PLAY V61: ADMIN ICE WINGS ORDER (3 MO) + FULL-SCREEN PROFILE SNOW + REMOVE VIP 10 ENTRY ═══ -->
+<style id="zayloV61Styles">
+/* --- Kill VIP 10 Flying Entry Stage Completely --- */
+#vipEntryStage, #zayloVipFlyStage, .z-fly-wings-vid{
+  display:none !important;
+  visibility:hidden !important;
+  opacity:0 !important;
+  pointer-events:none !important;
+}
+
+/* --- Full Top-to-Bottom Animated Profile Theme + Crisp Bright Readability --- */
+#meScreen.z-has-prof-theme,
+#meScreen.z-has-prof-theme > .sheet,
+#meScreen.z-has-prof-theme > .body,
+#meScreen.z-has-prof-theme > .pad,
+#meScreen.z-has-prof-theme .me-body,
+#meScreen.z-has-prof-theme .me-sheet,
+#meScreen.z-has-prof-theme .scroll,
+#meScreen.z-has-prof-theme .content{
+  background:transparent !important;
+}
+#meScreen.z-has-prof-theme .band{
+  background:transparent !important;
+}
+#meScreen.z-has-prof-theme .rowline,
+#meScreen.z-has-prof-theme .rowline *{
+  color:#F8FAFC !important;
+}
+#meScreen.z-has-prof-theme .rowline div[style*="color:var(--mut)"],
+#meScreen.z-has-prof-theme .rowline .mut,
+#meScreen.z-has-prof-theme .rowline small{
+  color:#CBD5E1 !important;
+}
+#meScreen.z-has-prof-theme .chev{
+  color:#94A3B8 !important;
+}
+#meScreen.z-has-prof-theme .list,
+#meScreen.z-has-prof-theme .card{
+  background:rgba(15,23,42,.48) !important;
+  backdrop-filter:blur(8px) !important;
+  -webkit-backdrop-filter:blur(8px) !important;
+  border:1px solid rgba(255,255,255,.22) !important;
+}
+#meScreen.z-has-prof-theme .qgrid > button,
+#meScreen.z-has-prof-theme .me-quick > button,
+#meScreen.z-has-prof-theme .tile{
+  background:rgba(15,23,42,.52) !important;
+  backdrop-filter:blur(8px) !important;
+  -webkit-backdrop-filter:blur(8px) !important;
+  border:1px solid rgba(255,255,255,.22) !important;
+  color:#F8FAFC !important;
+}
+#meScreen.z-has-prof-theme .xp-row,
+#meScreen.z-has-prof-theme .xp-txt,
+#meScreen.z-has-prof-theme [id*="meXp"],
+#meScreen.z-has-prof-theme [id*="MeXp"]{
+  color:#F8FAFC !important;
+  text-shadow:0 1px 4px rgba(0,0,0,.85) !important;
+}
+
+/* Fix Ice Wings card in Frames grid so it never looks disabled/expired before purchase */
+.z-rk-card[data-fid="store_ice_wings"],
+.z-rk-card.z-ice-override{
+  opacity:1 !important;
+  filter:none !important;
+  background:linear-gradient(145deg,#0B1120,#0F294A 65%,#1E1B4B) !important;
+  border:1.5px solid #38BDF8 !important;
+}
+.z-rk-card.z-ice-override .z-rk-timer{
+  color:#7DD3FC !important;
+  font-weight:800 !important;
+}
+
+/* Ice Wings ₹1,790 Checkout Modal */
+#zIceWingsModal .mbox{
+  background:linear-gradient(170deg,#0B1120,#0F294A 58%,#1E1B4B) !important;
+  color:#F8FAFC !important;
+  border:1.5px solid #38BDF8 !important;
+  box-shadow:0 0 36px rgba(56,189,248,.38) !important;
+}
+.z-iw-inp{
+  width:100%;
+  padding:11px 12px;
+  border-radius:12px;
+  border:1.5px solid rgba(56,189,248,.5);
+  background:rgba(2,6,23,.85);
+  color:#FEF08A;
+  font-size:14px;
+  font-weight:700;
+  letter-spacing:.06em;
+  outline:none;
+  margin-top:6px;
+}
+.z-iw-inp:focus{border-color:#FACC15}
+</style>
+
+<div class="modal" id="zIceWingsModal"><div class="mbox" style="padding:18px">
+  <div class="mhead">
+    <h3 style="color:#7DD3FC;margin:0">❄️ Ice Wings Frame · ₹1,790</h3>
+    <button class="mclose" onclick="closeModal('zIceWingsModal')">✕</button>
+  </div>
+  <div style="display:flex;align-items:center;gap:12px;margin:10px 0 12px">
+    <div style="width:76px;height:76px;border-radius:14px;background:#020617;border:1.5px solid rgba(56,189,248,.6);overflow:hidden;flex:none;display:flex;align-items:center;justify-content:center">
+      <video src="zframe-ice-wings.mp4" poster="zframe-ice-wings.webp" autoplay loop muted playsinline style="width:100%;height:100%;object-fit:contain;mix-blend-mode:screen"></video>
+    </div>
+    <div style="font-size:12px;line-height:1.4;color:#CBD5E1">
+      <div style="font-weight:800;font-size:14px;color:#fff">Animated Ice Wings</div>
+      <div>Price: <b style="color:#FDE047">₹1,790</b></div>
+      <div>Validity: <b style="color:#86EFAC">3 Months (90 Days)</b></div>
+      <div style="font-size:10.5px;color:#94A3B8">Approval ke baad auto-unlock ho jayega.</div>
+    </div>
+  </div>
+  <label style="font-size:11px;font-weight:700;color:#E2E8F0">12-Digit UTR / Transaction ID</label>
+  <input type="text" id="zIceUtrInput" class="z-iw-inp" maxlength="20" placeholder="Enter 12-digit UTR number" autocomplete="off">
+  <div id="zIceOrderMsg" style="font-size:11px;color:#FDE047;margin-top:6px;min-height:16px"></div>
+  <div style="display:flex;gap:8px;margin-top:12px">
+    <button type="button" class="btn sm white" style="flex:1" onclick="closeModal('zIceWingsModal')">Cancel</button>
+    <button type="button" class="btn sm" id="zIceSubmitBtn" style="flex:1.6;background:linear-gradient(135deg,#0EA5E9,#2563EB);color:#fff;font-weight:800" onclick="window.zayloSubmitIceWingsOrder()">Submit Request (₹1,790)</button>
+  </div>
+</div></div>
+
+<script id="zayloV61Script">
+(function(){
+  'use strict';
+
+  // 1. Completely disable VIP 10 Entry Animations
+  window.zayloTriggerVipEntry = function(){};
+  window.playVipEntryAnimation = function(){};
+  try{
+    const st = document.getElementById('vipEntryStage');
+    if (st){ st.classList.remove('on'); st.style.display = 'none'; }
+  }catch(e){}
+
+  // 2. Ice Wings Ownership (90 Days / 3 Months)
+  function uidStr(){
+    return String((window.state && window.state.uid) || (typeof state !== 'undefined' && state.uid) || 'me');
+  }
+  function getIceExp(){
+    try{ return Number(localStorage.getItem('zaylo_ice_exp_' + uidStr()) || localStorage.getItem('zaylo_ice_exp_global') || 0); }catch(e){ return 0; }
+  }
+  function isIceActive(){
+    const exp = getIceExp();
+    return exp > Date.now();
+  }
+  function grantIce90Days(customExp){
+    const exp = Number(customExp || (Date.now() + 90 * 86400000));
+    try{
+      localStorage.setItem('zaylo_own_ice_wings_' + uidStr(), '1');
+      localStorage.setItem('zaylo_own_ice_wings_global', '1');
+      localStorage.setItem('zaylo_ice_exp_' + uidStr(), String(exp));
+      localStorage.setItem('zaylo_ice_exp_global', String(exp));
+    }catch(e){}
+  }
+  function fmtLeft(exp){
+    const ms = Math.max(0, exp - Date.now());
+    const d = Math.floor(ms / 86400000);
+    const h = Math.floor((ms % 86400000) / 3600000);
+    return d + 'd ' + h + 'h left';
+  }
+
+  // Override Buy button to open real Admin-synced Order Modal
+  window.zayloBuyIceWingsFrame = function(){
+    if (isIceActive()){
+      try{
+        localStorage.setItem('zaylo_rank_frame_pref_' + uidStr(), 'store_ice_wings');
+        if (typeof window.zayloRefreshRankDecor === 'function') window.zayloRefreshRankDecor();
+        if (typeof toast === 'function') toast('❄️ Ice Wings Frame (3 Months) equipped!');
+      }catch(e){}
+      return;
+    }
+    const msg = document.getElementById('zIceOrderMsg');
+    if (msg) msg.textContent = '';
+    const inp = document.getElementById('zIceUtrInput');
+    if (inp) inp.value = '';
+    if (typeof openModal === 'function') openModal('zIceWingsModal');
+  };
+
+  window.zayloSubmitIceWingsOrder = function(){
+    const inp = document.getElementById('zIceUtrInput');
+    const msg = document.getElementById('zIceOrderMsg');
+    const btn = document.getElementById('zIceSubmitBtn');
+    const utr = String((inp && inp.value) || '').trim().replace(/\s+/g,'');
+    if (!/^[A-Za-z0-9]{10,20}$/.test(utr)){
+      if (msg) msg.textContent = '⚠️ Sahi 12-digit UTR / Transaction ID daalein!';
+      if (inp) inp.focus();
+      return;
+    }
+    if (typeof fbDb === 'undefined' || !fbDb){
+      if (msg) msg.textContent = '⚠️ Internet connection check karein.';
+      return;
+    }
+    const myUid = uidStr();
+    const myName = String((window.state && window.state.name) || (typeof state !== 'undefined' && state.name) || 'Player');
+    const upiTo = (typeof ZAYLO_UPI_ID !== 'undefined') ? ZAYLO_UPI_ID : '9354342059@fam';
+
+    if (btn){ btn.disabled = true; btn.textContent = 'Sending...'; }
+    const order = {
+      uid: myUid,
+      name: myName,
+      coins: 0,
+      rupees: 1790,
+      packLabel: 'Ice Wings Frame (3 Months)',
+      itemType: 'frame',
+      frameId: 'store_ice_wings',
+      durationDays: 90,
+      utr: utr,
+      upiTo: upiTo,
+      status: 'pending',
+      ts: Date.now()
+    };
+
+    fbDb.collection('rooms').doc('_zaylo_orders').collection('items').add(order).then(function(){
+      try{ localStorage.setItem('zaylo_ice_pending_utr_' + myUid, utr); }catch(e){}
+      if (msg) msg.textContent = '✅ Request Admin Panel me bhej di gayi hai!';
+      if (typeof toast === 'function') toast('✅ Ice Wings (₹1,790 · 3 Mo) request Admin Panel me aa gayi!');
+      setTimeout(function(){ if (typeof closeModal === 'function') closeModal('zIceWingsModal'); }, 900);
+    }).catch(function(err){
+      if (msg) msg.textContent = '❌ Error: ' + (err && err.message || 'Retry karein');
+    }).finally(function(){
+      if (btn){ btn.disabled = false; btn.textContent = 'Submit Request (₹1,790)'; }
+    });
+  };
+
+  // 3. Fix "Expired" text on Ice Wings card in Frames grid
+  function patchIceWingsCards(){
+    const active = isIceActive();
+    const exp = getIceExp();
+    const pendingUtr = (function(){ try{ return localStorage.getItem('zaylo_ice_pending_utr_' + uidStr()) || ''; }catch(e){ return ''; } })();
+
+    document.querySelectorAll('.z-rk-card, [onclick*="store_ice_wings"]').forEach(function(el){
+      const txt = el.textContent || '';
+      if (!/Ice Wings/i.test(txt)) return;
+      el.classList.add('z-ice-override');
+      el.style.opacity = '1';
+      el.style.filter = 'none';
+      // Replace any "Expired" span/div inside
+      el.querySelectorAll('*').forEach(function(ch){
+        if (ch.children.length === 0 && /Expired/i.test(ch.textContent || '')){
+          ch.textContent = active ? ('✓ ' + fmtLeft(exp)) : (pendingUtr ? '⏳ Pending Approval' : '₹1,790 · 3 Months');
+          ch.style.color = active ? '#86EFAC' : (pendingUtr ? '#FDE047' : '#7DD3FC');
+          ch.style.fontWeight = '800';
+        }
+      });
+      // Wire click directly to buy/equip modal
+      if (!el.dataset.zIwBound){
+        el.dataset.zIwBound = '1';
+        el.addEventListener('click', function(ev){
+          if (!active){
+            ev.stopPropagation();
+            ev.preventDefault();
+            window.zayloBuyIceWingsFrame();
+          }
+        }, true);
+      }
+    });
+
+    // Update top Store Exclusive card price label to include "3 Months"
+    const sc = document.getElementById('zStoreIceCard');
+    if (sc){
+      const pill = sc.querySelector('.z-ice-price-pill');
+      if (pill) pill.textContent = active ? ('✅ Active · ' + fmtLeft(exp)) : (pendingUtr ? '⏳ Pending Admin Approval' : '₹1,790 · 3 Months');
+    }
+  }
+
+  // 4. Listen for Admin approval of Ice Wings orders -> auto unlock 90 days!
+  function watchIceOrderApproval(){
+    try{
+      if (typeof fbDb === 'undefined' || !fbDb) return;
+      const myUid = uidStr();
+      if (!myUid || myUid === 'me') return;
+      fbDb.collection('users').doc(myUid).onSnapshot(function(snap){
+        if (!snap || !snap.exists) return;
+        const d = snap.data() || {};
+        if (d.ownIceWings && d.iceWingsExpiresAt && Number(d.iceWingsExpiresAt) > Date.now()){
+          grantIce90Days(Number(d.iceWingsExpiresAt));
+          patchIceWingsCards();
+        }
+      }, function(){});
+    }catch(e){}
+  }
+
+  const _iwMo = new MutationObserver(function(){ patchIceWingsCards(); });
+  if (document.body) _iwMo.observe(document.body, { childList: true, subtree: true });
+  setTimeout(function(){ patchIceWingsCards(); watchIceOrderApproval(); }, 400);
 })();
 </script>
 </body>

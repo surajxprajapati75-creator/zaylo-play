@@ -597,6 +597,15 @@ async function approveOrder(orderId, targetUid, coins, utr){
       lastApproved: { id: String(orderId), coins: c, utr: String(utr||''), ts: Date.now() }
     }, { merge: true });
     // Also send celebration notification flag
+    // If this is a 3-Month Ice Wings Frame order, grant ownIceWings + 90d expiry directly!
+    try{
+      const oSnap = await db.collection('rooms').doc('_zaylo_orders').collection('items').doc(orderId).get();
+      const od = oSnap && oSnap.exists ? (oSnap.data() || {}) : {};
+      if (od.itemType === 'frame' || od.frameId === 'store_ice_wings'){
+        const exp90 = Date.now() + (Number(od.durationDays || 90) * 86400000);
+        await db.collection('users').doc(uid).set({ ownIceWings: true, iceWingsExpiresAt: exp90 }, { merge: true });
+      }
+    }catch(_fe){}
     await db.collection('rooms').doc('_zaylo_credits').collection('items').doc('ord_' + orderId).set({
       uid: uid, coins: c, utr: String(utr||''), claimed: true, ts: Date.now()
     });
@@ -724,7 +733,7 @@ async function lookupPlayerInfo(){
 
 
 <script>
-const ZAYLO_ADMIN_VERSION = '36';
+const ZAYLO_ADMIN_VERSION = '37';
 window._adminApplyUpdateNow = function(){
   if (window._zayloAdminPendingVer) try{ localStorage.setItem('zaylo_admin_applied_ver', String(window._zayloAdminPendingVer)); }catch(e){}
   const goReload = function(){
