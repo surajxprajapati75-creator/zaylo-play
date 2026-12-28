@@ -12973,7 +12973,7 @@ setTimeout(_zayloStartBanWatch, 1800);
 /* ===================== END V23 ===================== */
 
 /* ===================== V24 PERMANENT CLOUD WALLET (COINS NEVER RESET ON REFRESH!) + UPDATE POPUP ===================== */
-const ZAYLO_APP_VERSION = '61';
+const ZAYLO_APP_VERSION = '62';
 let _zayloWalletUnsub = null;
 let _zayloWalletHydrated = false;
 let _zayloLastCloudCoins = null;
@@ -17652,8 +17652,9 @@ setTimeout(function(){
       }
     });
   }
-  const _mo = new MutationObserver(function(){ enhanceBadgeIcons(); });
-  if (document.body) _mo.observe(document.body, { childList: true, subtree: true });
+  let _zBadgeT = null;
+  function scheduleBadgeEnhance(){ if(_zBadgeT) return; _zBadgeT = setTimeout(function(){ _zBadgeT = null; enhanceBadgeIcons(); }, 250); }
+  document.addEventListener('click', function(){ scheduleBadgeEnhance(); }, { passive: true });
 
   // Initial pass
   setTimeout(function(){
@@ -18546,7 +18547,7 @@ body.z-bomb-shaking{animation:zBombScreenShake .48s ease}
       // Replace any "Expired" span/div inside
       el.querySelectorAll('*').forEach(function(ch){
         if (ch.children.length === 0 && /Expired/i.test(ch.textContent || '')){
-          ch.textContent = active ? ('✓ ' + fmtLeft(exp)) : (pendingUtr ? '⏳ Pending Approval' : '₹1,790 · 3 Months');
+          const _want = active ? ('✓ ' + fmtLeft(exp)) : (pendingUtr ? '⏳ Pending Approval' : '₹1,790 · 3 Months'); if (ch.textContent !== _want) ch.textContent = _want;
           ch.style.color = active ? '#86EFAC' : (pendingUtr ? '#FDE047' : '#7DD3FC');
           ch.style.fontWeight = '800';
         }
@@ -18589,8 +18590,9 @@ body.z-bomb-shaking{animation:zBombScreenShake .48s ease}
     }catch(e){}
   }
 
-  const _iwMo = new MutationObserver(function(){ patchIceWingsCards(); });
-  if (document.body) _iwMo.observe(document.body, { childList: true, subtree: true });
+  let _zIwT = null;
+  function scheduleIcePatch(){ if(_zIwT) return; _zIwT = setTimeout(function(){ _zIwT = null; patchIceWingsCards(); }, 220); }
+  document.addEventListener('click', function(ev){ if(ev.target && ev.target.closest && ev.target.closest('[onclick*="Shop"],[onclick*="shop"],[onclick*="Rank"],.zshop-tab')) scheduleIcePatch(); }, { passive: true });
   setTimeout(function(){ patchIceWingsCards(); watchIceOrderApproval(); }, 400);
 })();
 </script>
