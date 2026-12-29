@@ -12978,7 +12978,7 @@ setTimeout(_zayloStartBanWatch, 1800);
 /* ===================== END V23 ===================== */
 
 /* ===================== V24 PERMANENT CLOUD WALLET (COINS NEVER RESET ON REFRESH!) + UPDATE POPUP ===================== */
-const ZAYLO_APP_VERSION = '68';
+const ZAYLO_APP_VERSION = '69';
 let _zayloWalletUnsub = null;
 let _zayloWalletHydrated = false;
 let _zayloLastCloudCoins = null;
@@ -19100,7 +19100,7 @@ body:not([data-screen="discoverScreen"]) #zMomentsSnowVid{
 <style>
 #chatsScreen{
   position:relative !important;
-  background:#06040D url('zchats-smoke-9x16.webp') center / cover no-repeat fixed !important;
+  background:#000000 url('zchats-ghosts-9x16.webp') center / cover no-repeat fixed !important;
   min-height:100vh !important;
   color:#F8FAFC !important;
 }
@@ -19161,6 +19161,223 @@ body:not([data-screen="discoverScreen"]) #zMomentsSnowVid{
   border:1px solid rgba(216,180,254,.35) !important;
 }
 </style>
+
+
+<!-- ===== ZAYLO V69: Chats Cute Ghosts Contrast + Video Room Frames/TextFx + All Games 4P/1v1/2v2/3v3/4v4 ===== -->
+<style>
+/* Chats Screen: crisp bright white names + soft pink-tinted dark glass over cute ghosts 9:16 bg */
+#chatsScreen .card,
+#chatsScreen .chat-row,
+#chatsScreen .dm-row,
+#chatsScreen .sheet button,
+#chatsScreen .band .card,
+#chatsScreen .friend-row,
+#chatsScreen .clist > *{
+  background:rgba(15,10,20,.62) !important;
+  border:1px solid rgba(244,114,182,.38) !important;
+  color:#FFFFFF !important;
+  box-shadow:0 6px 18px rgba(0,0,0,.5), 0 0 12px rgba(244,114,182,.18) !important;
+}
+#chatsScreen .card *,
+#chatsScreen .chat-row *,
+#chatsScreen .dm-row *,
+#chatsScreen .friend-row *{
+  color:#FFFFFF !important;
+}
+#chatsScreen .card .muted,
+#chatsScreen .card small,
+#chatsScreen .sub{
+  color:rgba(241,245,249,.82) !important;
+}
+#chatsScreen .chip,
+#chatsScreen .pill,
+#chatsScreen [style*="Offline"],
+#chatsScreen .offline-pill{
+  background:rgba(255,255,255,.92) !important;
+  color:#0F172A !important;
+}
+#chatsScreen .chip *,
+#chatsScreen .pill *{
+  color:#0F172A !important;
+}
+#chatsScreen .iconbtn{
+  border:1px solid rgba(244,114,182,.48) !important;
+  background:rgba(18,10,24,.74) !important;
+}
+
+/* Video Room: ensure frames never clip on seats & avatars */
+#videoRoomScreen .vr-seat,
+#videoRoomScreen .seat,
+#videoRoomScreen .vr-ring,
+#videoRoomScreen .avatar,
+#videoRoomScreen .vrn-ring{
+  overflow:visible !important;
+  position:relative !important;
+}
+#videoRoomScreen .z-vr-frame-ov{
+  position:absolute !important;left:50% !important;top:50% !important;
+  transform:translate(-50%,-50%) !important;
+  width:140% !important;height:140% !important;
+  pointer-events:none !important;z-index:4 !important;
+  object-fit:contain !important;
+}
+
+/* Universal Game Mode Selector Bar (4 Players / 1v1 / 2v2 / 3v3 / 4v4) */
+.z-gmode-bar{
+  margin:8px 12px 6px;
+  padding:8px 10px;
+  border-radius:14px;
+  background:linear-gradient(135deg,rgba(15,23,42,.88),rgba(30,41,59,.88));
+  border:1px solid rgba(56,189,248,.42);
+  box-shadow:0 4px 14px rgba(0,0,0,.3);
+  color:#F8FAFC;
+  position:relative;z-index:5;
+}
+.z-gmode-head{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  font-size:10.5px;font-weight:800;letter-spacing:.35px;color:#BAE6FD;margin-bottom:6px;
+}
+.z-gmode-pills{
+  display:flex;flex-wrap:wrap;gap:5px;
+}
+.z-gmode-pill{
+  flex:1;min-width:52px;height:28px;border-radius:999px;
+  border:1px solid rgba(148,163,184,.38);
+  background:rgba(15,23,42,.65);color:#E2E8F0;
+  font-size:10.5px;font-weight:800;cursor:pointer;
+  transition:all .15s ease;
+}
+.z-gmode-pill.on{
+  background:linear-gradient(135deg,#0EA5E9,#6366F1);
+  border-color:#7DD3FC;color:#FFFFFF;
+  box-shadow:0 0 10px rgba(56,189,248,.6);
+}
+.z-gmode-teams{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  margin-top:6px;font-size:10px;font-weight:700;color:#E2E8F0;
+}
+.z-gmode-tblue{color:#7DD3FC}
+.z-gmode-tred{color:#FCA5A5}
+</style>
+
+<script>
+(function(){
+  const MODES = [
+    { id:'4p',  label:'4 Players', blue:4, red:0, desc:'4-Player FFA Mode' },
+    { id:'1v1', label:'1v1',       blue:1, red:1, desc:'1 vs 1 Duel' },
+    { id:'2v2', label:'2v2',       blue:2, red:2, desc:'2 vs 2 Squad' },
+    { id:'3v3', label:'3v3',       blue:3, red:3, desc:'3 vs 3 Team' },
+    { id:'4v4', label:'4v4',       blue:4, red:4, desc:'4 vs 4 Grand Battle' }
+  ];
+  const GAME_IDS = ['gSpy','gWolf','gLudo','gDraw','gCard','gMic','gSurv','gAlpaca'];
+
+  window.zayloGetGameMode = function(gid){
+    try{ return localStorage.getItem('zaylo_gmode_' + gid) || '4p'; }catch(e){ return '4p'; }
+  };
+  window.zayloSetGameMode = function(gid, modeId){
+    try{ localStorage.setItem('zaylo_gmode_' + gid, modeId); }catch(e){}
+    renderGameModeBar(gid);
+    const m = MODES.find(function(x){ return x.id === modeId; }) || MODES[0];
+    if (typeof toast === 'function') toast('🎮 ' + m.label + ' (' + m.desc + ') selected!');
+  };
+
+  function renderGameModeBar(gid){
+    const sc = document.getElementById(gid);
+    if (!sc) return;
+    let bar = sc.querySelector('.z-gmode-bar');
+    if (!bar){
+      bar = document.createElement('div');
+      bar.className = 'z-gmode-bar';
+      const head = sc.querySelector('.band, .ghead, .topbar, header');
+      if (head && head.parentNode === sc && head.nextSibling){
+        sc.insertBefore(bar, head.nextSibling);
+      } else {
+        sc.insertBefore(bar, sc.firstChild);
+      }
+    }
+    const cur = window.zayloGetGameMode(gid);
+    const m = MODES.find(function(x){ return x.id === cur; }) || MODES[0];
+    const teamText = m.red > 0
+      ? ('<span class="z-gmode-tblue">🟦 Team A: ' + m.blue + '</span><span>VS</span><span class="z-gmode-tred">🟥 Team B: ' + m.red + '</span>')
+      : ('<span class="z-gmode-tblue">👥 4 Players Active Together</span><span style="color:#FDE047">Ready!</span>');
+    bar.innerHTML =
+      '<div class="z-gmode-head"><span>🎮 MATCH MODE</span><span>' + m.desc + '</span></div>' +
+      '<div class="z-gmode-pills">' +
+        MODES.map(function(x){
+          return '<button type="button" class="z-gmode-pill' + (x.id === cur ? ' on' : '') + '" onclick="window.zayloSetGameMode(\'' + gid + '\',\'' + x.id + '\')">' + x.label + '</button>';
+        }).join('') +
+      '</div>' +
+      '<div class="z-gmode-teams">' + teamText + '</div>';
+  }
+
+  // Apply Rank Frame + Name Text Effect inside Video Room (#videoRoomScreen)
+  function applyVideoRoomDecor(){
+    const vr = document.getElementById('videoRoomScreen');
+    if (!vr) return;
+    try{
+      // Read active frame overlay from #meScreen (always accurate & live)
+      const meFr = document.querySelector('#meScreen .z-me-hero-row .z-rk-frame-ov');
+      const frSrc = meFr ? (meFr.getAttribute('src') || meFr.src || '') : '';
+      const myName = String((window.state && window.state.name) || (typeof state !== 'undefined' && state.name) || '').trim().toLowerCase();
+
+      // Determine active text fx class from #meName
+      const meNmEl = document.getElementById('meName');
+      let txCls = '';
+      if (meNmEl && meNmEl.className){
+        const mt = meNmEl.className.match(/z-tx-[a-z0-9_]+/i);
+        if (mt) txCls = mt[0];
+      }
+
+      // Apply frame to avatars representing me inside Video Room
+      vr.querySelectorAll('.vr-seat, .seat, .vrn-seat, .msg').forEach(function(row){
+        const txt = (row.textContent || '').trim().toLowerCase();
+        const isMe = (myName && txt.indexOf(myName) >= 0) || row.classList.contains('me') || row.dataset.me === '1';
+        if (!isMe) return;
+        const avWrap = row.querySelector('.vrn-ring, .vr-ring, .avatar-wrap') || (row.querySelector('img.avatar, img') ? row.querySelector('img.avatar, img').parentNode : null);
+        if (avWrap && frSrc){
+          let ov = avWrap.querySelector('.z-vr-frame-ov');
+          if (!ov){
+            ov = document.createElement('img');
+            ov.className = 'z-vr-frame-ov';
+            avWrap.appendChild(ov);
+          }
+          if (ov.getAttribute('src') !== frSrc) ov.setAttribute('src', frSrc);
+        }
+        if (txCls){
+          row.querySelectorAll('.nm, .who, b').forEach(function(nm){
+            if (!nm.classList.contains(txCls)){
+              nm.className = nm.className.replace(/z-tx-[a-z0-9_]+/gi, '').trim() + ' ' + txCls;
+            }
+          });
+        }
+      });
+    }catch(e){}
+  }
+
+  // Hook go() to render game mode bar on any game & apply decor on Video Room
+  const _v69OrigGo = window.go;
+  if (typeof _v69OrigGo === 'function'){
+    window.go = function(screenId){
+      const r = _v69OrigGo.apply(this, arguments);
+      if (GAME_IDS.indexOf(screenId) >= 0){
+        setTimeout(function(){ renderGameModeBar(screenId); }, 60);
+      }
+      if (screenId === 'videoRoomScreen'){
+        setTimeout(applyVideoRoomDecor, 200);
+        setTimeout(applyVideoRoomDecor, 900);
+      }
+      return r;
+    };
+  }
+
+  // Also refresh Video Room decor periodically while inside Video Room (zero MutationObserver!)
+  setInterval(function(){
+    if (document.body.getAttribute('data-screen') === 'videoRoomScreen'){
+      applyVideoRoomDecor();
+    }
+  }, 1800);
+})();
+</script>
 
 </body>
 </html>
