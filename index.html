@@ -12978,7 +12978,7 @@ setTimeout(_zayloStartBanWatch, 1800);
 /* ===================== END V23 ===================== */
 
 /* ===================== V24 PERMANENT CLOUD WALLET (COINS NEVER RESET ON REFRESH!) + UPDATE POPUP ===================== */
-const ZAYLO_APP_VERSION = '67';
+const ZAYLO_APP_VERSION = '68';
 let _zayloWalletUnsub = null;
 let _zayloWalletHydrated = false;
 let _zayloLastCloudCoins = null;
@@ -19094,6 +19094,73 @@ body:not([data-screen="discoverScreen"]) #zMomentsSnowVid{
   requestAnimationFrame(vTick);
 })();
 </script>
+
+
+<!-- ===== ZAYLO V68: Chats Outer Theme (9:16 Purple & White Smoke) ===== -->
+<style>
+#chatsScreen{
+  position:relative !important;
+  background:#06040D url('zchats-smoke-9x16.webp') center / cover no-repeat fixed !important;
+  min-height:100vh !important;
+  color:#F8FAFC !important;
+}
+#chatsScreen .band,
+#chatsScreen .sheet,
+#chatsScreen > div{
+  background:transparent !important;
+  box-shadow:none !important;
+  border-top:none !important;
+}
+#chatsScreen h1,
+#chatsScreen h2,
+#chatsScreen .caps,
+#chatsScreen .sec-title{
+  color:#F8FAFC !important;
+  text-shadow:0 1px 8px rgba(0,0,0,.85), 0 0 12px rgba(192,132,252,.55) !important;
+}
+#chatsScreen .iconbtn{
+  background:rgba(20,12,38,.72) !important;
+  color:#F8FAFC !important;
+  border:1px solid rgba(216,180,254,.45) !important;
+  backdrop-filter:blur(8px) !important;
+  -webkit-backdrop-filter:blur(8px) !important;
+}
+#chatsScreen .iconbtn svg{
+  stroke:#F8FAFC !important;
+}
+#chatsScreen .card,
+#chatsScreen .chat-row,
+#chatsScreen .dm-row,
+#chatsScreen .sheet button,
+#chatsScreen .band .card{
+  background:rgba(18,10,32,.64) !important;
+  border:1px solid rgba(216,180,254,.36) !important;
+  backdrop-filter:blur(10px) !important;
+  -webkit-backdrop-filter:blur(10px) !important;
+  color:#F8FAFC !important;
+  box-shadow:0 6px 18px rgba(0,0,0,.42), 0 0 10px rgba(168,85,247,.18) !important;
+}
+#chatsScreen .card b,
+#chatsScreen .card strong,
+#chatsScreen .card .nm,
+#chatsScreen .chat-row b,
+#chatsScreen .chat-row .nm,
+#chatsScreen .dm-row b{
+  color:#FFFFFF !important;
+}
+#chatsScreen .muted,
+#chatsScreen .sub,
+#chatsScreen .card small,
+#chatsScreen .card .muted{
+  color:rgba(226,232,240,.85) !important;
+}
+#chatsScreen .chip,
+#chatsScreen .pill{
+  background:rgba(30,18,52,.78) !important;
+  color:#E9D5FF !important;
+  border:1px solid rgba(216,180,254,.35) !important;
+}
+</style>
 
 </body>
 </html>
