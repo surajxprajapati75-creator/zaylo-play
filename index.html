@@ -12978,7 +12978,7 @@ setTimeout(_zayloStartBanWatch, 1800);
 /* ===================== END V23 ===================== */
 
 /* ===================== V24 PERMANENT CLOUD WALLET (COINS NEVER RESET ON REFRESH!) + UPDATE POPUP ===================== */
-const ZAYLO_APP_VERSION = '66';
+const ZAYLO_APP_VERSION = '67';
 let _zayloWalletUnsub = null;
 let _zayloWalletHydrated = false;
 let _zayloLastCloudCoins = null;
@@ -17341,7 +17341,9 @@ setTimeout(function(){
     { id:'sea_cats',      name:'Sea Cats',       src:'ztheme-sea-cats.webp' },
     { id:'mist_bmw',      name:'Mist BMW',       src:'ztheme-mist-bmw.webp' },
     { id:'pink_bmw',      name:'Pink BMW',       src:'ztheme-pink-bmw.webp' },
-    { id:'magenta_sea',   name:'Magenta Sea',    src:'ztheme-magenta-sea.webp' }
+    { id:'magenta_sea',   name:'Magenta Sea',    src:'ztheme-magenta-sea.webp' },
+    { id:'snow_street',   name:'Snowy Street',   src:'zvoice-snow-street-9x16.webp' },
+    { id:'golden_snow',   name:'Golden Snow',    src:'zmoments-snow-lamp.webp' }
   ];
   const THEME_MAP = {};
   Z_ROOM_THEMES.forEach(function(t){ THEME_MAP[t.id] = t; });
@@ -17808,7 +17810,9 @@ setTimeout(function(){
   const PROF_THEMES = [
     { id:'default',   name:'Default',          src:'',                    poster:'' },
     { id:'snow_blue', name:'Blue Snowfall',    src:'zprof-snow-blue.mp4', poster:'zprof-snow-blue.webp' },
-    { id:'snow_tree', name:'Winter Snow Tree', src:'zprof-snow-tree.mp4', poster:'zprof-snow-tree.webp' }
+    { id:'snow_tree', name:'Winter Snow Tree', src:'zprof-snow-tree.mp4', poster:'zprof-snow-tree.webp' },
+    { id:'lamp_snow', name:'Golden Lamp Snow', src:'zmoments-snow-lamp.mp4', poster:'zmoments-snow-lamp.webp' },
+    { id:'snow_street_p', name:'Snowy Street Night', src:'zvoice-snow-street-9x16.webp', poster:'zvoice-snow-street-9x16.webp' }
   ];
   const PROF_MAP = {};
   PROF_THEMES.forEach(function(t){ PROF_MAP[t.id] = t; });
@@ -18925,6 +18929,169 @@ body:not([data-screen="homeScreen"]) #zHomeSnowFx{
     requestAnimationFrame(tick);
   }
   requestAnimationFrame(tick);
+})();
+</script>
+
+
+<!-- ===== ZAYLO V67: Voice Rooms 9:16 Snow Street + Moments 9:16 Golden Lamp Snowfall Video ===== -->
+<style>
+/* Voice Rooms Screen (#voiceScreen) — 9:16 Snowy Street + Animated Snowfall */
+#voiceScreen{
+  position:relative !important;
+  background:#050D1A url('zvoice-snow-street-9x16.webp') center bottom / cover no-repeat fixed !important;
+  overflow-x:hidden !important;
+}
+#voiceScreen .vband{
+  background:linear-gradient(180deg,rgba(4,12,26,.48),rgba(4,12,26,.18)) !important;
+  position:relative !important;z-index:2 !important;
+}
+#voiceScreen .sheet{
+  background:rgba(7,16,32,.32) !important;
+  backdrop-filter:blur(6px) !important;
+  -webkit-backdrop-filter:blur(6px) !important;
+  box-shadow:none !important;
+  border-top:1px solid rgba(224,242,254,.28) !important;
+  position:relative !important;z-index:2 !important;
+  min-height:62vh;
+}
+#voiceScreen .caps, #voiceScreen .sec-title{
+  color:#F0F9FF !important;
+  text-shadow:0 1px 6px rgba(0,0,0,.8) !important;
+}
+#zVoiceSnowFx{
+  position:fixed;inset:0;width:100%;height:100%;
+  pointer-events:none;z-index:3;
+}
+body:not([data-screen="voiceScreen"]) #zVoiceSnowFx{
+  display:none !important;
+}
+
+/* Moments Screen (#discoverScreen) — Full Top-to-Bottom 9:16 Golden Lamp Snowfall Video */
+#discoverScreen{
+  position:relative !important;
+  background:#0A0E17 url('zmoments-snow-lamp.webp') center / cover no-repeat fixed !important;
+  overflow-x:hidden !important;
+}
+#discoverScreen > *:not(#zMomentsSnowVid){
+  position:relative;z-index:2;
+}
+#discoverScreen .m-head, #discoverScreen h1, #discoverScreen h2, #discoverScreen .sec-title, #discoverScreen .caps{
+  text-shadow:0 1px 8px rgba(0,0,0,.78) !important;
+}
+#discoverScreen .card, #discoverScreen .sheet, #discoverScreen .mom-card{
+  background:rgba(255,255,255,.86) !important;
+  backdrop-filter:blur(10px) !important;
+  -webkit-backdrop-filter:blur(10px) !important;
+  border:1px solid rgba(254,243,199,.55) !important;
+}
+#discoverScreen .band, #discoverScreen .head{
+  background:transparent !important;
+}
+#zMomentsSnowVid{
+  position:fixed;inset:0;width:100vw;height:100vh;
+  object-fit:cover;object-position:center;
+  pointer-events:none;z-index:0;
+  opacity:.95;
+}
+body:not([data-screen="discoverScreen"]) #zMomentsSnowVid{
+  display:none !important;
+}
+</style>
+
+<canvas id="zVoiceSnowFx" aria-hidden="true"></canvas>
+<video id="zMomentsSnowVid" src="zmoments-snow-lamp.mp4" poster="zmoments-snow-lamp.webp" loop playsinline preload="metadata"></video>
+
+<script>
+(function(){
+  // Soft audio video playback controller for Moments (#discoverScreen)
+  const mVid = document.getElementById('zMomentsSnowVid');
+  function syncMomentsVideo(){
+    if (!mVid) return;
+    const isMom = (document.body.getAttribute('data-screen') === 'discoverScreen');
+    if (isMom){
+      try{
+        mVid.volume = 0.22; // soft reduced sound
+        mVid.muted = false;
+        const p = mVid.play();
+        if (p && p.catch){
+          p.catch(function(){
+            // Browser autoplay fallback if muted needed before tap
+            mVid.muted = true;
+            mVid.play().catch(function(){});
+          });
+        }
+      }catch(e){}
+    } else {
+      try{ mVid.pause(); }catch(e){}
+    }
+  }
+  const _v67OrigGo = window.go;
+  if (typeof _v67OrigGo === 'function'){
+    window.go = function(screenId){
+      const r = _v67OrigGo.apply(this, arguments);
+      setTimeout(syncMomentsVideo, 60);
+      return r;
+    };
+  }
+  // Unmute softly on first tap inside Moments
+  document.addEventListener('click', function(){
+    if (mVid && document.body.getAttribute('data-screen') === 'discoverScreen' && mVid.muted){
+      try{ mVid.muted = false; mVid.volume = 0.22; }catch(e){}
+    }
+  }, { passive:true });
+  setTimeout(syncMomentsVideo, 400);
+
+  // Voice Rooms Snowfall Canvas (#zVoiceSnowFx)
+  const vcv = document.getElementById('zVoiceSnowFx');
+  if (!vcv) return;
+  const vctx = vcv.getContext('2d');
+  let VW = 0, VH = 0;
+  function vResize(){
+    VW = vcv.width = window.innerWidth;
+    VH = vcv.height = window.innerHeight;
+  }
+  vResize();
+  window.addEventListener('resize', vResize, { passive:true });
+
+  const vFlakes = [];
+  for (let i = 0; i < 64; i++){
+    vFlakes.push({
+      x: Math.random() * VW,
+      y: Math.random() * VH,
+      r: Math.random() * 2.9 + 0.9,
+      vy: Math.random() * 1.25 + 0.45,
+      vx: Math.random() * 0.65 - 0.15,
+      a: Math.random() * 0.65 + 0.25,
+      wob: Math.random() * Math.PI * 2
+    });
+  }
+  function vTick(){
+    if (document.body.getAttribute('data-screen') !== 'voiceScreen'){
+      vctx.clearRect(0, 0, VW, VH);
+      requestAnimationFrame(vTick);
+      return;
+    }
+    vctx.clearRect(0, 0, VW, VH);
+    for (let i = 0; i < vFlakes.length; i++){
+      const f = vFlakes[i];
+      f.wob += 0.025;
+      f.x += f.vx + Math.sin(f.wob) * 0.28;
+      f.y += f.vy;
+      if (f.y > VH + 8){ f.y = -6; f.x = Math.random() * VW; }
+      if (f.x > VW + 8) f.x = -6;
+      if (f.x < -8) f.x = VW + 6;
+      vctx.globalAlpha = f.a;
+      vctx.fillStyle = '#E0F2FE';
+      vctx.shadowColor = '#FFFFFF';
+      vctx.shadowBlur = 5;
+      vctx.beginPath();
+      vctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      vctx.fill();
+    }
+    vctx.globalAlpha = 1;
+    requestAnimationFrame(vTick);
+  }
+  requestAnimationFrame(vTick);
 })();
 </script>
 
