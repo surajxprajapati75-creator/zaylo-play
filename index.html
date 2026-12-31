@@ -2289,6 +2289,10 @@ html,body{overscroll-behavior-y:auto;overflow-y:auto;touch-action:pan-y;}
     </div>
   </div>
   <div class="sheet">
+    <div id="zChatsTopAdWrap" class="z-slot-ad-wrap" style="display:none;">
+      <span class="z-slot-ad-badge">Ad</span>
+      <div id="zChatsTopAdSlot" class="z-slot-ad-inner"></div>
+    </div>
     <div class="caps" style="color:var(--mut);margin:2px 2px 8px">Friend messages</div>
     <div id="chatList"></div>
     <div style="height:8px"></div>
@@ -2308,6 +2312,10 @@ html,body{overscroll-behavior-y:auto;overflow-y:auto;touch-action:pan-y;}
     </div>
   </div>
   <div class="sheet" id="discoverRoot">
+    <div id="zMomentsTopAdWrap" class="z-slot-ad-wrap" style="display:none;">
+      <span class="z-slot-ad-badge">Ad</span>
+      <div id="zMomentsTopAdSlot" class="z-slot-ad-inner"></div>
+    </div>
     <div class="nearby-card" id="nearby10kmCard">
       <div class="row" style="justify-content:space-between;align-items:center">
         <div>
@@ -3010,47 +3018,14 @@ html,body{overscroll-behavior-y:auto;overflow-y:auto;touch-action:pan-y;}
     <div style="font-size:12px;font-weight:600">Red Packets: <b id="rpCount">0</b> 🧧</div>
   </div>
   <button class="btn or sm" id="openRpBtn" style="margin-bottom:12px;display:none" onclick="openRedPacket()"><span class="shine"></span>🧧 Open Red Packet</button>
-  <!-- ===== ZAYLO V73: Adsterra Native Banner inside Coins Recharge (clean, no extra buttons) ===== -->
-  <div id="zAdsterraNativeWrap" style="margin:0 0 12px;border-radius:14px;background:rgba(15,23,42,.04);border:1px solid rgba(148,163,184,.28);overflow:hidden;position:relative;">
-    <span style="position:absolute;top:4px;right:6px;z-index:2;font-size:8px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:1px 5px;border-radius:999px;background:rgba(15,23,42,.55);color:#FFFFFF;pointer-events:none;">Ad</span>
-    <div id="container-67ce8b842e9a2a3a6948af94ddaa0275" style="width:100%;min-height:0;"></div>
+  <!-- ===== ZAYLO V74: Free +50 Coins (30s Ad Reward) — Clean compact button, no giant ad blocking packs ===== -->
+  <div id="zCoinAdRewardCard" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;margin:0 0 12px;border-radius:14px;background:linear-gradient(135deg,#FFFBEB,#FEF3C7);border:1.5px solid #F59E0B;box-shadow:0 4px 12px rgba(245,158,11,.18);">
+    <div style="min-width:0;flex:1;">
+      <div style="font-size:13px;font-weight:800;color:#78350F;line-height:1.25;">🎁 Free +50 Coins</div>
+      <div id="zCoinAdRewardSub" style="font-size:11px;color:#92400E;margin-top:2px;">30 sec ad dekhein aur 50 coins paayein!</div>
+    </div>
+    <button type="button" id="zCoinAdRewardBtn" onclick="window.ZayloAdMgr && window.ZayloAdMgr.openRewardAd()" style="flex-shrink:0;padding:8px 12px;border:none;border-radius:11px;background:linear-gradient(135deg,#F59E0B,#EA580C);color:#FFFFFF;font-size:11.5px;font-weight:800;cursor:pointer;box-shadow:0 3px 10px rgba(234,88,12,.35);">Watch 30s</button>
   </div>
-  <script>
-    (function(){
-      // Safe one-time Service Worker cache flush for v73 (never touches user coins, profile, or Firestore data)
-      try{
-        var KEY = 'zaylo_sw_flushed_v73';
-        if (!localStorage.getItem(KEY) && 'caches' in window){
-          caches.keys().then(function(names){
-            names.forEach(function(n){ caches.delete(n); });
-            localStorage.setItem(KEY, '1');
-          }).catch(function(){});
-        }
-      }catch(e){}
-
-      // Load Adsterra Native Banner cleanly into the Coins Recharge container
-      function loadAdV73(){
-        var c = document.getElementById('container-67ce8b842e9a2a3a6948af94ddaa0275');
-        var wrap = document.getElementById('zAdsterraNativeWrap');
-        if (!c || document.getElementById('zAdsterraScriptV73')) return;
-        var s = document.createElement('script');
-        s.id = 'zAdsterraScriptV73';
-        s.async = true;
-        s.setAttribute('fetchpriority', 'high');
-        s.setAttribute('data-cfasync', 'false');
-        s.src = 'https://bicea.org/21/67ce8b842e9a2a3a6948af94ddaa0275';
-        s.onerror = function(){
-          if (wrap) wrap.style.display = 'none';
-        };
-        c.parentNode.insertBefore(s, c.nextSibling);
-      }
-      if (document.readyState === 'loading'){
-        document.addEventListener('DOMContentLoaded', loadAdV73);
-      } else {
-        setTimeout(loadAdV73, 250);
-      }
-    })();
-  </script>
   <div class="pack-grid" id="packGrid"></div>
   <div id="rpVipStoreSec" style="margin-top:16px">
     <div class="caps" style="color:#E11D48;margin-bottom:2px;font-size:11px;font-weight:800">🧧 Red Packet VIP Packs (Real INR)</div>
@@ -3345,6 +3320,7 @@ function go(id){
     if (id === 'inviteScreen') renderInvite();
     if (id === 'pkScreen'){ renderPk(); if (!window._songsLoadedOnce && typeof loadSongs === 'function'){ window._songsLoadedOnce = true; loadSongs(false); } }
     if (id === 'chatsScreen') renderChats();
+    if (window.ZayloAdMgr && typeof window.ZayloAdMgr.onScreen === 'function') window.ZayloAdMgr.onScreen(id);
   }catch(e){}
 }
 function openModal(id){
@@ -13022,7 +12998,7 @@ setTimeout(_zayloStartBanWatch, 1800);
 /* ===================== END V23 ===================== */
 
 /* ===================== V24 PERMANENT CLOUD WALLET (COINS NEVER RESET ON REFRESH!) + UPDATE POPUP ===================== */
-const ZAYLO_APP_VERSION = '73';
+const ZAYLO_APP_VERSION = '74';
 let _zayloWalletUnsub = null;
 let _zayloWalletHydrated = false;
 let _zayloLastCloudCoins = null;
@@ -19423,5 +19399,421 @@ body:not([data-screen="discoverScreen"]) #zMomentsSnowVid{
 })();
 </script>
 
+
+<!-- ===== ZAYLO V74: Smart Adsterra Manager (Launch Ad + 30s Reward +50 Coins + Chats Top + Moments Top | Zero PK / Zero Inside-DM Ads) ===== -->
+<style>
+  .z-slot-ad-wrap {
+    position: relative;
+    margin: 0 0 12px;
+    padding: 4px;
+    border-radius: 14px;
+    background: rgba(15, 23, 42, 0.72);
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    overflow: hidden;
+    max-height: 118px;
+  }
+  .z-slot-ad-inner {
+    width: 100%;
+    max-height: 110px;
+    overflow-y: auto;
+    border-radius: 10px;
+  }
+  .z-slot-ad-badge {
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    z-index: 4;
+    font-size: 8.5px;
+    font-weight: 800;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.8);
+    color: #E2E8F0;
+    pointer-events: none;
+  }
+  #zLaunchAdOverlay, #zRewardAdModal {
+    position: fixed;
+    inset: 0;
+    z-index: 99990;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(2, 6, 23, 0.86);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  #zLaunchAdOverlay.open, #zRewardAdModal.open {
+    display: flex;
+  }
+  .z-ad-card {
+    width: 100%;
+    max-width: 390px;
+    max-height: 86vh;
+    display: flex;
+    flex-direction: column;
+    border-radius: 20px;
+    background: #0F172A;
+    border: 1.5px solid rgba(56, 189, 248, 0.45);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    overflow: hidden;
+    color: #F8FAFC;
+  }
+  .z-ad-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    background: rgba(30, 41, 59, 0.95);
+    border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+  }
+  .z-ad-card-body {
+    padding: 10px;
+    overflow-y: auto;
+    max-height: 62vh;
+    min-height: 160px;
+    background: #FFFFFF;
+  }
+  .z-ad-skip-btn {
+    border: none;
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 11.5px;
+    font-weight: 800;
+    background: rgba(255, 255, 255, 0.16);
+    color: #F8FAFC;
+    cursor: pointer;
+  }
+  .z-ad-skip-btn.ready {
+    background: linear-gradient(135deg, #38BDF8, #0284C7);
+    color: #FFFFFF;
+  }
+  .z-rw-bar-wrap {
+    width: 100%;
+    height: 7px;
+    background: rgba(255,255,255,0.14);
+    overflow: hidden;
+  }
+  .z-rw-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #F59E0B, #22C55E);
+    transition: width 0.25s linear;
+  }
+  .z-ad-card-foot {
+    padding: 10px 14px;
+    background: rgba(15, 23, 42, 0.98);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  #zAdsterraHiddenPool {
+    position: fixed;
+    left: -99999px;
+    top: -99999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    visibility: hidden;
+    pointer-events: none;
+  }
+</style>
+
+<!-- Single unique Adsterra container node moved seamlessly across active slots (ZERO duplicate IDs!) -->
+<div id="zAdsterraHiddenPool">
+  <div id="zAdsterraLiveNode" style="width:100%;min-height:48px;">
+    <div id="container-67ce8b842e9a2a3a6948af94ddaa0275" style="width:100%;min-height:48px;"></div>
+  </div>
+</div>
+
+<!-- 1. App Open / Login Entry Ad Overlay -->
+<div id="zLaunchAdOverlay" role="dialog" aria-label="Sponsored Ad">
+  <div class="z-ad-card">
+    <div class="z-ad-card-head">
+      <div style="font-size:12px;font-weight:800;letter-spacing:.04em;color:#BAE6FD;">✨ Zaylo play · Sponsored Ad</div>
+      <button type="button" id="zLaunchAdSkipBtn" class="z-ad-skip-btn" onclick="window.ZayloAdMgr.closeLaunchAd()">Skip 3s</button>
+    </div>
+    <div class="z-ad-card-body" id="zLaunchAdSlot"></div>
+  </div>
+</div>
+
+<!-- 2. Coins Recharge 30-Second Rewarded Ad Modal (+50 Coins) -->
+<div id="zRewardAdModal" role="dialog" aria-label="Watch 30s Ad for 50 Coins">
+  <div class="z-ad-card" style="border-color:rgba(245,158,11,0.65);">
+    <div class="z-ad-card-head">
+      <div style="font-size:12px;font-weight:800;color:#FDE68A;">🎁 Watch 30s Ad · Free +50 Coins</div>
+      <button type="button" class="z-ad-skip-btn" onclick="window.ZayloAdMgr.closeRewardAd()">✕</button>
+    </div>
+    <div class="z-rw-bar-wrap"><div class="z-rw-bar" id="zRewardProgressBar"></div></div>
+    <div class="z-ad-card-body" id="zRewardAdSlot"></div>
+    <div class="z-ad-card-foot">
+      <div id="zRewardTimerText" style="font-size:12px;font-weight:700;color:#FDE68A;">⏱ 30s remaining...</div>
+      <button type="button" id="zRewardClaimBtn" disabled onclick="window.ZayloAdMgr.claimRewardCoins()" style="border:none;border-radius:10px;padding:8px 14px;font-size:12px;font-weight:800;background:#334155;color:#94A3B8;cursor:not-allowed;">Wait 30s</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  // Safe one-time Service Worker cache flush for v74 (never touches user coins, DPs, friends, or Firestore data)
+  try {
+    var FK = 'zaylo_sw_flushed_v74';
+    if (!localStorage.getItem(FK) && 'caches' in window) {
+      caches.keys().then(function(names){
+        names.forEach(function(n){ caches.delete(n); });
+        localStorage.setItem(FK, '1');
+      }).catch(function(){});
+    }
+  } catch(e){}
+
+  var MAX_DAILY_REWARDS = 5;
+  var REWARD_COINS = 50;
+  var REWARD_SECONDS = 30;
+  var LAUNCH_SKIP_SECONDS = 3;
+
+  var scriptLoaded = false;
+  var scriptBlocked = false;
+  var activeScreen = 'homeScreen';
+  var launchTimer = null;
+  var launchLeft = LAUNCH_SKIP_SECONDS;
+  var rwTimer = null;
+  var rwLeft = REWARD_SECONDS;
+  var rwReady = false;
+
+  function todayKey(){
+    var d = new Date();
+    return d.getFullYear() + '-' + (d.getMonth()+1) + '-' + d.getDate();
+  }
+  function getDailyCount(){
+    try {
+      var raw = JSON.parse(localStorage.getItem('zaylo_ad_reward_v74') || '{}');
+      return raw.day === todayKey() ? (raw.count || 0) : 0;
+    } catch(e){ return 0; }
+  }
+  function incDailyCount(){
+    try {
+      localStorage.setItem('zaylo_ad_reward_v74', JSON.stringify({ day: todayKey(), count: getDailyCount() + 1 }));
+    } catch(e){}
+  }
+  function updateRewardCard(){
+    var btn = document.getElementById('zCoinAdRewardBtn');
+    var sub = document.getElementById('zCoinAdRewardSub');
+    if (!btn || !sub) return;
+    var left = Math.max(0, MAX_DAILY_REWARDS - getDailyCount());
+    if (left <= 0) {
+      btn.disabled = true;
+      btn.textContent = 'Done Today';
+      btn.style.background = '#94A3B8';
+      btn.style.cursor = 'not-allowed';
+      sub.textContent = 'Aaj ke 5/5 free ad rewards complete! Kal phir milega.';
+    } else {
+      btn.disabled = false;
+      btn.textContent = 'Watch 30s';
+      btn.style.background = 'linear-gradient(135deg,#F59E0B,#EA580C)';
+      btn.style.cursor = 'pointer';
+      sub.textContent = '30 sec ad dekhein aur 50 coins paayein! (' + left + '/' + MAX_DAILY_REWARDS + ' left today)';
+    }
+  }
+
+  function ensureScript(){
+    if (scriptLoaded) return;
+    scriptLoaded = true;
+    var c = document.getElementById('container-67ce8b842e9a2a3a6948af94ddaa0275');
+    if (!c) return;
+    var s = document.createElement('script');
+    s.id = 'zAdsterraScriptV74';
+    s.async = true;
+    s.setAttribute('fetchpriority', 'high');
+    s.setAttribute('data-cfasync', 'false');
+    s.src = 'https://bicea.org/21/67ce8b842e9a2a3a6948af94ddaa0275';
+    s.onerror = function(){
+      scriptBlocked = true;
+      hideSlotWraps();
+    };
+    c.parentNode.insertBefore(s, c.nextSibling);
+  }
+
+  function hideSlotWraps(){
+    var cw = document.getElementById('zChatsTopAdWrap');
+    var mw = document.getElementById('zMomentsTopAdWrap');
+    if (cw) cw.style.display = 'none';
+    if (mw) mw.style.display = 'none';
+  }
+
+  function mountTo(slotId){
+    ensureScript();
+    var node = document.getElementById('zAdsterraLiveNode');
+    if (!node) return;
+    hideSlotWraps();
+    if (!slotId) {
+      var pool = document.getElementById('zAdsterraHiddenPool');
+      if (pool && node.parentNode !== pool) pool.appendChild(node);
+      return;
+    }
+    var target = document.getElementById(slotId);
+    if (!target) return;
+    if (node.parentNode !== target) target.appendChild(node);
+    if (slotId === 'zChatsTopAdSlot' && !scriptBlocked) {
+      var cw = document.getElementById('zChatsTopAdWrap');
+      if (cw) cw.style.display = 'block';
+    } else if (slotId === 'zMomentsTopAdSlot' && !scriptBlocked) {
+      var mw = document.getElementById('zMomentsTopAdWrap');
+      if (mw) mw.style.display = 'block';
+    }
+  }
+
+  function remountForScreen(){
+    if (activeScreen === 'chatsScreen') {
+      mountTo('zChatsTopAdSlot');
+    } else if (activeScreen === 'discoverScreen') {
+      mountTo('zMomentsTopAdSlot');
+    } else {
+      // Zero ads inside PK, Voice, Home, Me, or DM conversations
+      mountTo(null);
+    }
+  }
+
+  function openLaunchAd(){
+    var ov = document.getElementById('zLaunchAdOverlay');
+    var btn = document.getElementById('zLaunchAdSkipBtn');
+    if (!ov || !btn) return;
+    launchLeft = LAUNCH_SKIP_SECONDS;
+    btn.classList.remove('ready');
+    btn.textContent = 'Skip ' + launchLeft + 's';
+    ov.classList.add('open');
+    mountTo('zLaunchAdSlot');
+    if (launchTimer) clearInterval(launchTimer);
+    launchTimer = setInterval(function(){
+      launchLeft--;
+      if (launchLeft <= 0) {
+        clearInterval(launchTimer);
+        launchTimer = null;
+        btn.classList.add('ready');
+        btn.textContent = 'Skip Ad ✕';
+      } else {
+        btn.textContent = 'Skip ' + launchLeft + 's';
+      }
+    }, 1000);
+  }
+
+  function closeLaunchAd(){
+    var ov = document.getElementById('zLaunchAdOverlay');
+    if (launchTimer) { clearInterval(launchTimer); launchTimer = null; }
+    if (ov) ov.classList.remove('open');
+    remountForScreen();
+  }
+
+  function openRewardAd(){
+    if (getDailyCount() >= MAX_DAILY_REWARDS) {
+      if (typeof toast === 'function') toast('Aaj ke 5/5 free ad rewards ho gaye! Kal phir try karein.');
+      updateRewardCard();
+      return;
+    }
+    var m = document.getElementById('zRewardAdModal');
+    var bar = document.getElementById('zRewardProgressBar');
+    var tTxt = document.getElementById('zRewardTimerText');
+    var cBtn = document.getElementById('zRewardClaimBtn');
+    if (!m || !bar || !tTxt || !cBtn) return;
+
+    rwReady = false;
+    rwLeft = REWARD_SECONDS;
+    bar.style.width = '0%';
+    tTxt.textContent = '⏱ ' + rwLeft + 's remaining...';
+    cBtn.disabled = true;
+    cBtn.textContent = 'Wait ' + rwLeft + 's';
+    cBtn.style.background = '#334155';
+    cBtn.style.color = '#94A3B8';
+    cBtn.style.cursor = 'not-allowed';
+
+    m.classList.add('open');
+    mountTo('zRewardAdSlot');
+
+    if (rwTimer) clearInterval(rwTimer);
+    rwTimer = setInterval(function(){
+      rwLeft--;
+      var pct = Math.min(100, Math.round(((REWARD_SECONDS - rwLeft) / REWARD_SECONDS) * 100));
+      bar.style.width = pct + '%';
+      if (rwLeft <= 0) {
+        clearInterval(rwTimer);
+        rwTimer = null;
+        rwReady = true;
+        tTxt.textContent = '✅ 30s complete! Claim your coins:';
+        cBtn.disabled = false;
+        cBtn.textContent = 'Claim +50 Coins 🪙';
+        cBtn.style.background = 'linear-gradient(135deg,#22C55E,#16A34A)';
+        cBtn.style.color = '#FFFFFF';
+        cBtn.style.cursor = 'pointer';
+      } else {
+        tTxt.textContent = '⏱ ' + rwLeft + 's remaining...';
+        cBtn.textContent = 'Wait ' + rwLeft + 's';
+      }
+    }, 1000);
+  }
+
+  function closeRewardAd(){
+    var m = document.getElementById('zRewardAdModal');
+    if (rwTimer) { clearInterval(rwTimer); rwTimer = null; }
+    rwReady = false;
+    if (m) m.classList.remove('open');
+    remountForScreen();
+  }
+
+  function claimRewardCoins(){
+    if (!rwReady) return;
+    rwReady = false;
+    incDailyCount();
+    try {
+      if (typeof state !== 'undefined' && state) {
+        state.coins = (Number(state.coins) || 0) + REWARD_COINS;
+        if (typeof save === 'function') save();
+      }
+      if (typeof document !== 'undefined') {
+        document.querySelectorAll('.coin-val').forEach(function(el){
+          if (typeof state !== 'undefined' && state) {
+            el.textContent = (typeof fmt === 'function' ? fmt(state.coins) : state.coins);
+          }
+        });
+      }
+      if (typeof renderTop === 'function') renderTop();
+      if (typeof toast === 'function') toast('🎉 +50 Coins aapke wallet mein add ho gaye!');
+    } catch(e){}
+    updateRewardCard();
+    closeRewardAd();
+  }
+
+  window.ZayloAdMgr = {
+    onScreen: function(screenId){
+      activeScreen = screenId || 'homeScreen';
+      var launchOpen = document.getElementById('zLaunchAdOverlay');
+      var rwOpen = document.getElementById('zRewardAdModal');
+      if ((launchOpen && launchOpen.classList.contains('open')) || (rwOpen && rwOpen.classList.contains('open'))) {
+        return;
+      }
+      remountForScreen();
+    },
+    openLaunchAd: openLaunchAd,
+    closeLaunchAd: closeLaunchAd,
+    openRewardAd: openRewardAd,
+    closeRewardAd: closeRewardAd,
+    claimRewardCoins: claimRewardCoins,
+    updateRewardCard: updateRewardCard
+  };
+
+  function boot(){
+    updateRewardCard();
+    ensureScript();
+    // Show Entry Ad once on every app open (works for both login screen & already logged-in users!)
+    setTimeout(openLaunchAd, 650);
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    setTimeout(boot, 350);
+  }
+})();
+</script>
 </body>
 </html>
