@@ -12673,6 +12673,7 @@ submitRechargeOrder = function(){
     amountInr: _zayloCurPayInr,
     coins: _zayloCurPayCoins,
     packLabel: _zayloCurPayLabel,
+    itemType: /red\s*packet|mega\s*vip\s*packet/i.test(String(_zayloCurPayLabel || '')) ? 'redpacket' : 'coins',
     utr: utr,
     upiTo: ZAYLO_UPI_ID,
     status: 'pending',
@@ -12752,19 +12753,44 @@ function openAdminPayModal(){
 function adminApproveOrder(orderId, targetUid, coins, utr){
   if (!_zayloIsAdmin() || !fbDb) return;
   const c = Math.max(1, Number(coins || 0));
-  fbDb.collection('rooms').doc('_zaylo_orders').collection('items').doc(orderId).update({
-    status: 'approved', approvedAt: Date.now(), approvedBy: String(state.uid || '')
-  }).then(function(){
-    // Push live auto-credit record for the buyer's phone!
-    return fbDb.collection('rooms').doc('_zaylo_credits').collection('items').doc('ord_' + orderId).set({
-      uid: String(targetUid).trim(),
-      coins: c,
-      utr: String(utr || ''),
-      claimed: false,
-      ts: Date.now()
+  const uid = String(targetUid).trim();
+  const oRef = fbDb.collection('rooms').doc('_zaylo_orders').collection('items').doc(orderId);
+  oRef.get().then(function(oSnap){
+    const od = (oSnap && oSnap.exists) ? (oSnap.data() || {}) : {};
+    const isRedPacket = (
+      od.itemType === 'redpacket' ||
+      /^rp_/.test(String(od.packId || '')) ||
+      /red\s*packet|mega\s*vip\s*packet/i.test(String(od.packLabel || od.title || ''))
+    );
+    return oRef.update({
+      status: 'approved', approvedAt: Date.now(), approvedBy: String(state.uid || '')
+    }).then(function(){
+      if (isRedPacket){
+        const bagObj = {
+          id: String(orderId),
+          coins: c,
+          label: String(od.packLabel || (c.toLocaleString() + ' Coins Bag')),
+          utr: String(utr || ''),
+          at: Date.now()
+        };
+        return fbDb.collection('rooms').doc('_zaylo_wallets').collection('users').doc(uid).set({
+          uid: uid,
+          pendingRedPackets: firebase.firestore.FieldValue.arrayUnion(bagObj),
+          updatedAt: Date.now()
+        }, { merge: true }).then(function(){
+          toast('🧧 Sealed ' + c.toLocaleString() + ' Coins Bag sent! (No direct coins)');
+        });
+      }
+      return fbDb.collection('rooms').doc('_zaylo_credits').collection('items').doc('ord_' + orderId).set({
+        uid: uid,
+        coins: c,
+        utr: String(utr || ''),
+        claimed: false,
+        ts: Date.now()
+      }).then(function(){
+        toast('✅ Approved! ' + c.toLocaleString() + ' coins live credit bhej diya gaya.');
+      });
     });
-  }).then(function(){
-    toast('✅ Approved! ' + c.toLocaleString() + ' coins live credit bhej diya gaya.');
   }).catch(function(){ toast('Approve failed — internet check karein.'); });
 }
 
@@ -13140,7 +13166,7 @@ setTimeout(_zayloStartBanWatch, 1800);
 /* ===================== END V23 ===================== */
 
 /* ===================== V24 PERMANENT CLOUD WALLET (COINS NEVER RESET ON REFRESH!) + UPDATE POPUP ===================== */
-const ZAYLO_APP_VERSION = '80';
+const ZAYLO_APP_VERSION = '81';
 let _zayloWalletUnsub = null;
 let _zayloWalletHydrated = false;
 let _zayloLastCloudCoins = null;
@@ -19887,7 +19913,7 @@ body:not([data-screen="discoverScreen"]) #zMomentsSnowVid{
 (function(){
   // Safe one-time Service Worker cache flush for v74 (never touches user coins, DPs, friends, or Firestore data)
   try {
-    var FK = 'zaylo_sw_flushed_v80';
+    var FK = 'zaylo_sw_flushed_v81';
     if (!localStorage.getItem(FK) && 'caches' in window) {
       caches.keys().then(function(names){
         names.forEach(function(n){ caches.delete(n); });
@@ -20842,5 +20868,190 @@ body:not([data-screen="discoverScreen"]) #zMomentsSnowVid{
   }, 500);
 })();
 </script>
+
+<style>
+/* V81: Live Red Packet Bag Count Badge next to Gift button + 🧧🧧🧧 Bag Cards */
+.pk-dock-btn.rp{
+  position:relative !important;
+  overflow:visible !important;
+}
+.z-rp-count-badge{
+  position:absolute;
+  top:-6px;
+  right:-6px;
+  min-width:17px;
+  height:17px;
+  padding:0 4px;
+  border-radius:999px;
+  background:#FACC15;
+  color:#7F1D1D;
+  border:1.5px solid #FFFFFF;
+  font-size:10px;
+  font-weight:900;
+  line-height:14px;
+  text-align:center;
+  box-shadow:0 2px 6px rgba(0,0,0,.45);
+  pointer-events:none;
+  display:none;
+  z-index:5;
+}
+.z-rp-count-badge.show{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+}
+.z-rp-bag-card{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  padding:9px 11px;
+  border-radius:13px;
+  background:linear-gradient(135deg,#FEF2F2,#FFFBEB);
+  border:1.5px solid #F59E0B;
+  box-shadow:0 2px 8px rgba(220,38,38,.12);
+}
+</style>
+
+<script>
+(function(){
+  // V81: 1) Live Red Packet Bag count badge (1, 2, 3...) on every 🧧 button next to Gift
+  function updateRpDockBadges(){
+    var cnt = (typeof state !== 'undefined' && state && Array.isArray(state.redPackets)) ? state.redPackets.length : 0;
+    var btns = document.querySelectorAll('.pk-dock-btn.rp');
+    btns.forEach(function(btn){
+      var b = btn.querySelector('.z-rp-count-badge');
+      if (!b){
+        b = document.createElement('span');
+        b.className = 'z-rp-count-badge';
+        btn.appendChild(b);
+      }
+      b.textContent = cnt > 99 ? '99+' : String(cnt);
+      if (cnt > 0) b.classList.add('show');
+      else b.classList.remove('show');
+    });
+  }
+  window.ZayloUpdateRpBadges = updateRpDockBadges;
+
+  // Override modal bag renderer with crisp 🧧🧧🧧 visuals
+  function renderOwnedBagsV81(){
+    var box = document.getElementById('zOwnedRpModalList');
+    if (!box) return;
+    var rps = (typeof state !== 'undefined' && state && Array.isArray(state.redPackets)) ? state.redPackets : [];
+    if (!rps.length){
+      box.innerHTML = '<div style="padding:10px;border-radius:12px;background:#FFF7ED;border:1px dashed #FDBA74;font-size:11.5px;color:#9A3412;">Abhi aapke paas koi 🧧 Sealed Bag nahi hai. Store se buy karne par direct coins nahi milenge — sirf 🧧 Bag yahin aayega!</div>';
+      return;
+    }
+    box.innerHTML = '<div style="font-size:11.5px;font-weight:800;color:#B91C1C;text-align:left;margin-bottom:2px;">🧧 Sealed Red Packet Bags (' + rps.length + '):</div>' +
+      rps.map(function(amt, idx){
+        var num = Number(amt) || 0;
+        return '<div class="z-rp-bag-card">' +
+          '<div style="display:flex;align-items:center;gap:8px;text-align:left;">' +
+            '<span style="font-size:24px;line-height:1;">🧧</span>' +
+            '<div>' +
+              '<div style="font-size:12.5px;font-weight:800;color:#991B1B;">' + num.toLocaleString() + ' Coins Bag</div>' +
+              '<div style="font-size:10px;color:#92400E;">Sealed · Tap Drop to launch with timer</div>' +
+            '</div>' +
+          '</div>' +
+          '<button type="button" onclick="closeModal(\'rpDropModal\');window._usePackageRedPacket(' + idx + ')" style="border:none;border-radius:10px;padding:7px 11px;font-size:11px;font-weight:800;background:#DC2626;color:#FEF08A;cursor:pointer;flex-shrink:0;">Drop Here</button>' +
+        '</div>';
+      }).join('');
+  }
+
+  // V81: 2) Real-time listener for Admin-approved Sealed Red Packet Bags (NO direct coins!)
+  var _rpBagUnsub = null;
+  var _rpDropUnsub = null;
+  var _rpListenerUid = '';
+  var _rpBootTs = Date.now() - 5000;
+
+  function loadClaimedBagIds(){
+    try{
+      var raw = localStorage.getItem('zaylo_claimed_rp_bags');
+      var arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    }catch(e){ return []; }
+  }
+  function saveClaimedBagIds(arr){
+    try{ localStorage.setItem('zaylo_claimed_rp_bags', JSON.stringify(arr.slice(-200))); }catch(e){}
+  }
+
+  function startRpBagListeners(){
+    if (typeof fbDb === 'undefined' || !fbDb) return;
+    var myUid = (typeof state !== 'undefined' && state && state.uid) ? String(state.uid).trim() : '';
+    if (!myUid) return;
+    if (_rpListenerUid === myUid && _rpBagUnsub) return;
+    _rpListenerUid = myUid;
+
+    if (_rpBagUnsub){ try{ _rpBagUnsub(); }catch(e){} _rpBagUnsub = null; }
+    _rpBagUnsub = fbDb.collection('rooms').doc('_zaylo_wallets').collection('users').doc(myUid)
+      .onSnapshot(function(snap){
+        if (!snap || !snap.exists) return;
+        var d = snap.data() || {};
+        var list = Array.isArray(d.pendingRedPackets) ? d.pendingRedPackets : [];
+        if (!list.length) return;
+        var claimed = loadClaimedBagIds();
+        var added = 0;
+        var lastCoins = 0;
+        if (!Array.isArray(state.redPackets)) state.redPackets = [];
+        list.forEach(function(bag){
+          if (!bag || !bag.id) return;
+          var bid = String(bag.id);
+          if (claimed.indexOf(bid) !== -1) return;
+          var bc = Math.max(1, Number(bag.coins) || 0);
+          state.redPackets.push(bc);
+          claimed.push(bid);
+          added++;
+          lastCoins = bc;
+        });
+        if (added > 0){
+          saveClaimedBagIds(claimed);
+          try{
+            if (typeof save === 'function') save();
+            if (typeof saveToCloud === 'function') saveToCloud(true);
+            if (typeof renderRecharge === 'function') renderRecharge();
+            if (typeof renderGifts === 'function') renderGifts();
+          }catch(e){}
+          updateRpDockBadges();
+          if (typeof toast === 'function'){
+            toast('🧧 ' + added + ' Sealed Red Packet Bag (' + lastCoins.toLocaleString() + ' coins) mila! Gift ke bagal 🧧 button mein check karein!');
+          }
+        }
+      }, function(){});
+
+    // V81: 3) Live global drop notification for ALL online users when anyone launches a Red Packet Bag
+    if (!_rpDropUnsub){
+      var seenDrops = {};
+      _rpDropUnsub = fbDb.collection('rooms').doc('_zaylo_red_packets').collection('drops')
+        .orderBy('at', 'desc').limit(10)
+        .onSnapshot(function(snap){
+          if (!snap) return;
+          snap.forEach(function(doc){
+            var d = doc.data() || {};
+            var id = String(d.id || doc.id);
+            if (seenDrops[id]) return;
+            seenDrops[id] = true;
+            var ts = Number(d.at) || 0;
+            if (ts < _rpBootTs) return; // ignore old historical drops
+            if (window.ZayloRedPacket && typeof window.ZayloRedPacket.showDropToast === 'function'){
+              window.ZayloRedPacket.showDropToast(d);
+            }
+          });
+        }, function(){});
+    }
+  }
+
+  setInterval(function(){
+    updateRpDockBadges();
+    startRpBagListeners();
+    var m = document.getElementById('rpDropModal');
+    if (m && m.classList.contains('open')) renderOwnedBagsV81();
+  }, 900);
+  setTimeout(function(){
+    updateRpDockBadges();
+    startRpBagListeners();
+  }, 1200);
+})();
+</script>
+
 </body>
 </html>

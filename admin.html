@@ -646,6 +646,28 @@ async function approveOrder(orderId, targetUid, coins, utr){
     }
 
     const c = Math.max(1, Number(coins||0));
+    const isRedPacket = (
+      od.itemType === 'redpacket' ||
+      /^rp_/.test(String(od.packId || '')) ||
+      /red\s*packet|mega\s*vip\s*packet/i.test(String(od.packLabel || od.title || ''))
+    );
+    if (isRedPacket){
+      // V42: Red Packet purchase gives NO direct coins — ONLY a Sealed 🧧 Bag!
+      const bagObj = {
+        id: String(orderId),
+        coins: c,
+        label: String(od.packLabel || (c.toLocaleString() + ' Coins Bag')),
+        utr: String(utr||''),
+        at: Date.now()
+      };
+      await db.collection('rooms').doc('_zaylo_wallets').collection('users').doc(uid).set({
+        uid: uid,
+        pendingRedPackets: firebase.firestore.FieldValue.arrayUnion(bagObj),
+        updatedAt: Date.now()
+      }, { merge: true });
+      toast('🧧 Sealed ' + c.toLocaleString() + ' Coins Bag sent! (No direct coins added)');
+      return;
+    }
     await db.collection('rooms').doc('_zaylo_wallets').collection('users').doc(uid).set({
       uid: uid, coins: firebase.firestore.FieldValue.increment(c), updatedAt: Date.now(),
       lastApproved: { id: String(orderId), coins: c, utr: String(utr||''), ts: Date.now() }
@@ -779,7 +801,7 @@ async function lookupPlayerInfo(){
 
 
 <script>
-const ZAYLO_ADMIN_VERSION = '41';
+const ZAYLO_ADMIN_VERSION = '42';
 window._adminApplyUpdateNow = function(){
   if (window._zayloAdminPendingVer) try{ localStorage.setItem('zaylo_admin_applied_ver', String(window._zayloAdminPendingVer)); }catch(e){}
   const goReload = function(){
