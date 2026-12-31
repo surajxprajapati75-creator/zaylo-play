@@ -13166,7 +13166,7 @@ setTimeout(_zayloStartBanWatch, 1800);
 /* ===================== END V23 ===================== */
 
 /* ===================== V24 PERMANENT CLOUD WALLET (COINS NEVER RESET ON REFRESH!) + UPDATE POPUP ===================== */
-const ZAYLO_APP_VERSION = '81';
+const ZAYLO_APP_VERSION = '83';
 let _zayloWalletUnsub = null;
 let _zayloWalletHydrated = false;
 let _zayloLastCloudCoins = null;
@@ -19913,7 +19913,7 @@ body:not([data-screen="discoverScreen"]) #zMomentsSnowVid{
 (function(){
   // Safe one-time Service Worker cache flush for v74 (never touches user coins, DPs, friends, or Firestore data)
   try {
-    var FK = 'zaylo_sw_flushed_v81';
+    var FK = 'zaylo_sw_flushed_v83';
     if (!localStorage.getItem(FK) && 'caches' in window) {
       caches.keys().then(function(names){
         names.forEach(function(n){ caches.delete(n); });
@@ -20206,7 +20206,7 @@ body:not([data-screen="discoverScreen"]) #zMomentsSnowVid{
   #zRpRainLayer.open{display:block;}
   .z-rp-env{
     position:fixed;top:-90px;
-    font-size:44px;line-height:1;
+    font-size:52px;line-height:1;
     pointer-events:auto;cursor:pointer;user-select:none;
     filter:drop-shadow(0 6px 14px rgba(220,38,38,.75));
     animation:zRpFall linear forwards;
@@ -20322,7 +20322,7 @@ body:not([data-screen="discoverScreen"]) #zMomentsSnowVid{
         env.className = 'z-rp-env';
         env.textContent = '🧧';
         env.style.left = (8 + Math.random() * 80) + '%';
-        env.style.animationDuration = (3.4 + Math.random() * 2.2).toFixed(2) + 's';
+        env.style.animationDuration = (2.1 + Math.random() * 1.1).toFixed(2) + 's';
         env.onclick = function(ev){
           ev.stopPropagation();
           if (env._popped) return;
@@ -20510,7 +20510,7 @@ body:not([data-screen="discoverScreen"]) #zMomentsSnowVid{
               env.className = 'z-rp-env';
               env.textContent = '🧧';
               env.style.left = (10 + Math.random()*78) + '%';
-              env.style.animationDuration = (2.6 + Math.random()*1.4).toFixed(2) + 's';
+              env.style.animationDuration = (1.8 + Math.random()*0.9).toFixed(2) + 's';
               env.style.pointerEvents = 'none';
               layer.appendChild(env);
               setTimeout(function(){ if (env.parentNode) env.parentNode.removeChild(env); }, 4200);
@@ -20646,7 +20646,7 @@ body:not([data-screen="discoverScreen"]) #zMomentsSnowVid{
         env.className = 'z-rp-env';
         env.innerHTML = '🧧<div style="font-size:10px;font-weight:900;color:#FEF08A;text-align:center;text-shadow:0 1px 4px #000;">' + amt + '</div>';
         env.style.left = (6 + Math.random() * 82) + '%';
-        env.style.animationDuration = (3.0 + Math.random() * 1.8).toFixed(2) + 's';
+        env.style.animationDuration = (1.9 + Math.random() * 1.0).toFixed(2) + 's';
         env.onclick = function(ev){
           ev.stopPropagation();
           if (env._popped) return;
@@ -21012,8 +21012,10 @@ body:not([data-screen="discoverScreen"]) #zMomentsSnowVid{
             if (typeof renderGifts === 'function') renderGifts();
           }catch(e){}
           updateRpDockBadges();
-          if (typeof toast === 'function'){
-            toast('🧧 ' + added + ' Sealed Red Packet Bag (' + lastCoins.toLocaleString() + ' coins) mila! Gift ke bagal 🧧 button mein check karein!');
+          if (typeof window._showRpCongratsModal === 'function'){
+            window._showRpCongratsModal(added, lastCoins);
+          } else if (typeof toast === 'function'){
+            toast('🎉 Congratulations! Your ' + lastCoins.toLocaleString() + ' Coins Red Packet Bag is ready!');
           }
         }
       }, function(){});
@@ -21050,6 +21052,90 @@ body:not([data-screen="discoverScreen"]) #zMomentsSnowVid{
     updateRpDockBadges();
     startRpBagListeners();
   }, 1200);
+})();
+</script>
+
+
+<style>
+/* V82: Congratulations Red Packet Approval Modal */
+#zRpCongratsModal{
+  position:fixed;inset:0;z-index:99998;display:none;
+  align-items:center;justify-content:center;padding:18px;
+  background:rgba(2,6,23,.82);backdrop-filter:blur(7px);
+}
+#zRpCongratsModal.open{display:flex;}
+.z-rpc-card{
+  width:100%;max-width:330px;border-radius:22px;padding:22px 18px 18px;
+  background:linear-gradient(160deg,#FFFDF7,#FEF2F2);
+  border:2.5px solid #F59E0B;
+  box-shadow:0 24px 60px rgba(0,0,0,.55), 0 0 0 4px rgba(250,204,21,.2);
+  text-align:center;color:#0F172A;
+  animation:zRpcPop .28s ease-out;
+}
+@keyframes zRpcPop{
+  0%{transform:scale(.82);opacity:0}
+  100%{transform:scale(1);opacity:1}
+}
+.z-rpc-bags{
+  font-size:40px;line-height:1.1;margin-bottom:8px;letter-spacing:2px;
+}
+.z-rpc-go{
+  width:100%;border:none;border-radius:14px;padding:12px 14px;
+  background:linear-gradient(135deg,#DC2626,#B91C1C);
+  color:#FEF08A;font-size:14px;font-weight:900;cursor:pointer;
+  box-shadow:0 6px 18px rgba(220,38,38,.4);
+}
+</style>
+
+<div id="zRpCongratsModal" role="dialog" aria-label="Red Packet Approved">
+  <div class="z-rpc-card">
+    <div class="z-rpc-bags">🧧🧧🧧</div>
+    <div style="font-family:'Fredoka',sans-serif;font-size:21px;font-weight:700;color:#B91C1C;">Congratulations! 🎉</div>
+    <div id="zRpcTitle" style="font-size:14px;font-weight:800;color:#0F172A;margin-top:6px;">Your Red Packet Bag is ready!</div>
+    <div id="zRpcSub" style="font-size:11.5px;color:#475569;line-height:1.45;margin:7px 0 15px;">
+      Aapka Sealed <b>🧧 Red Packet Bag</b> room mein <b>Gift (🎁) ke bagal wale 🧧 button</b> mein save ho gaya hai.
+    </div>
+    <button type="button" class="z-rpc-go" onclick="window._goToMyRedPacket()">🧧 Open My Red Packet ›</button>
+    <button type="button" onclick="document.getElementById('zRpCongratsModal').classList.remove('open')" style="margin-top:10px;border:none;background:none;color:#64748B;font-size:12px;font-weight:700;cursor:pointer;">Baad mein dekhenge</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  window._showRpCongratsModal = function(count, coins){
+    var m = document.getElementById('zRpCongratsModal');
+    var ti = document.getElementById('zRpcTitle');
+    var su = document.getElementById('zRpcSub');
+    var cNum = Number(coins || 0).toLocaleString();
+    var cnt = Number(count || 1);
+    if (ti){
+      ti.textContent = cnt > 1
+        ? ('Your ' + cnt + ' Red Packet Bags (' + cNum + ' Coins) are ready!')
+        : ('Your ' + cNum + ' Coins Red Packet Bag is ready!');
+    }
+    if (su){
+      su.innerHTML = 'Direct coins nahi mile hain — aapka Sealed <b>🧧 Bag</b> room ke <b>Gift (🎁) ke bagal wale 🧧 button</b> mein save ho gaya hai!';
+    }
+    if (m) m.classList.add('open');
+    try{ if (typeof sfx !== 'undefined' && sfx && sfx.win) sfx.win(); }catch(e){}
+  };
+
+  window._goToMyRedPacket = function(){
+    var m = document.getElementById('zRpCongratsModal');
+    if (m) m.classList.remove('open');
+    try{
+      if (typeof closeModal === 'function') closeModal('rechargeModal');
+      var active = document.querySelector('.screen.active');
+      var sid = active ? active.id : '';
+      if (sid !== 'roomScreen' && sid !== 'voiceScreen' && sid !== 'pkScreen'){
+        if (typeof go === 'function') go('voiceScreen');
+      }
+      setTimeout(function(){
+        if (typeof window.ZayloUpdateRpBadges === 'function') window.ZayloUpdateRpBadges();
+        if (typeof openRpDropModal === 'function') openRpDropModal();
+      }, 280);
+    }catch(e){}
+  };
 })();
 </script>
 
