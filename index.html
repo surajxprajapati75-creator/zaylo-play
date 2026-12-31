@@ -1941,67 +1941,6 @@ html,body{overscroll-behavior-y:auto;overflow-y:auto;touch-action:pan-y;}
       </div>
       <span class="chip" style="background:#FFD23F;color:#3B2000;font-weight:700">Open ›</span>
     </button>
-
-    <!-- ===== ZAYLO V72: Adsterra Native Banner (Top Visible + Auto Cache Refresh) ===== -->
-    <div id="zAdsterraNativeWrap" style="position:relative;z-index:10;margin:12px 0 10px;padding:10px 12px 12px;min-height:92px;border-radius:16px;background:rgba(10,22,42,.82);border:1.5px solid rgba(125,211,252,.62);box-shadow:0 8px 22px rgba(0,0,0,.45),0 0 16px rgba(56,189,248,.28);overflow:hidden;">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-        <span style="font-size:10px;font-weight:800;letter-spacing:.06em;color:#BAE6FD;">✨ SPONSORED · v72</span>
-        <span style="font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:2px 7px;border-radius:999px;background:rgba(56,189,248,.22);color:#E0F2FE;">Ad</span>
-      </div>
-      <div id="container-67ce8b842e9a2a3a6948af94ddaa0275" style="min-height:52px;width:100%;"></div>
-      <div id="zAdsterraHint" style="font-size:11px;color:rgba(224,242,254,.78);text-align:center;padding:8px 4px;">Loading ad...</div>
-    </div>
-    <script>
-      (function(){
-        // 1. Safe Service Worker cache flush on version bump (NEVER touches localStorage or Firestore user data!)
-        try{
-          var KEY = 'zaylo_sw_flushed_v72';
-          if (!localStorage.getItem(KEY) && 'caches' in window){
-            caches.keys().then(function(names){
-              names.forEach(function(n){ caches.delete(n); });
-              localStorage.setItem(KEY, '1');
-            }).catch(function(){});
-          }
-        }catch(e){}
-
-        // 2. Inject Adsterra Native Banner script cleanly into container
-        function loadAd(){
-          var c = document.getElementById('container-67ce8b842e9a2a3a6948af94ddaa0275');
-          var hint = document.getElementById('zAdsterraHint');
-          if (!c) return;
-          if (!document.getElementById('zAdsterraScriptV72')){
-            var s = document.createElement('script');
-            s.id = 'zAdsterraScriptV72';
-            s.async = true;
-            s.setAttribute('fetchpriority', 'high');
-            s.setAttribute('data-cfasync', 'false');
-            s.src = 'https://bicea.org/21/67ce8b842e9a2a3a6948af94ddaa0275';
-            s.onerror = function(){
-              if (hint) hint.textContent = 'Ad blocked by DNS / AdBlock or browser (disable AdBlock & test in Chrome).';
-            };
-            c.parentNode.insertBefore(s, c.nextSibling);
-          }
-          var tries = 0;
-          var t = setInterval(function(){
-            tries++;
-            if (c.children && c.children.length > 0){
-              if (hint) hint.style.display = 'none';
-              clearInterval(t);
-            } else if (tries >= 14){
-              if (hint && hint.textContent === 'Loading ad...'){
-                hint.textContent = 'Ad not served yet (wait 5-10 min for Adsterra activation or disable Private DNS/AdBlock).';
-              }
-              clearInterval(t);
-            }
-          }, 1000);
-        }
-        if (document.readyState === 'loading'){
-          document.addEventListener('DOMContentLoaded', loadAd);
-        } else {
-          setTimeout(loadAd, 200);
-        }
-      })();
-    </script>
     <div class="sec-title">Games
       <button class="chip on" style="margin-left:auto" onclick="openModal('gameRoomModal')">🎮 Game Room</button>
     </div>
@@ -3071,6 +3010,47 @@ html,body{overscroll-behavior-y:auto;overflow-y:auto;touch-action:pan-y;}
     <div style="font-size:12px;font-weight:600">Red Packets: <b id="rpCount">0</b> 🧧</div>
   </div>
   <button class="btn or sm" id="openRpBtn" style="margin-bottom:12px;display:none" onclick="openRedPacket()"><span class="shine"></span>🧧 Open Red Packet</button>
+  <!-- ===== ZAYLO V73: Adsterra Native Banner inside Coins Recharge (clean, no extra buttons) ===== -->
+  <div id="zAdsterraNativeWrap" style="margin:0 0 12px;border-radius:14px;background:rgba(15,23,42,.04);border:1px solid rgba(148,163,184,.28);overflow:hidden;position:relative;">
+    <span style="position:absolute;top:4px;right:6px;z-index:2;font-size:8px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:1px 5px;border-radius:999px;background:rgba(15,23,42,.55);color:#FFFFFF;pointer-events:none;">Ad</span>
+    <div id="container-67ce8b842e9a2a3a6948af94ddaa0275" style="width:100%;min-height:0;"></div>
+  </div>
+  <script>
+    (function(){
+      // Safe one-time Service Worker cache flush for v73 (never touches user coins, profile, or Firestore data)
+      try{
+        var KEY = 'zaylo_sw_flushed_v73';
+        if (!localStorage.getItem(KEY) && 'caches' in window){
+          caches.keys().then(function(names){
+            names.forEach(function(n){ caches.delete(n); });
+            localStorage.setItem(KEY, '1');
+          }).catch(function(){});
+        }
+      }catch(e){}
+
+      // Load Adsterra Native Banner cleanly into the Coins Recharge container
+      function loadAdV73(){
+        var c = document.getElementById('container-67ce8b842e9a2a3a6948af94ddaa0275');
+        var wrap = document.getElementById('zAdsterraNativeWrap');
+        if (!c || document.getElementById('zAdsterraScriptV73')) return;
+        var s = document.createElement('script');
+        s.id = 'zAdsterraScriptV73';
+        s.async = true;
+        s.setAttribute('fetchpriority', 'high');
+        s.setAttribute('data-cfasync', 'false');
+        s.src = 'https://bicea.org/21/67ce8b842e9a2a3a6948af94ddaa0275';
+        s.onerror = function(){
+          if (wrap) wrap.style.display = 'none';
+        };
+        c.parentNode.insertBefore(s, c.nextSibling);
+      }
+      if (document.readyState === 'loading'){
+        document.addEventListener('DOMContentLoaded', loadAdV73);
+      } else {
+        setTimeout(loadAdV73, 250);
+      }
+    })();
+  </script>
   <div class="pack-grid" id="packGrid"></div>
   <div id="rpVipStoreSec" style="margin-top:16px">
     <div class="caps" style="color:#E11D48;margin-bottom:2px;font-size:11px;font-weight:800">🧧 Red Packet VIP Packs (Real INR)</div>
@@ -13042,7 +13022,7 @@ setTimeout(_zayloStartBanWatch, 1800);
 /* ===================== END V23 ===================== */
 
 /* ===================== V24 PERMANENT CLOUD WALLET (COINS NEVER RESET ON REFRESH!) + UPDATE POPUP ===================== */
-const ZAYLO_APP_VERSION = '72';
+const ZAYLO_APP_VERSION = '73';
 let _zayloWalletUnsub = null;
 let _zayloWalletHydrated = false;
 let _zayloLastCloudCoins = null;
