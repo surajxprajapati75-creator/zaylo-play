@@ -6008,7 +6008,10 @@ const PACKS = [
   { id:'p3', inr:199, coins:600,  tag:'POPULAR',     bonus:'600 coins + 2 Red Packets (100×2)', packets:[100,100], skins:[], vipDays:0, vipLabel:'' },
   { id:'p4', inr:349, coins:1200, tag:'+TEXT SKIN',  bonus:'1,200 coins + 1 VIP Text Skin', packets:[], skins:['gold'], vipDays:0, vipLabel:'' },
   { id:'p5', inr:499, coins:2200, tag:'7D VIP',      bonus:'2,200 + 2 Skins + 7-Day VIP Badge & Frame', packets:[], skins:['gold','pink'], vipDays:7, vipLabel:'VIP' },
-  { id:'p6', inr:899, coins:4999, tag:'BEST VALUE',  bonus:'4,999 + 3 Skins + 30-Day VIP Badge & Glow', packets:[], skins:['gold','pink','galaxy'], vipDays:30, vipLabel:'VIP ROYAL' }
+  { id:'p6', inr:899, coins:4999, tag:'BEST VALUE',  bonus:'4,999 + 3 Skins + 30-Day VIP Badge & Glow', packets:[], skins:['gold','pink','galaxy'], vipDays:30, vipLabel:'VIP ROYAL' },
+  { id:'p7_10k', inr:1900, coins:10000, tag:'10K COINS', bonus:'10,000 Coins + 2 VIP Skins', packets:[], skins:['gold','pink'], vipDays:30, vipLabel:'VIP 1M' },
+  { id:'p8_30k', inr:3900, coins:30000, tag:'30K COINS', bonus:'30,000 Coins + 3 Skins + Frame', packets:[], skins:['gold','pink','galaxy'], vipDays:30, vipLabel:'VIP PRO' },
+  { id:'p9_50k', inr:4999, coins:50000, tag:'50K MEGA VIP', bonus:'50,000 Coins + 3 Frames (1M) + 3 Text FX (1M) + Badge (1M)', packets:[], skins:['gold','pink','galaxy'], vipDays:30, vipLabel:'MEGA VIP' }
 ];
 let selPackIdx = 0;
 function openRecharge(){ openModal('rechargeModal'); renderRecharge(); }
@@ -8884,7 +8887,7 @@ const RP_VIP_PACKS = [
     title: '499 🪙 Red Packet',
     tag: 'STARTER',
     mega: false,
-    perks: '499 Coins Red Packet · Instant room rain & gifting pack'
+    perks: 'Sealed 🧧 499 Bag · Saved in Package (not direct coins). Drop in room or gift friend!'
   },
   {
     id: 'rp_999',
@@ -8893,7 +8896,7 @@ const RP_VIP_PACKS = [
     title: '999 🪙 Red Packet',
     tag: 'POPULAR',
     mega: false,
-    perks: '999 Coins Red Packet · Bigger room rain & gift balance'
+    perks: 'Sealed 🧧 999 Bag · Saved in Package (not direct coins). Drop in room or gift friend!'
   },
   {
     id: 'rp_5999',
@@ -8920,7 +8923,7 @@ const RP_VIP_PACKS = [
     title: '30K 🪙 Red Packet',
     tag: '2 MONTHS VIP',
     mega: false,
-    perks: '30,000 Coins Red Packet · Saved in Package · Room Rain + 2 Months VIP Perks'
+    perks: 'Sealed 🧧 30K Bag · Saved in Package (not direct coins) · 2 Months VIP Perks'
   },
   {
     id: 'rp_50k_mega',
@@ -8929,7 +8932,7 @@ const RP_VIP_PACKS = [
     title: '50K 🪙 MEGA VIP Packet',
     tag: '1 MONTH VIP',
     mega: true,
-    perks: '50,000 Coins · 3 Frames (1 Month) · 3 Text Effects (1 Month) · Profile Badge (1 Month) · Saved in Red Packet Package!'
+    perks: 'Sealed 🧧 50K Bag · 3 Frames (1M) · 3 Text FX (1M) · Badge (1M) · Saved in Package!'
   }
 ];
 let selRpVipIdx = -1;
@@ -13137,7 +13140,7 @@ setTimeout(_zayloStartBanWatch, 1800);
 /* ===================== END V23 ===================== */
 
 /* ===================== V24 PERMANENT CLOUD WALLET (COINS NEVER RESET ON REFRESH!) + UPDATE POPUP ===================== */
-const ZAYLO_APP_VERSION = '79';
+const ZAYLO_APP_VERSION = '80';
 let _zayloWalletUnsub = null;
 let _zayloWalletHydrated = false;
 let _zayloLastCloudCoins = null;
@@ -19884,7 +19887,7 @@ body:not([data-screen="discoverScreen"]) #zMomentsSnowVid{
 (function(){
   // Safe one-time Service Worker cache flush for v74 (never touches user coins, DPs, friends, or Firestore data)
   try {
-    var FK = 'zaylo_sw_flushed_v79';
+    var FK = 'zaylo_sw_flushed_v80';
     if (!localStorage.getItem(FK) && 'caches' in window) {
       caches.keys().then(function(names){
         names.forEach(function(n){ caches.delete(n); });
@@ -20558,11 +20561,16 @@ body:not([data-screen="discoverScreen"]) #zMomentsSnowVid{
     <div style="font-size:32px;line-height:1;">🧧</div>
     <div style="font-family:'Fredoka';font-size:18px;font-weight:700;margin-top:6px;">Red Packet Timer Set Karein</div>
     <div id="zRpTimerInfo" style="font-size:12px;color:#475569;margin:6px 0 12px;">Exact coins divided across falling envelopes — miss kiye to coins nahi milenge!</div>
-    <div style="display:flex;gap:8px;">
+    <div style="display:flex;gap:8px;margin-bottom:10px;">
+      <button type="button" class="z-rpt-btn" onclick="window._confirmRpRain(3)">3 sec</button>
       <button type="button" class="z-rpt-btn" onclick="window._confirmRpRain(10)">10 sec</button>
-      <button type="button" class="z-rpt-btn" onclick="window._confirmRpRain(30)">30 sec</button>
       <button type="button" class="z-rpt-btn" onclick="window._confirmRpRain(60)">1 min</button>
     </div>
+    <div style="text-align:left;background:#F8FAFC;border:1px solid #CBD5E1;border-radius:11px;padding:8px 10px;margin-bottom:8px;">
+      <div style="font-size:10.5px;font-weight:800;color:#334155;margin-bottom:4px;">🔒 Optional Room Lock PIN (khali = sabke liye open)</div>
+      <input id="zRpLockPinInp" type="text" maxlength="6" placeholder="e.g. 1234 (optional)" style="width:100%;padding:6px 8px;border:1px solid #94A3B8;border-radius:8px;font-size:12px;box-sizing:border-box;">
+    </div>
+    <button type="button" onclick="window._giftRpToFriend()" style="width:100%;padding:8px 10px;border:none;border-radius:11px;background:linear-gradient(135deg,#0EA5E9,#6366F1);color:#FFFFFF;font-size:11.5px;font-weight:800;cursor:pointer;margin-bottom:4px;">🎁 Send Sealed Bag to a Friend</button>
     <button type="button" onclick="document.getElementById('zRpTimerModal').classList.remove('open')" style="margin-top:10px;border:none;background:none;color:#64748B;font-size:12px;font-weight:700;cursor:pointer;">Cancel</button>
   </div>
 </div>
@@ -20598,14 +20606,14 @@ body:not([data-screen="discoverScreen"]) #zMomentsSnowVid{
   window._launchExactRpRain = function(totalCoins, durationSec, senderName){
     var layer = document.getElementById('zRpRainLayer');
     if (!layer) return;
-    durationSec = Math.max(10, Math.min(60, parseInt(durationSec, 10) || 10));
+    durationSec = Math.max(3, Math.min(60, parseInt(durationSec, 10) || 10));
     var parts = totalCoins >= 30000 ? 24 : (totalCoins >= 10000 ? 20 : (totalCoins >= 5000 ? 16 : (totalCoins >= 900 ? 12 : 10)));
     var slices = splitExactCoins(totalCoins, parts);
     layer.innerHTML = '';
     layer.classList.add('open');
 
     var grabbed = 0;
-    var stepMs = Math.max(250, Math.floor((durationSec * 1000 - 2500) / slices.length));
+    var stepMs = Math.max(120, Math.floor(Math.max(800, durationSec * 1000 - 1200) / slices.length));
     slices.forEach(function(amt, i){
       setTimeout(function(){
         var env = document.createElement('div');
@@ -20677,7 +20685,8 @@ body:not([data-screen="discoverScreen"]) #zMomentsSnowVid{
       durationSec: sec,
       screenId: ctx.screenId,
       roomName: ctx.roomName,
-      label: amt + ' Coins Red Packet (' + sec + 's)',
+      lockPin: ((document.getElementById('zRpLockPinInp') && document.getElementById('zRpLockPinInp').value) || '').trim(),
+      label: amt + ' Coins 🧧 Bag (' + sec + 's)',
       at: Date.now()
     };
     try{
@@ -20689,6 +20698,31 @@ body:not([data-screen="discoverScreen"]) #zMomentsSnowVid{
       window.ZayloRedPacket.showDropToast(payload);
     }
     window._launchExactRpRain(amt, sec, sender);
+  };
+
+  window._giftRpToFriend = function(){
+    if (_pendingPkgIdx < 0 || !state || !Array.isArray(state.redPackets) || _pendingPkgIdx >= state.redPackets.length) return;
+    var fname = window.prompt('🎁 Enter Friend Name or UID to send this sealed 🧧 Red Packet Bag:');
+    if (!fname || !fname.trim()) return;
+    var amt = Number(state.redPackets.splice(_pendingPkgIdx, 1)[0]) || 0;
+    _pendingPkgIdx = -1;
+    try{
+      if (typeof save === 'function') save();
+      if (typeof saveToCloud === 'function') saveToCloud(true);
+      if (typeof renderGifts === 'function') renderGifts();
+      if (typeof renderRecharge === 'function') renderRecharge();
+      if (typeof fbDb !== 'undefined' && fbDb){
+        fbDb.collection('rooms').doc('_zaylo_red_packets').collection('gifts').add({
+          to: fname.trim(),
+          from: (state && state.name) ? String(state.name) : 'Player',
+          coins: amt,
+          at: Date.now()
+        }).catch(function(){});
+      }
+    }catch(e){}
+    var m = document.getElementById('zRpTimerModal');
+    if (m) m.classList.remove('open');
+    if (typeof toast === 'function') toast('🎁 Sealed ' + amt + ' Coins 🧧 Bag sent to ' + fname.trim() + '!');
   };
 
   // D. Upgrade top notification to include bold "Go ›" button that jumps directly to the room!
@@ -20708,8 +20742,15 @@ body:not([data-screen="discoverScreen"]) #zMomentsSnowVid{
       var t = document.getElementById('zRpDropToast');
       if (t) t.classList.remove('open');
       var drop = window._lastRpDropPayload || { coins: 499, durationSec: 30, screenId: 'voiceScreen', senderName: 'Player' };
+      if (drop.lockPin) {
+        var entered = window.prompt('🔒 Locked Red Packet Room! Enter PIN to unlock & grab coins:');
+        if (entered === null || entered.trim() !== String(drop.lockPin)) {
+          if (typeof toast === 'function') toast('❌ Wrong Lock PIN! Red Packet locked hai.');
+          return;
+        }
+      }
       if (drop.screenId && typeof go === 'function') go(drop.screenId);
-      window._launchExactRpRain(drop.coins || 499, drop.durationSec || 30, drop.senderName || 'Player');
+      window._launchExactRpRain(drop.coins || 499, drop.durationSec || 10, drop.senderName || 'Player');
     };
     var _origShowToast = window.ZayloRedPacket.showDropToast;
     window.ZayloRedPacket.showDropToast = function(drop){
@@ -20784,7 +20825,7 @@ body:not([data-screen="discoverScreen"]) #zMomentsSnowVid{
     if (!box) return;
     var rps = (typeof state !== 'undefined' && state && Array.isArray(state.redPackets)) ? state.redPackets : [];
     if (!rps.length){
-      box.innerHTML = '<div style="padding:10px;border-radius:12px;background:#FFF7ED;border:1px dashed #FDBA74;font-size:11.5px;color:#9A3412;">Abhi aapke Package mein koi Red Packet nahi hai. Neeche se buy karein!</div>';
+      box.innerHTML = '<div style="padding:10px;border-radius:12px;background:#FFF7ED;border:1px dashed #FDBA74;font-size:11.5px;color:#9A3412;">Abhi aapke Package mein koi 🧧 Red Packet Bag nahi hai. Buy karke room mein drop karein!</div>';
       return;
     }
     box.innerHTML = '<div style="font-size:11px;font-weight:800;color:#DC2626;text-align:left;">📦 My Package Red Packets (' + rps.length + '):</div>' +
