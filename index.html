@@ -1386,12 +1386,14 @@ label.lb{display:block;font-size:10px;letter-spacing:.14em;text-transform:upperc
   color:#334155;margin-bottom:7px;display:flex;align-items:center;gap:5px;
 }
 .rp-vip-grid{
-  display:flex;flex-direction:column;gap:8px;margin-top:8px;
+  display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px;
 }
 .rp-vip-card{
-  text-align:left;width:100%;border:1.5px solid #FBCFE8;border-radius:14px;padding:10px 12px;
+  text-align:left;width:100%;border:1.5px solid #FBCFE8;border-radius:13px;padding:8px 8px;
   background:linear-gradient(135deg,#FFF1F2,#FFFBEB);cursor:pointer;position:relative;transition:.15s;
+  font-size:11px;min-width:0;
 }
+.rp-vip-card.mega{grid-column:1 / -1;}
 .rp-vip-card.sel{
   border-color:#E11D48;box-shadow:0 0 0 3px rgba(225,29,72,.18);transform:scale(1.01);
 }
@@ -2389,9 +2391,9 @@ html,body{overscroll-behavior-y:auto;overflow-y:auto;touch-action:pan-y;}
 
     <div class="me-vol-card">
       <div class="row" style="gap:8px;margin-bottom:7px">
-        <span style="font-size:18px">🎄</span>
+        <span style="font-size:18px">🎵</span>
         <div style="flex:1;min-width:0">
-          <div style="font-family:'Fredoka';font-size:13.5px;font-weight:700">Background Christmas Music</div>
+          <div style="font-family:'Fredoka';font-size:13.5px;font-weight:700">Background Music</div>
           <div style="font-size:10px;opacity:.82" id="meBgmStatus">Ready to play</div>
         </div>
         <button class="btn sm" id="meBgmPlayBtn" style="width:auto;padding:0 11px;background:#FFD23F;color:#3B2000;font-weight:700;height:30px;font-size:11px" onclick="toggleBgChristmasMusic()">▶ Play</button>
@@ -2556,8 +2558,13 @@ html,body{overscroll-behavior-y:auto;overflow-y:auto;touch-action:pan-y;}
   </div>
   <div class="gscreen" style="margin-top:-18px;background:#fff;border-radius:22px 22px 0 0;padding-top:18px">
     <div class="plate" style="margin-bottom:12px">
-      <div class="caps" style="color:var(--mut)">Your prompt</div>
-      <div style="font-family:'Fredoka';font-size:22px;font-weight:600;margin-top:4px">Draw a <span style="color:var(--cy2)">fruit</span> 🍎</div>
+      <div id="zDrawTopPrompt" style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+        <div style="min-width:0;flex:1;">
+          <div id="zDrawTopMeta" class="caps" style="color:var(--or2);font-weight:800;">⭐ Level 1 · Loading...</div>
+          <div id="zDrawTopHint" style="font-family:'Fredoka';font-size:18px;font-weight:600;margin-top:3px;color:#0F172A;">Naya word load ho raha hai...</div>
+        </div>
+        <button type="button" onclick="window._zSkipDrawWord && window._zSkipDrawWord()" style="flex-shrink:0;border:none;border-radius:999px;padding:7px 12px;background:linear-gradient(135deg,#0EA5E9,#6366F1);color:#FFFFFF;font-size:11.5px;font-weight:800;cursor:pointer;">Next ↻</button>
+      </div>
     </div>
     <canvas id="drawCanvas"></canvas>
     <div class="row" style="gap:9px;margin:12px 0">
@@ -2740,7 +2747,7 @@ html,body{overscroll-behavior-y:auto;overflow-y:auto;touch-action:pan-y;}
       <div class="xmas-track-card">
         <span style="font-size:24px" class="xmas-bell">🔔</span>
         <div style="flex:1;min-width:0">
-          <div style="font-family:'Fredoka';font-size:14px;font-weight:700">Jingle Bells (Christmas)</div>
+          <div style="font-family:'Fredoka';font-size:14px;font-weight:700">Background Music</div>
           <div style="font-size:10.5px;opacity:.85" id="xmasPlayStatus">Built-in festive melody · Offline ready</div>
         </div>
         <button class="btn sm" id="xmasPlayBtn" style="width:auto;padding:0 12px;background:#FFD23F;color:#3B2000;font-weight:700" onclick="toggleXmasMusic()">▶ Play</button>
@@ -2873,8 +2880,8 @@ html,body{overscroll-behavior-y:auto;overflow-y:auto;touch-action:pan-y;}
   <div class="mhead"><h3>Live events</h3><button class="mclose" onclick="closeModal('eventsModal')">✕</button></div>
   <div class="card" style="background:linear-gradient(135deg,#0F294A,#1E4E79 58%,#991B1B);color:#fff;border:none;margin-bottom:10px">
     <div class="caps" style="color:#FDE68A">❄️ Winter Special · Live Now</div>
-    <div style="font-family:\'Fredoka\';font-size:18px;font-weight:700;margin:5px 0">🎄 Christmas Snowfall Gala</div>
-    <div style="font-size:12px;opacity:.92;margin-bottom:9px">Enjoy falling snow, swinging bells, Christmas music &amp; festive PK battles!</div>
+    <div style="font-family:\'Fredoka\';font-size:18px;font-weight:700;margin:5px 0">🎉 Zaylo Live Events</div>
+    <div style="font-size:12px;opacity:.92;margin-bottom:9px">Join live PK battles, games &amp; squad events!</div>
     <div class="row" style="gap:7px">
       <button class="btn sm" style="flex:1;background:#FFD23F;color:#3B2000;font-weight:700" onclick="claimWinterGift()">🎁 Claim Snow Gift (+25)</button>
       <button class="btn sm" style="width:auto;padding:0 11px;background:rgba(255,255,255,.2);color:#fff" onclick="closeModal('eventsModal');openModal('musicModal');toggleXmasMusic(true)">🔔 Play Music</button>
@@ -3019,17 +3026,10 @@ html,body{overscroll-behavior-y:auto;overflow-y:auto;touch-action:pan-y;}
     </div>
     <button type="button" id="zCoinAdRewardBtn" onclick="window.ZayloAdMgr && window.ZayloAdMgr.openRewardAd()" style="flex-shrink:0;padding:8px 12px;border:none;border-radius:11px;background:linear-gradient(135deg,#F59E0B,#EA580C);color:#FFFFFF;font-size:11.5px;font-weight:800;cursor:pointer;box-shadow:0 3px 10px rgba(234,88,12,.35);">Watch 30s</button>
   </div>
-  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;margin:0 0 12px;border-radius:14px;background:linear-gradient(135deg,#7F1D1D,#DC2626);border:1.5px solid #FDE047;box-shadow:0 4px 12px rgba(220,38,38,.28);">
-    <div style="min-width:0;flex:1;">
-      <div style="font-size:12.5px;font-weight:800;color:#FEF08A;">🧧 Drop Red Packet Rain</div>
-      <div style="font-size:10.5px;color:#FEE2E2;margin-top:1px;">Sabko 10s notification jayega — tap karke coins lutenge!</div>
-    </div>
-    <button type="button" onclick="window.ZayloRedPacket && window.ZayloRedPacket.dropPacket(50)" style="flex-shrink:0;padding:8px 11px;border:none;border-radius:10px;background:linear-gradient(135deg,#FDE047,#F59E0B);color:#451A03;font-size:11px;font-weight:800;cursor:pointer;">Drop 50 🪙</button>
-  </div>
   <div class="pack-grid" id="packGrid"></div>
   <div id="rpVipStoreSec" style="margin-top:16px">
     <div class="caps" style="color:#E11D48;margin-bottom:2px;font-size:11px;font-weight:800">🧧 Red Packet VIP Packs (Real INR)</div>
-    <div style="font-size:11px;color:var(--mut);margin-bottom:6px">Pack select karke neeche UPI UTR submit karein — verify hote hi coins + saare VIP rewards unlock ho jayenge!</div>
+    <div style="font-size:11px;color:var(--mut);margin-bottom:6px">Itne payment par itne coins ka <b>Red Packet</b> milega aur aapke <b>Gift → Package</b> mein save rahega! UPI UTR verify hote hi rewards unlock honge.</div>
     <div class="rp-vip-grid" id="rpVipGrid"></div>
   </div>
   <div class="card" id="packPayBox" style="margin-top:14px;background:#FFF8FA;border-color:#FFD2E3">
@@ -3140,7 +3140,7 @@ html,body{overscroll-behavior-y:auto;overflow-y:auto;touch-action:pan-y;}
 </div></div></div>
 
 <div class="rp-rain-layer" id="rpRainLayer"></div>
-<audio id="bgXmasAudio" src="starostin-christmas-christmas-music-654067.mp3" loop autoplay preload="auto" playsinline></audio>
+<audio id="bgXmasAudio" src="" loop preload="none" playsinline></audio>
 
 <div class="modal" id="vrYtModal"><div class="mbox" style="padding:16px">
   <div class="mhead"><h3>▶ YouTube Video Room Controls</h3><button class="mclose" onclick="closeModal('vrYtModal')">✕</button></div>
@@ -3152,7 +3152,7 @@ html,body{overscroll-behavior-y:auto;overflow-y:auto;touch-action:pan-y;}
   <div class="caps" style="color:#64748B;margin-bottom:6px">Quick Channels / Open YouTube</div>
   <div class="row" style="gap:7px;flex-wrap:wrap">
     <button class="btn sm white" style="flex:1" onclick="setVrYtId('jfKfPfyJRdk');closeModal('vrYtModal')">🎧 Lo-Fi Live</button>
-    <button class="btn sm white" style="flex:1" onclick="setVrYtId('aAkMkVFwAoo');closeModal('vrYtModal')">🎄 Xmas Hits</button>
+    <button class="btn sm white" style="flex:1" onclick="setVrYtId('aAkMkVFwAoo');closeModal('vrYtModal')">🎵 Chill Hits</button>
     <button class="btn sm cy" style="width:100%" onclick="window.open('https://m.youtube.com','_blank')">🔎 Search on YouTube App</button>
   </div>
 </div></div>
@@ -3923,7 +3923,7 @@ const TASKS = {
     { id:'d3', ic:'🎁', bg:'#FFE9F1', t:'Send 1 gift', s:'Any gift, any receiver', c:25, x:25, a:20 },
     { id:'d4', ic:'💬', bg:'#EAFBF2', t:'Say hello in chat', s:'Send 1 room message', c:10, x:10, a:10 },
     { id:'d5', ic:'❄️', bg:'#EFF6FF', t:'Daily Login Check-in', s:'Free once every day', c:10, x:10, a:5, dailyFree:true },
-    { id:'d6', ic:'🔔', bg:'#FEF2F2', t:'Play Christmas music', s:'Open Music & press Play', c:12, x:12, a:8 },
+    { id:'d6', ic:'🔔', bg:'#FEF2F2', t:'Play background music', s:'Open Music & press Play', c:12, x:12, a:8 },
     { id:'d7', ic:'📸', bg:'#F3E8FF', t:'Post a Moment', s:'Share photo, video or song', c:15, x:15, a:10 }
   ],
   growth: [
@@ -4716,23 +4716,23 @@ function _zPickNextDrawWord(){
   _zUpdateDrawHintBanner();
   return next;
 }
+function _zSyncDrawLv(){
+  var st = window._zDrawState;
+  var zLv = (window.ZayloLevels && typeof window.ZayloLevels.get === 'function') ? window.ZayloLevels.get('gDraw') : st.lv;
+  var best = Math.max(1, st.lv || 1, zLv || 1);
+  st.lv = best;
+  return best;
+}
 function _zUpdateDrawHintBanner(){
   var st = window._zDrawState;
   if (!st.cur) { _zPickNextDrawWord(); return; }
-  var b = document.getElementById('zDrawLvBanner');
-  if (!b){
-    var r = document.getElementById('drawResult');
-    if (r && r.parentNode){
-      b = document.createElement('div');
-      b.id = 'zDrawLvBanner';
-      b.style.cssText = 'margin:8px 0;padding:8px 12px;border-radius:12px;background:rgba(15,23,42,.82);border:1px solid rgba(56,189,248,.45);color:#F8FAFC;font-size:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;';
-      r.parentNode.insertBefore(b, r);
-    }
-  }
-  if (b){
-    b.innerHTML = '<div><b style="color:#FDE047;">⭐ Lv.' + st.lv + '</b> · <span>' + st.cur.c + '</span> · <span style="color:#BAE6FD;">' + st.cur.h + '</span></div>' +
-      '<button type="button" onclick="window._zSkipDrawWord()" style="flex-shrink:0;border:none;border-radius:999px;padding:4px 9px;font-size:10px;font-weight:800;background:#0EA5E9;color:#fff;cursor:pointer;">Next ↻</button>';
-  }
+  var lv = _zSyncDrawLv();
+  var oldBottom = document.getElementById('zDrawLvBanner');
+  if (oldBottom && oldBottom.parentNode) oldBottom.parentNode.removeChild(oldBottom);
+  var meta = document.getElementById('zDrawTopMeta');
+  var hint = document.getElementById('zDrawTopHint');
+  if (meta) meta.textContent = '⭐ Level ' + lv + ' · ' + st.cur.c;
+  if (hint) hint.textContent = st.cur.h;
 }
 window._zSkipDrawWord = function(){
   _zPickNextDrawWord();
@@ -5868,7 +5868,21 @@ function renderGifts(){
       const shown = GIFTS.map(function(g, i){ return { g:g, i:i }; }).filter(function(o){
         return o.g.cat === giftFilter;
       });
-      grid.innerHTML = shown.map(function(o){
+      let pkgPrefix = '';
+      if (giftFilter === 'package') {
+        const rps = (typeof state !== 'undefined' && state && Array.isArray(state.redPackets)) ? state.redPackets : [];
+        if (rps.length > 0) {
+          pkgPrefix = rps.map(function(amt, idx){
+            return '<button type="button" class="gcard tier-lux" style="border-color:#F59E0B;background:linear-gradient(135deg,#7F1D1D,#DC2626);" onclick="window._usePackageRedPacket(' + idx + ')">' +
+              '<span class="gbadge">FREE</span>' +
+              '<div class="ge" style="background:linear-gradient(135deg,#FDE047,#F59E0B);">🧧</div>' +
+              '<div class="gn">' + amt + ' Coins</div>' +
+              '<div class="gp">Tap to Open</div>' +
+            '</button>';
+          }).join('');
+        }
+      }
+      grid.innerHTML = pkgPrefix + shown.map(function(o){
         const isLux = (o.g.p >= 500 || o.g.cat === 'special' || o.g.cat === 'noble' || o.g.cat === 'vip');
         const bg = GIFT_BG_BY_CAT[o.g.cat] || 'linear-gradient(135deg,#6366F1,#EC4899)';
         return '<button class="gcard ' + (o.i === giftPick ? 'sel' : '') + (isLux ? ' tier-lux' : '') + '" onclick="pickGift(' + o.i + ')">' +
@@ -6051,6 +6065,21 @@ function submitRechargeOrder(){
   sfx.coin();
 }
 function demoActivatePack(){ toast('Demo / fake payment disabled. Submit real UPI UTR after paying.'); }
+window._usePackageRedPacket = function(idx){
+  try{
+    if (!state.redPackets || idx < 0 || idx >= state.redPackets.length) return;
+    const amt = Number(state.redPackets.splice(idx, 1)[0]) || 0;
+    addCoins(amt); save();
+    if (typeof saveToCloud === 'function') saveToCloud(true);
+    if (typeof setCoins === 'function') setCoins();
+    if (typeof renderGifts === 'function') renderGifts();
+    if (typeof renderRecharge === 'function') renderRecharge();
+    if (window.ZayloRedPacket && typeof window.ZayloRedPacket.spawnRain === 'function') {
+      window.ZayloRedPacket.spawnRain(amt, (state.name || 'You'));
+    }
+    if (typeof toast === 'function') toast('🧧 Package Red Packet opened: +' + amt + ' coins!');
+  }catch(e){}
+};
 function openRedPacket(){
   if (!state.redPackets || !state.redPackets.length) return;
   const amt = state.redPackets.shift();
@@ -6993,9 +7022,9 @@ function toggleMusicMute(){
   applyAllAudioVolume();
 }
 function syncMusicDiscUI(){
-  const label = (typeof bgXmasPlaying !== 'undefined' && bgXmasPlaying) ? 'Game Music 🎄' : (xmasPlaying ? 'Jingle Bells 🎄' : 'Game Music');
-  const mf = $('#musicFabTxt'); if (mf && (xmasPlaying || mf.textContent === 'Jingle Bells 🎄')) mf.textContent = label;
-  const pm = $('#pkMusicTxt'); if (pm && (xmasPlaying || pm.textContent === 'Jingle Bells 🎄')) pm.textContent = label;
+  const label = (typeof bgXmasPlaying !== 'undefined' && bgXmasPlaying) ? 'Game Music ♪' : (xmasPlaying ? 'Game Music ♪' : 'Game Music');
+  const mf = $('#musicFabTxt'); if (mf && (xmasPlaying || mf.textContent === 'Game Music ♪')) mf.textContent = label;
+  const pm = $('#pkMusicTxt'); if (pm && (xmasPlaying || pm.textContent === 'Game Music ♪')) pm.textContent = label;
   $$('.mdisc').forEach(function(d){ d.classList.toggle('spinning', xmasPlaying); });
   const btn = $('#xmasPlayBtn'); if (btn) btn.textContent = xmasPlaying ? '⏸ Pause' : '▶ Play';
   const st = $('#xmasPlayStatus'); if (st) st.textContent = xmasPlaying ? 'Playing festive bells ♪' : 'Built-in festive melody · Offline ready';
@@ -7109,7 +7138,7 @@ setInterval(function(){
   try{
     const cur = $('#nowPlaying');
     const txt = (cur && cur.textContent && cur.textContent !== 'Nothing playing' && cur.textContent !== 'PICK A TRACK') ? cur.textContent : '';
-    const label = (typeof bgXmasPlaying !== 'undefined' && bgXmasPlaying) ? 'Game Music 🎄' : (xmasPlaying ? 'Jingle Bells 🎄' : (txt || 'Game Music'));
+    const label = (typeof bgXmasPlaying !== 'undefined' && bgXmasPlaying) ? 'Game Music ♪' : (xmasPlaying ? 'Game Music ♪' : (txt || 'Game Music'));
     const mf = $('#musicFabTxt'); if (mf && mf.textContent !== label) mf.textContent = label;
     const pm = $('#pkMusicTxt'); if (pm && pm.textContent !== label) pm.textContent = label;
     const playing = xmasPlaying || (!!txt && document.querySelector('audio') && !document.querySelector('audio').paused);
@@ -7236,7 +7265,7 @@ function syncVolumeAllUI(){
   const b1 = $('#volMuteBtn'); if (b1) b1.textContent = ic;
   const b2 = $('#meVolMuteBtn'); if (b2) b2.textContent = ic;
   const pb = $('#meBgmPlayBtn'); if (pb) pb.textContent = (bgXmasPlaying || xmasPlaying) ? '⏸ Pause' : '▶ Play';
-  const ps = $('#meBgmStatus'); if (ps) ps.textContent = bgXmasPlaying ? 'Playing Christmas BGM ♪' : (xmasPlaying ? 'Playing Jingle Bells ♪' : 'Ready to play');
+  const ps = $('#meBgmStatus'); if (ps) ps.textContent = bgXmasPlaying ? 'Playing Music ♪' : (xmasPlaying ? 'Playing Music ♪' : 'Ready to play');
 }
 const _origApplyVol = applyAllAudioVolume;
 applyAllAudioVolume = function(){
@@ -7259,7 +7288,7 @@ function toggleBgChristmasMusic(){
       p.then(function(){
         bgXmasPlaying = true;
         syncVolumeAllUI();
-        toast('🎄 Christmas music playing!');
+        toast('🎵 Background music playing!');
       }).catch(function(){
         // Fallback to built-in Jingle Bells if MP3 file not uploaded to GitHub yet
         toggleXmasMusic(true);
@@ -9310,7 +9339,7 @@ let _momCmtUnsub = null;
 const MOM_EMOJIS = ['😍','🔥','😂','🥺','❤️','🎉','👑','✨','🎵','💯','🌹','😎','🥳','💖'];
 const MOM_SONGS = [
   '',
-  '♪ Christmas Magic (BGM)',
+  '♪ Chill Magic (BGM)',
   '♪ Neon Chill Vibes',
   '♪ Late Night Lo-Fi',
   '♪ Romantic Rain Mood',
@@ -10110,7 +10139,7 @@ function applyBgmAudioOnly(){
   const lbl = document.getElementById('bgmVolLbl');
   if (lbl) lbl.textContent = (zayloBgmMuted ? 0 : Math.round(zayloBgmVol * 100)) + '%';
   const btn = document.getElementById('bgmMuteBtn');
-  if (btn) btn.textContent = (zayloBgmMuted || zayloBgmVol === 0) ? '🔇' : '🎄';
+  if (btn) btn.textContent = (zayloBgmMuted || zayloBgmVol === 0) ? '🔇' : '🎵';
   const sld = document.getElementById('bgmVolSlider');
   if (sld) sld.value = String(Math.round(zayloBgmVol * 100));
 }
@@ -10180,7 +10209,7 @@ function injectDualVolumeMixer(){
     '</div>' +
     '<div style="font-size:11.5px;font-weight:700;color:#0F172A;margin-top:10px">🎄 Background Music (BGM) Volume: <span id="bgmVolLbl">' + Math.round(zayloBgmVol*100) + '%</span></div>' +
     '<div class="dual-vol-row">' +
-      '<button type="button" class="btn sm white" id="bgmMuteBtn" style="width:auto;padding:0 10px;height:30px" onclick="toggleBgmMuteOnly()">' + (zayloBgmMuted ? '🔇' : '🎄') + '</button>' +
+      '<button type="button" class="btn sm white" id="bgmMuteBtn" style="width:auto;padding:0 10px;height:30px" onclick="toggleBgmMuteOnly()">' + (zayloBgmMuted ? '🔇' : '🎵') + '</button>' +
       '<input type="range" id="bgmVolSlider" min="0" max="100" value="' + Math.round(zayloBgmVol*100) + '" oninput="setBgmVolumeOnly(this.value)">' +
     '</div>';
   const head = inner.querySelector('.mhead');
@@ -13091,7 +13120,7 @@ setTimeout(_zayloStartBanWatch, 1800);
 /* ===================== END V23 ===================== */
 
 /* ===================== V24 PERMANENT CLOUD WALLET (COINS NEVER RESET ON REFRESH!) + UPDATE POPUP ===================== */
-const ZAYLO_APP_VERSION = '76';
+const ZAYLO_APP_VERSION = '77';
 let _zayloWalletUnsub = null;
 let _zayloWalletHydrated = false;
 let _zayloLastCloudCoins = null;
@@ -19838,7 +19867,7 @@ body:not([data-screen="discoverScreen"]) #zMomentsSnowVid{
 (function(){
   // Safe one-time Service Worker cache flush for v74 (never touches user coins, DPs, friends, or Firestore data)
   try {
-    var FK = 'zaylo_sw_flushed_v76';
+    var FK = 'zaylo_sw_flushed_v77';
     if (!localStorage.getItem(FK) && 'caches' in window) {
       caches.keys().then(function(names){
         names.forEach(function(n){ caches.delete(n); });
@@ -20215,7 +20244,7 @@ body:not([data-screen="discoverScreen"]) #zMomentsSnowVid{
     render: renderLvPill,
     next: function(gid){
       const nl = bumpLv(gid);
-      if (gid === 'gDraw' && typeof window._zSkipDrawWord === 'function') window._zSkipDrawWord();
+      if (gid === 'gDraw'){ if (window._zDrawState) window._zDrawState.lv = nl; if (typeof window._zSkipDrawWord === 'function') window._zSkipDrawWord(); }
       if (typeof toast === 'function') toast('⭐ Level ' + nl + ' started! Naya challenge ready.');
     }
   };
@@ -20289,7 +20318,7 @@ body:not([data-screen="discoverScreen"]) #zMomentsSnowVid{
     const bar = document.getElementById('zRpToastBar');
     if (!t || !ti || !su || !sec || !bar) return;
 
-    ti.textContent = '🧧 ' + (drop.senderName || 'A player') + ' dropped a ' + (drop.coins || 50) + ' Coin Red Packet!';
+    ti.textContent = '🧧 ' + (drop.senderName || 'Player') + ' dropped ' + (drop.label || ((drop.coins || 499) + ' Coin Red Packet')) + (drop.price ? (' (' + drop.price + ')') : '') + '!';
     su.textContent = 'Tap karke turant coins loot lo!';
     toastLeft = 10;
     sec.textContent = '10s';
@@ -20369,6 +20398,69 @@ body:not([data-screen="discoverScreen"]) #zMomentsSnowVid{
   };
 
   setTimeout(listenDrops, 2000);
+})();
+</script>
+<style>
+/* === V77: Permanent Removal of ALL Christmas Decorations === */
+.winter-garland, .xmas-lights-bar, .me-tree-badge, .me-santa-badge, .winter-banner, .xmas-track-card, .me-winter-layer, #winterSnow {
+  display: none !important;
+  visibility: hidden !important;
+  height: 0 !important;
+  overflow: hidden !important;
+  pointer-events: none !important;
+}
+</style>
+
+<script>
+(function(){
+  // V77: Trigger 10s top notification + falling Red Packet rain with exact pack Coins & INR Price!
+  function triggerVipPackRain(label, coins, price){
+    var me = (typeof state !== 'undefined' && state && state.name) ? String(state.name) : 'Player';
+    var dropId = 'rpp_' + Date.now() + '_' + Math.floor(Math.random()*999);
+    var payload = { id: dropId, senderName: me, coins: coins, label: label, price: price, at: Date.now() };
+    if (window.ZayloRedPacket && typeof window.ZayloRedPacket.showDropToast === 'function') {
+      window.ZayloRedPacket.showDropToast(payload);
+    }
+    if (window.ZayloRedPacket && typeof window.ZayloRedPacket.spawnRain === 'function') {
+      window.ZayloRedPacket.spawnRain(coins, me);
+    }
+  }
+  window.zTriggerVipPackRain = triggerVipPackRain;
+
+  // Decorate Red Packet VIP cards once rendered inside #rpVipGrid with clean 2-col rain trigger button
+  function attachRpPackRainButtons(){
+    var grid = document.getElementById('rpVipGrid');
+    if (!grid) return;
+    var cards = grid.querySelectorAll('.rp-vip-card');
+    var packs = [
+      { label:'499 Coins Red Packet', coins:499, price:'₹69' },
+      { label:'999 Coins Red Packet', coins:999, price:'₹149' },
+      { label:'5,999 Coins Red Packet', coins:5999, price:'₹649' },
+      { label:'10K Coins Red Packet', coins:10000, price:'₹1,450' },
+      { label:'50K MEGA VIP Packet', coins:50000, price:'₹4,500' }
+    ];
+    cards.forEach(function(card, idx){
+      if (card.querySelector('.z-rp-rain-btn')) return;
+      var pk = packs[idx];
+      if (!pk) return;
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'z-rp-rain-btn';
+      b.textContent = '🧧 Drop Rain · ' + pk.price;
+      b.style.cssText = 'margin-top:6px;width:100%;border:none;border-radius:9px;padding:5px 6px;font-size:9.5px;font-weight:800;cursor:pointer;background:linear-gradient(135deg,#DC2626,#B91C1C);color:#FEF08A;box-shadow:0 2px 6px rgba(220,38,38,.3);';
+      b.onclick = function(ev){
+        ev.stopPropagation();
+        if (typeof closeModal === 'function') closeModal('rechargeModal');
+        triggerVipPackRain(pk.label, pk.coins, pk.price);
+        if (typeof toast === 'function') toast('🧧 ' + pk.label + ' (' + pk.price + ') notification & rain live!');
+      };
+      card.appendChild(b);
+    });
+  }
+  setInterval(function(){
+    var m = document.getElementById('rechargeModal');
+    if (m && m.classList.contains('open')) attachRpPackRainButtons();
+  }, 500);
 })();
 </script>
 </body>
