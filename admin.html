@@ -141,7 +141,7 @@
     <span style="font-size:18px">🎵</span>
     <div style="flex:1;min-width:120px">
       <div style="font-family:'Fredoka';font-size:13px;font-weight:600;color:#F0F9FF">Admin Background Music</div>
-      <div style="font-size:10px;color:#93C5FD" id="admBgmStatus">Ready · ReelAudio-60689.mp3</div>
+      <div style="font-size:10px;color:#93C5FD" id="admBgmStatus">Ready · zadmin-bgm-colt.mp3</div>
     </div>
     <button type="button" class="btn sm ice" id="admBgmPlayBtn" onclick="toggleAdminBgm()" style="padding:6px 10px">⏸ Pause</button>
     <div style="display:flex;align-items:center;gap:6px;width:100%;margin-top:2px">
@@ -290,7 +290,7 @@
     <div class="card" style="margin-top:12px">
       <h3 style="font-family:'Fredoka';font-size:17px;margin-bottom:6px">🎵 Change Admin Panel Song (From File)</h3>
       <p style="font-size:12px;color:var(--mut);margin-bottom:8px">Apne phone se koi bhi MP3 / audio song select karein — yeh aapke device mein <b>permanently save</b> ho jayega aur har baar Admin Panel open hone par yahi bajega (bina GitHub pe upload kiye)!</p>
-      <div style="font-size:12px;color:#7DD3FC;margin-bottom:10px;font-weight:700">Active Song: <span id="admActiveSongName" style="color:#E0F2FE">ReelAudio-60689.mp3</span></div>
+      <div style="font-size:12px;color:#7DD3FC;margin-bottom:10px;font-weight:700">Active Song: <span id="admActiveSongName" style="color:#E0F2FE">zadmin-bgm-colt.mp3</span></div>
       <input type="file" id="admSongFileInp" accept="audio/*,.mp3,.m4a,.wav,.ogg" onchange="onAdminSongPicked(event)" style="width:100%;margin-bottom:10px;font-size:12px;color:#BAE6FD">
       <button type="button" class="btn sm red" onclick="resetAdminSong()">↺ Reset Default Song</button>
     </div>
@@ -753,7 +753,7 @@ async function lookupPlayerInfo(){
 
 
 <script>
-const ZAYLO_ADMIN_VERSION = '39';
+const ZAYLO_ADMIN_VERSION = '40';
 window._adminApplyUpdateNow = function(){
   if (window._zayloAdminPendingVer) try{ localStorage.setItem('zaylo_admin_applied_ver', String(window._zayloAdminPendingVer)); }catch(e){}
   const goReload = function(){
@@ -842,13 +842,14 @@ document.addEventListener('visibilitychange', function(){
 </script>
 
 
-<audio id="adminBgmAudio" src="ReelAudio-60689.mp3" loop autoplay preload="auto" playsinline></audio>
+<audio id="adminBgmAudio" src="zadmin-bgm-colt.mp3" loop autoplay preload="auto" playsinline></audio>
 <script>
 // === V36: Admin Background Music (Default + Custom File via IndexedDB) + 512x512 PNG Cropper ===
 let _admVol = parseFloat(localStorage.getItem('zaylo_adm_bgm_vol'));
 if (isNaN(_admVol)) _admVol = 0.6;
 let _admMuted = localStorage.getItem('zaylo_adm_bgm_muted') === '1';
-let _admSongName = localStorage.getItem('zaylo_adm_bgm_name') || 'ReelAudio-60689.mp3';
+if (!localStorage.getItem('zaylo_adm_bgm_colt_v40')){ try{ localStorage.removeItem('zaylo_adm_bgm_name'); localStorage.setItem('zaylo_adm_bgm_colt_v40','1'); }catch(e){} }
+let _admSongName = localStorage.getItem('zaylo_adm_bgm_name') || 'zadmin-bgm-colt.mp3';
 let _admSongObjUrl = null;
 
 function _syncAdmBgmUi(){
@@ -937,7 +938,7 @@ function _clearCustomSongBlob(){
 function _applySongSrc(url, name, autoPlay){
   const a = document.getElementById('adminBgmAudio');
   if (!a) return;
-  _admSongName = name || 'ReelAudio-60689.mp3';
+  _admSongName = name || 'zadmin-bgm-colt.mp3';
   try{ localStorage.setItem('zaylo_adm_bgm_name', _admSongName); }catch(e){}
   a.src = url;
   a.load();
@@ -976,7 +977,7 @@ function resetAdminSong(){
     if (_admSongObjUrl) try{ URL.revokeObjectURL(_admSongObjUrl); }catch(e){}
     _admSongObjUrl = null;
     try{ localStorage.removeItem('zaylo_adm_bgm_name'); }catch(e){}
-    _applySongSrc('ReelAudio-60689.mp3', 'ReelAudio-60689.mp3', true);
+    _applySongSrc('zadmin-bgm-colt.mp3', 'zadmin-bgm-colt.mp3', true);
     toast('↺ Default song restored!');
   });
 }
@@ -988,10 +989,10 @@ function _tryStartAdminBgm(){
       _admSongObjUrl = URL.createObjectURL(rec.blob);
       _applySongSrc(_admSongObjUrl, rec.name || 'Custom Song', true);
     } else {
-      _applySongSrc('ReelAudio-60689.mp3', 'ReelAudio-60689.mp3', true);
+      _applySongSrc('zadmin-bgm-colt.mp3', 'zadmin-bgm-colt.mp3', true);
     }
   }).catch(function(){
-    _applySongSrc('ReelAudio-60689.mp3', 'ReelAudio-60689.mp3', true);
+    _applySongSrc('zadmin-bgm-colt.mp3', 'zadmin-bgm-colt.mp3', true);
   });
 }
 setTimeout(_tryStartAdminBgm, 250);

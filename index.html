@@ -12998,7 +12998,7 @@ setTimeout(_zayloStartBanWatch, 1800);
 /* ===================== END V23 ===================== */
 
 /* ===================== V24 PERMANENT CLOUD WALLET (COINS NEVER RESET ON REFRESH!) + UPDATE POPUP ===================== */
-const ZAYLO_APP_VERSION = '74';
+const ZAYLO_APP_VERSION = '75';
 let _zayloWalletUnsub = null;
 let _zayloWalletHydrated = false;
 let _zayloLastCloudCoins = null;
@@ -19278,21 +19278,119 @@ body:not([data-screen="discoverScreen"]) #zMomentsSnowVid{
 }
 .z-gmode-tblue{color:#7DD3FC}
 .z-gmode-tred{color:#FCA5A5}
+/* V75: 4 Extra Game Seats (Host + 4 Seats = 5 Players Together across ALL 8 games) */
+.z-gseats-wrap{
+  margin-top:8px;padding-top:8px;
+  border-top:1px solid rgba(148,163,184,.22);
+}
+.z-gseats-head{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  font-size:10px;font-weight:800;letter-spacing:.3px;color:#FDE68A;margin-bottom:6px;
+}
+.z-gseats-row{
+  display:grid;grid-template-columns:repeat(5,1fr);gap:6px;
+}
+.z-gseat{
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:6px 2px;border-radius:12px;
+  background:rgba(15,23,42,.55);
+  border:1.5px dashed rgba(125,211,252,.45);
+  color:#CBD5E1;cursor:pointer;
+  transition:transform .14s ease,border-color .14s ease,background .14s ease;
+  min-width:0;
+}
+.z-gseat:active{transform:scale(.95);}
+.z-gseat.filled{
+  border-style:solid;border-color:rgba(56,189,248,.78);
+  background:linear-gradient(160deg,rgba(14,165,233,.25),rgba(99,102,241,.22));
+  color:#FFFFFF;
+}
+.z-gseat.host{
+  border-style:solid;border-color:#F59E0B;
+  background:linear-gradient(160deg,rgba(245,158,11,.28),rgba(234,88,12,.18));
+  color:#FEF3C7;
+}
+.z-gseat-av{
+  width:34px;height:34px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;font-weight:800;
+  background:rgba(30,41,59,.9);color:#7DD3FC;
+  border:1.5px solid rgba(125,211,252,.45);
+  overflow:hidden;flex-shrink:0;
+}
+.z-gseat.host .z-gseat-av{
+  border-color:#FBBF24;background:rgba(120,53,15,.65);color:#FDE68A;
+}
+.z-gseat-av img{width:100%;height:100%;object-fit:cover;display:block;}
+.z-gseat-name{
+  font-size:9px;font-weight:700;max-width:100%;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  line-height:1.15;text-align:center;
+}
+.z-gseat-tag{
+  font-size:7.5px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;
+  padding:1px 4px;border-radius:999px;background:rgba(245,158,11,.25);color:#FDE68A;
+}
+.z-gseat-act{
+  display:flex;justify-content:flex-end;margin-top:6px;gap:6px;
+}
+.z-gseat-inv{
+  border:none;border-radius:999px;padding:4px 10px;
+  font-size:9.5px;font-weight:800;cursor:pointer;
+  background:linear-gradient(135deg,#0EA5E9,#6366F1);color:#FFFFFF;
+}
 </style>
 
 <script>
 (function(){
   const MODES = [
-    { id:'4p',  label:'4 Players', blue:4, red:0, desc:'4-Player FFA Mode' },
+    { id:'5p',  label:'5 Players', blue:5, red:0, desc:'Host + 4 Seats (5 Players)' },
     { id:'1v1', label:'1v1',       blue:1, red:1, desc:'1 vs 1 Duel' },
     { id:'2v2', label:'2v2',       blue:2, red:2, desc:'2 vs 2 Squad' },
     { id:'3v3', label:'3v3',       blue:3, red:3, desc:'3 vs 3 Team' },
     { id:'4v4', label:'4v4',       blue:4, red:4, desc:'4 vs 4 Grand Battle' }
   ];
   const GAME_IDS = ['gSpy','gWolf','gLudo','gDraw','gCard','gMic','gSurv','gAlpaca'];
+  const _seatState = {}; // { [gid]: { 1: {uid,name,dp}, 2: ..., 3: ..., 4: ... } }
+  const _seatUnsubs = {};
+
+  function myInfo(){
+    const name = (typeof state !== 'undefined' && state && state.name) ? String(state.name) : 'You';
+    const uid = (typeof state !== 'undefined' && state && state.uid) ? String(state.uid) : '';
+    const dp = (typeof state !== 'undefined' && state && (state.photo || state.avatar || state.dp)) ? String(state.photo || state.avatar || state.dp) : '';
+    return { uid: uid, name: name, dp: dp };
+  }
+  function escHtml(s){
+    return String(s||'').replace(/[&<>"']/g, function(ch){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch];
+    });
+  }
+  function seatRef(gid){
+    if (typeof fbDb !== 'undefined' && fbDb) {
+      return fbDb.collection('rooms').doc('_zaylo_game_seats').collection('games').doc(gid);
+    }
+    return null;
+  }
+  function ensureSeatListener(gid){
+    if (_seatUnsubs[gid]) return;
+    try{
+      const ref = seatRef(gid);
+      if (!ref) return;
+      _seatUnsubs[gid] = ref.onSnapshot(function(snap){
+        if (snap && snap.exists) {
+          const data = snap.data() || {};
+          _seatState[gid] = data.seats || {};
+        } else {
+          _seatState[gid] = {};
+        }
+        const sc = document.getElementById(gid);
+        if (sc && sc.classList.contains('active')) renderGameModeBar(gid);
+      }, function(){});
+    }catch(e){}
+  }
 
   window.zayloGetGameMode = function(gid){
-    try{ return localStorage.getItem('zaylo_gmode_' + gid) || '4p'; }catch(e){ return '4p'; }
+    try{ return localStorage.getItem('zaylo_gmode_' + gid) || '5p'; }catch(e){ return '5p'; }
   };
   window.zayloSetGameMode = function(gid, modeId){
     try{ localStorage.setItem('zaylo_gmode_' + gid, modeId); }catch(e){}
@@ -19300,10 +19398,53 @@ body:not([data-screen="discoverScreen"]) #zMomentsSnowVid{
     const m = MODES.find(function(x){ return x.id === modeId; }) || MODES[0];
     if (typeof toast === 'function') toast('🎮 ' + m.label + ' (' + m.desc + ') selected!');
   };
+  window.zayloTapGameSeat = function(gid, seatNum){
+    const me = myInfo();
+    const curMap = Object.assign({}, _seatState[gid] || {});
+    const occupant = curMap[String(seatNum)];
+    if (occupant && occupant.uid && me.uid && occupant.uid === me.uid) {
+      delete curMap[String(seatNum)];
+      _seatState[gid] = curMap;
+      if (typeof toast === 'function') toast('Seat ' + seatNum + ' khali kar di!');
+    } else if (occupant && occupant.name) {
+      if (typeof toast === 'function') toast('Seat ' + seatNum + ': ' + occupant.name + ' (Occupied)');
+      return;
+    } else {
+      // Move from any previous seat held by same player
+      if (me.uid) {
+        [1,2,3,4].forEach(function(k){
+          if (curMap[String(k)] && curMap[String(k)].uid === me.uid) delete curMap[String(k)];
+        });
+      }
+      curMap[String(seatNum)] = { uid: me.uid || ('local_' + Date.now()), name: me.name, dp: me.dp, at: Date.now() };
+      _seatState[gid] = curMap;
+      if (typeof toast === 'function') toast('🪑 Seat ' + seatNum + ' par aap baith gaye!');
+    }
+    try{
+      const ref = seatRef(gid);
+      if (ref) ref.set({ seats: curMap, updatedAt: Date.now() }, { merge: false }).catch(function(){});
+    }catch(e){}
+    renderGameModeBar(gid);
+  };
+  window.zayloInviteGameSeats = function(gid){
+    const link = window.location.origin + window.location.pathname + '?game=' + encodeURIComponent(gid);
+    try{
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(link).then(function(){
+          if (typeof toast === 'function') toast('🔗 Invite link copy ho gaya! Doston ko bhej kar 5-player khelein.');
+        }).catch(function(){
+          if (typeof toast === 'function') toast('Share link: ' + link);
+        });
+      } else {
+        if (typeof toast === 'function') toast('Share link: ' + link);
+      }
+    }catch(e){}
+  };
 
   function renderGameModeBar(gid){
     const sc = document.getElementById(gid);
     if (!sc) return;
+    ensureSeatListener(gid);
     let bar = sc.querySelector('.z-gmode-bar');
     if (!bar){
       bar = document.createElement('div');
@@ -19319,7 +19460,46 @@ body:not([data-screen="discoverScreen"]) #zMomentsSnowVid{
     const m = MODES.find(function(x){ return x.id === cur; }) || MODES[0];
     const teamText = m.red > 0
       ? ('<span class="z-gmode-tblue">🟦 Team A: ' + m.blue + '</span><span>VS</span><span class="z-gmode-tred">🟥 Team B: ' + m.red + '</span>')
-      : ('<span class="z-gmode-tblue">👥 4 Players Active Together</span><span style="color:#FDE047">Ready!</span>');
+      : ('<span class="z-gmode-tblue">👥 5 Players (Host + 4 Seats)</span><span style="color:#FDE047">Ready!</span>');
+
+    const me = myInfo();
+    const seats = _seatState[gid] || {};
+    let filledCount = 1; // Host slot
+    [1,2,3,4].forEach(function(n){ if (seats[String(n)] && seats[String(n)].name) filledCount++; });
+
+    const hostAv = me.dp
+      ? ('<img src="' + escHtml(me.dp) + '" alt="">')
+      : escHtml((me.name || 'Y').charAt(0).toUpperCase());
+
+    let seatHtml =
+      '<div class="z-gseat host" title="Host (You)">' +
+        '<div class="z-gseat-av">' + hostAv + '</div>' +
+        '<div class="z-gseat-name">' + escHtml(me.name) + '</div>' +
+        '<span class="z-gseat-tag">Host</span>' +
+      '</div>';
+
+    [1,2,3,4].forEach(function(n){
+      const occ = seats[String(n)];
+      if (occ && occ.name) {
+        const av = occ.dp
+          ? ('<img src="' + escHtml(occ.dp) + '" alt="">')
+          : escHtml(String(occ.name).charAt(0).toUpperCase());
+        const isMe = (me.uid && occ.uid === me.uid);
+        seatHtml +=
+          '<button type="button" class="z-gseat filled" onclick="window.zayloTapGameSeat(\'' + gid + '\',' + n + ')" title="' + escHtml(occ.name) + '">' +
+            '<div class="z-gseat-av">' + av + '</div>' +
+            '<div class="z-gseat-name">' + escHtml(occ.name) + '</div>' +
+            '<span class="z-gseat-tag">' + (isMe ? 'Leave' : ('P' + (n+1))) + '</span>' +
+          '</button>';
+      } else {
+        seatHtml +=
+          '<button type="button" class="z-gseat" onclick="window.zayloTapGameSeat(\'' + gid + '\',' + n + ')" title="Join Seat ' + n + '">' +
+            '<div class="z-gseat-av">+</div>' +
+            '<div class="z-gseat-name">Seat ' + n + '</div>' +
+          '</button>';
+      }
+    });
+
     bar.innerHTML =
       '<div class="z-gmode-head"><span>🎮 MATCH MODE</span><span>' + m.desc + '</span></div>' +
       '<div class="z-gmode-pills">' +
@@ -19327,7 +19507,12 @@ body:not([data-screen="discoverScreen"]) #zMomentsSnowVid{
           return '<button type="button" class="z-gmode-pill' + (x.id === cur ? ' on' : '') + '" onclick="window.zayloSetGameMode(\'' + gid + '\',\'' + x.id + '\')">' + x.label + '</button>';
         }).join('') +
       '</div>' +
-      '<div class="z-gmode-teams">' + teamText + '</div>';
+      '<div class="z-gmode-teams">' + teamText + '</div>' +
+      '<div class="z-gseats-wrap">' +
+        '<div class="z-gseats-head"><span>🪑 PLAYER SEATS (+4 SEATS)</span><span>' + filledCount + '/5 Joined</span></div>' +
+        '<div class="z-gseats-row">' + seatHtml + '</div>' +
+        '<div class="z-gseat-act"><button type="button" class="z-gseat-inv" onclick="window.zayloInviteGameSeats(\'' + gid + '\')">🔗 Invite Friends</button></div>' +
+      '</div>';
   }
 
   // Apply Rank Frame + Name Text Effect inside Video Room (#videoRoomScreen)
@@ -19560,7 +19745,7 @@ body:not([data-screen="discoverScreen"]) #zMomentsSnowVid{
 (function(){
   // Safe one-time Service Worker cache flush for v74 (never touches user coins, DPs, friends, or Firestore data)
   try {
-    var FK = 'zaylo_sw_flushed_v74';
+    var FK = 'zaylo_sw_flushed_v75';
     if (!localStorage.getItem(FK) && 'caches' in window) {
       caches.keys().then(function(names){
         names.forEach(function(n){ caches.delete(n); });
@@ -19589,13 +19774,13 @@ body:not([data-screen="discoverScreen"]) #zMomentsSnowVid{
   }
   function getDailyCount(){
     try {
-      var raw = JSON.parse(localStorage.getItem('zaylo_ad_reward_v74') || '{}');
+      var raw = JSON.parse(localStorage.getItem('zaylo_ad_reward_v75') || '{}');
       return raw.day === todayKey() ? (raw.count || 0) : 0;
     } catch(e){ return 0; }
   }
   function incDailyCount(){
     try {
-      localStorage.setItem('zaylo_ad_reward_v74', JSON.stringify({ day: todayKey(), count: getDailyCount() + 1 }));
+      localStorage.setItem('zaylo_ad_reward_v75', JSON.stringify({ day: todayKey(), count: getDailyCount() + 1 }));
     } catch(e){}
   }
   function updateRewardCard(){
@@ -19766,20 +19951,27 @@ body:not([data-screen="discoverScreen"]) #zMomentsSnowVid{
     rwReady = false;
     incDailyCount();
     try {
-      if (typeof state !== 'undefined' && state) {
-        state.coins = (Number(state.coins) || 0) + REWARD_COINS;
+      if (typeof addCoins === 'function') {
+        addCoins(REWARD_COINS);
+      } else if (typeof state !== 'undefined' && state) {
+        state.coins = Math.max(0, (Number(state.coins) || 0) + REWARD_COINS);
         if (typeof save === 'function') save();
+        if (typeof setCoins === 'function') setCoins();
+        if (typeof sfx !== 'undefined' && sfx && typeof sfx.coin === 'function') sfx.coin();
       }
-      if (typeof document !== 'undefined') {
-        document.querySelectorAll('.coin-val').forEach(function(el){
-          if (typeof state !== 'undefined' && state) {
-            el.textContent = (typeof fmt === 'function' ? fmt(state.coins) : state.coins);
-          }
-        });
+      if (typeof saveToCloud === 'function') {
+        try { saveToCloud(true); } catch(e){}
       }
-      if (typeof renderTop === 'function') renderTop();
-      if (typeof toast === 'function') toast('🎉 +50 Coins aapke wallet mein add ho gaye!');
-    } catch(e){}
+      if (typeof setCoins === 'function') setCoins();
+      document.querySelectorAll('.coin-val').forEach(function(el){
+        if (typeof state !== 'undefined' && state) {
+          el.textContent = (typeof fmt === 'function' ? fmt(state.coins) : String(state.coins));
+        }
+      });
+      if (typeof toast === 'function') toast('🎉 +50 Coins aapke wallet mein add ho gaye! (Balance: ' + ((typeof state !== 'undefined' && state) ? state.coins : '') + ')');
+    } catch(e){
+      if (typeof toast === 'function') toast('Coin add error — please refresh & try again.');
+    }
     updateRewardCard();
     closeRewardAd();
   }
