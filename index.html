@@ -3034,7 +3034,7 @@ html,body{overscroll-behavior-y:auto;overflow-y:auto;touch-action:pan-y;}
       </div>
     <div style="min-width:0;">
       <div id="rpVipStoreSec" style="margin-top:0">
-    <div class="caps" style="color:#E11D48;margin-bottom:2px;font-size:11px;font-weight:800">🧧 Red Packet VIP Packs (Real INR)</div>
+    <div class="caps" style="color:#E11D48;margin-bottom:2px;font-size:11px;font-weight:800">🧧 RED PACKET PACKS</div>
     <div style="font-size:11px;color:var(--mut);margin-bottom:6px">Itne payment par itne coins ka <b>Red Packet</b> milega aur aapke <b>Gift → Package</b> mein save rahega! UPI UTR verify hote hi rewards unlock honge.</div>
     <div class="rp-vip-grid" id="rpVipGrid"></div>
   </div>
@@ -3142,9 +3142,10 @@ html,body{overscroll-behavior-y:auto;overflow-y:auto;touch-action:pan-y;}
   <div style="font-size:40px;margin:4px 0 8px">🧧</div>
   <div style="font-family:'Fredoka';font-size:16px;font-weight:700;color:#0F172A;margin-bottom:6px">Ab Red Packets Buy Coins Store mein hain!</div>
   <div style="font-size:12px;color:#475569;line-height:1.45;margin-bottom:14px">
-    <b>₹69</b> se lekar <b>₹4,500 MEGA VIP Red Packet</b> (10-Level Charm Boost, 6 Text Effects, 3 Badges, VIP DP Logo &amp; Grand Entry Animation) ab seedha <b>Buy Coins &amp; VIP</b> section mein milenge.
+    <b>₹69</b> se lekar <b>₹4,999 MEGA VIP Red Packet</b> (10-Level Charm Boost, 6 Text Effects, 3 Badges, VIP DP Logo &amp; Grand Entry Animation) ab seedha <b>Buy Coins &amp; VIP</b> section mein milenge.
   </div>
-  <button class="btn or sm" style="width:100%" onclick="closeModal('rpDropModal');openRedPacketStore()">🧧 Open Red Packet Packs</button>
+  <div id="zOwnedRpModalList" style="margin:10px 0 12px;display:flex;flex-direction:column;gap:7px;"></div>
+  <button class="btn or sm" style="width:100%" onclick="closeModal(\'rpDropModal\');openRedPacketStore()">🧧 Open Red Packet Packs</button>
 </div></div></div>
 
 <div class="rp-rain-layer" id="rpRainLayer"></div>
@@ -4668,38 +4669,38 @@ function drawClear(){
   }catch(e){}
 }
 const Z_DRAW_DECK = [
-  { w:'apple', c:'Fruit', h:'Lal ya hara, roz ek khao 🍎' },
-  { w:'umbrella', c:'Object', h:'Baarish mein sar bachati hai ☂️' },
-  { w:'rocket', c:'Space', h:'Chaand par jaane wali tez sawari 🚀' },
-  { w:'guitar', c:'Music', h:'Taar wali musical cheez 🎸' },
-  { w:'butterfly', c:'Nature', h:'Rangeen pankhon wali titli 🦋' },
-  { w:'crown', c:'Royal', h:'Raja-Rani ke sar par hota hai 👑' },
-  { w:'pizza', c:'Food', h:'Gol slice wali cheesy cheez 🍕' },
-  { w:'castle', c:'Building', h:'Raja ka bada mahal 🏰' },
-  { w:'bicycle', c:'Vehicle', h:'Do pahiye aur pedal wali sawaari 🚲' },
-  { w:'star', c:'Sky', h:'Raat ko aasman mein chamakta hai ⭐' },
-  { w:'rainbow', c:'Sky', h:'Baarish ke baad saat rang 🌈' },
-  { w:'icecream', c:'Sweet', h:'Thandi cone mein khane wali 🍦' },
-  { w:'airplane', c:'Travel', h:'Aasman mein udne wala jahaaz ✈️' },
-  { w:'cat', c:'Animal', h:'Meow bolne wali pyaari billi 🐱' },
-  { w:'house', c:'Place', h:'Jisme hum rehte hain 🏠' },
-  { w:'diamond', c:'Gem', h:'Sabse chamakdaar keemti patthar 💎' },
-  { w:'sunflower', c:'Flower', h:'Peela phool jo suraj ki taraf dekhta hai 🌻' },
-  { w:'camera', c:'Gadget', h:'Photo kheenchne ki cheez 📷' },
-  { w:'boat', c:'Water', h:'Paani mein chalne wali naav ⛵' },
-  { w:'balloon', c:'Party', h:'Hawa se bhara hua halka gubbara 🎈' },
-  { w:'football', c:'Sports', h:'Pair se khelne wali ball ⚽' },
-  { w:'glasses', c:'Accessory', h:'Aankhon par lagane wala chashma 👓' },
-  { w:'coffee', c:'Drink', h:'Garam jaagne wali drink ☕' },
-  { w:'tree', c:'Nature', h:'Chhaon aur phal dene wala ped 🌳' },
-  { w:'cloud', c:'Sky', h:'Aasman mein tairta baadal ☁️' },
-  { w:'moon', c:'Sky', h:'Raat ka chamakta chaand 🌙' },
-  { w:'clock', c:'Object', h:'Waqt batane wali ghadi ⏰' },
-  { w:'key', c:'Object', h:'Taala kholne wali chaabi 🔑' },
-  { w:'heart', c:'Symbol', h:'Pyaar ka laal nishaan ❤️' },
-  { w:'fish', c:'Animal', h:'Paani ki rani machhli 🐟' },
-  { w:'book', c:'Study', h:'Padhne wali kitaab 📖' },
-  { w:'banana', c:'Fruit', h:'Peela lamba phal kela 🍌' }
+  { w:'apple', c:'Fruit', h:'Lal ya hara, roz ek khao' },
+  { w:'umbrella', c:'Object', h:'Baarish mein sar bachati hai' },
+  { w:'rocket', c:'Space', h:'Chaand par jaane wali tez sawari' },
+  { w:'guitar', c:'Music', h:'Taar wali musical cheez' },
+  { w:'butterfly', c:'Nature', h:'Rangeen pankhon wali titli' },
+  { w:'crown', c:'Royal', h:'Raja-Rani ke sar par hota hai' },
+  { w:'pizza', c:'Food', h:'Gol slice wali cheesy cheez' },
+  { w:'castle', c:'Building', h:'Raja ka bada mahal' },
+  { w:'bicycle', c:'Vehicle', h:'Do pahiye aur pedal wali sawaari' },
+  { w:'star', c:'Sky', h:'Raat ko aasman mein chamakta hai' },
+  { w:'rainbow', c:'Sky', h:'Baarish ke baad saat rang' },
+  { w:'icecream', c:'Sweet', h:'Thandi cone mein khane wali' },
+  { w:'airplane', c:'Travel', h:'Aasman mein udne wala jahaaz' },
+  { w:'cat', c:'Animal', h:'Meow bolne wali pyaari billi' },
+  { w:'house', c:'Place', h:'Jisme hum rehte hain' },
+  { w:'diamond', c:'Gem', h:'Sabse chamakdaar keemti patthar' },
+  { w:'sunflower', c:'Flower', h:'Peela phool jo suraj ki taraf dekhta hai' },
+  { w:'camera', c:'Gadget', h:'Photo kheenchne ki cheez' },
+  { w:'boat', c:'Water', h:'Paani mein chalne wali naav' },
+  { w:'balloon', c:'Party', h:'Hawa se bhara hua halka gubbara' },
+  { w:'football', c:'Sports', h:'Pair se khelne wali ball' },
+  { w:'glasses', c:'Accessory', h:'Aankhon par lagane wala chashma' },
+  { w:'coffee', c:'Drink', h:'Garam jaagne wali drink' },
+  { w:'tree', c:'Nature', h:'Chhaon aur phal dene wala ped' },
+  { w:'cloud', c:'Sky', h:'Aasman mein tairta baadal' },
+  { w:'moon', c:'Sky', h:'Raat ka chamakta chaand' },
+  { w:'clock', c:'Object', h:'Waqt batane wali ghadi' },
+  { w:'key', c:'Object', h:'Taala kholne wali chaabi' },
+  { w:'heart', c:'Symbol', h:'Pyaar ka laal nishaan' },
+  { w:'fish', c:'Animal', h:'Paani ki rani machhli' },
+  { w:'book', c:'Study', h:'Padhne wali kitaab' },
+  { w:'banana', c:'Fruit', h:'Peela lamba phal kela' }
 ];
 window._zDrawState = (function(){
   try{
@@ -8906,7 +8907,7 @@ const RP_VIP_PACKS = [
   {
     id: 'rp_10k',
     coins: 10000,
-    inr: 1450,
+    inr: 1750,
     title: '10K 🪙 Red Packet',
     tag: '1 MONTH',
     mega: false,
@@ -8915,7 +8916,7 @@ const RP_VIP_PACKS = [
   {
     id: 'rp_30k',
     coins: 30000,
-    inr: 3400,
+    inr: 3800,
     title: '30K 🪙 Red Packet',
     tag: '2 MONTHS VIP',
     mega: false,
@@ -8924,11 +8925,11 @@ const RP_VIP_PACKS = [
   {
     id: 'rp_50k_mega',
     coins: 50000,
-    inr: 4500,
+    inr: 4999,
     title: '50K 🪙 MEGA VIP Packet',
-    tag: '3 MONTHS LEGEND',
+    tag: '1 MONTH VIP',
     mega: true,
-    perks: '50,000 Coins · 🚀 10-Level Skip Charm Boost · 🎁 Luxury Gift Bundle · ✨ 6 Text Effects (3 Months) · 🏅 3 Badges (3 Months) · 👑 VIP DP Logo · 🏆 VIP Room Creator Badge · 💎 Unique Profile · 🚗 Grand Room Entry Animation!'
+    perks: '50,000 Coins · 3 Frames (1 Month) · 3 Text Effects (1 Month) · Profile Badge (1 Month) · Saved in Red Packet Package!'
   }
 ];
 let selRpVipIdx = -1;
@@ -13136,7 +13137,7 @@ setTimeout(_zayloStartBanWatch, 1800);
 /* ===================== END V23 ===================== */
 
 /* ===================== V24 PERMANENT CLOUD WALLET (COINS NEVER RESET ON REFRESH!) + UPDATE POPUP ===================== */
-const ZAYLO_APP_VERSION = '78';
+const ZAYLO_APP_VERSION = '79';
 let _zayloWalletUnsub = null;
 let _zayloWalletHydrated = false;
 let _zayloLastCloudCoins = null;
@@ -19883,7 +19884,7 @@ body:not([data-screen="discoverScreen"]) #zMomentsSnowVid{
 (function(){
   // Safe one-time Service Worker cache flush for v74 (never touches user coins, DPs, friends, or Firestore data)
   try {
-    var FK = 'zaylo_sw_flushed_v78';
+    var FK = 'zaylo_sw_flushed_v79';
     if (!localStorage.getItem(FK) && 'caches' in window) {
       caches.keys().then(function(names){
         names.forEach(function(n){ caches.delete(n); });
@@ -20452,8 +20453,9 @@ body:not([data-screen="discoverScreen"]) #zMomentsSnowVid{
       { label:'499 Coins Red Packet', coins:499, price:'₹69' },
       { label:'999 Coins Red Packet', coins:999, price:'₹149' },
       { label:'5,999 Coins Red Packet', coins:5999, price:'₹649' },
-      { label:'10K Coins Red Packet', coins:10000, price:'₹1,450' },
-      { label:'50K MEGA VIP Packet', coins:50000, price:'₹4,500' }
+      { label:'10K Coins Red Packet', coins:10000, price:'₹1,750' },
+      { label:'30K Coins Red Packet', coins:30000, price:'₹3,800' },
+      { label:'50K MEGA VIP Packet', coins:50000, price:'₹4,999' }
     ];
     cards.forEach(function(card, idx){
       if (card.querySelector('.z-rp-rain-btn')) return;
@@ -20464,11 +20466,29 @@ body:not([data-screen="discoverScreen"]) #zMomentsSnowVid{
       b.className = 'z-rp-rain-btn';
       b.textContent = '🧧 Drop Rain · ' + pk.price;
       b.style.cssText = 'margin-top:6px;width:100%;border:none;border-radius:9px;padding:5px 6px;font-size:9.5px;font-weight:800;cursor:pointer;background:linear-gradient(135deg,#DC2626,#B91C1C);color:#FEF08A;box-shadow:0 2px 6px rgba(220,38,38,.3);';
+      b.textContent = '👀 Preview Rain · ' + pk.price;
       b.onclick = function(ev){
         ev.stopPropagation();
-        if (typeof closeModal === 'function') closeModal('rechargeModal');
-        triggerVipPackRain(pk.label, pk.coins, pk.price);
-        if (typeof toast === 'function') toast('🧧 ' + pk.label + ' (' + pk.price + ') notification & rain live!');
+        if (typeof toast === 'function') toast('👀 Preview animation only — buy karke Package se real coins drop karein!');
+        var layer = document.getElementById('zRpRainLayer');
+        if (!layer) return;
+        layer.innerHTML = '';
+        layer.classList.add('open');
+        for (var i = 0; i < 8; i++){
+          (function(k){
+            setTimeout(function(){
+              var env = document.createElement('div');
+              env.className = 'z-rp-env';
+              env.textContent = '🧧';
+              env.style.left = (10 + Math.random()*78) + '%';
+              env.style.animationDuration = (2.6 + Math.random()*1.4).toFixed(2) + 's';
+              env.style.pointerEvents = 'none';
+              layer.appendChild(env);
+              setTimeout(function(){ if (env.parentNode) env.parentNode.removeChild(env); }, 4200);
+            }, k * 240);
+          })(i);
+        }
+        setTimeout(function(){ layer.classList.remove('open'); layer.innerHTML = ''; }, 5600);
       };
       card.appendChild(b);
     });
@@ -20732,6 +20752,53 @@ body:not([data-screen="discoverScreen"]) #zMomentsSnowVid{
     return Math.max(1, filled.length || 1);
   }
   setInterval(updateInviteMemberBadges, 1200);
+})();
+</script>
+<style>
+/* V79: Level side-by-side alignment for Coin Packs & Red Packet VIP Packs */
+#zStoreSplitWrap #rpVipStoreSec > div:nth-child(2){
+  display:none !important;
+}
+#zStoreSplitWrap #rpVipStoreSec > .caps{
+  font-size:10px !important;margin-bottom:4px !important;white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important;
+}
+#zStoreSplitWrap #packGrid, #zStoreSplitWrap #rpVipGrid{
+  margin-top:0 !important;padding-top:0 !important;
+}
+#zStoreSplitWrap .pack{
+  margin-top:0 !important;
+}
+#zStoreSplitWrap .pack .ptag{
+  position:static !important;display:inline-block !important;margin-bottom:3px !important;transform:none !important;
+}
+.z-rp-rain-btn{
+  display:block !important;
+}
+</style>
+
+<script>
+(function(){
+  // V79: Populate owned Red Packets inside #rpDropModal (3rd screenshot) so users can drop/share in ANY room!
+  function renderOwnedInRpModal(){
+    var box = document.getElementById('zOwnedRpModalList');
+    if (!box) return;
+    var rps = (typeof state !== 'undefined' && state && Array.isArray(state.redPackets)) ? state.redPackets : [];
+    if (!rps.length){
+      box.innerHTML = '<div style="padding:10px;border-radius:12px;background:#FFF7ED;border:1px dashed #FDBA74;font-size:11.5px;color:#9A3412;">Abhi aapke Package mein koi Red Packet nahi hai. Neeche se buy karein!</div>';
+      return;
+    }
+    box.innerHTML = '<div style="font-size:11px;font-weight:800;color:#DC2626;text-align:left;">📦 My Package Red Packets (' + rps.length + '):</div>' +
+      rps.map(function(amt, idx){
+        return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:12px;background:linear-gradient(135deg,#FEF2F2,#FFFBEB);border:1.5px solid #F59E0B;">' +
+          '<span style="font-size:12.5px;font-weight:800;color:#991B1B;">🧧 ' + amt + ' Coins Red Packet</span>' +
+          '<button type="button" onclick="closeModal(\'rpDropModal\');window._usePackageRedPacket(' + idx + ')" style="border:none;border-radius:9px;padding:6px 10px;font-size:11px;font-weight:800;background:#DC2626;color:#FEF08A;cursor:pointer;">Drop Here</button>' +
+        '</div>';
+      }).join('');
+  }
+  setInterval(function(){
+    var m = document.getElementById('rpDropModal');
+    if (m && m.classList.contains('open')) renderOwnedInRpModal();
+  }, 500);
 })();
 </script>
 </body>
