@@ -292,6 +292,32 @@
       <p style="font-size:12px;color:var(--mut);margin-bottom:8px">Apne phone se koi bhi MP3 / audio song select karein — yeh aapke device mein <b>permanently save</b> ho jayega aur har baar Admin Panel open hone par yahi bajega (bina GitHub pe upload kiye)!</p>
       <div style="font-size:12px;color:#7DD3FC;margin-bottom:10px;font-weight:700">Active Song: <span id="admActiveSongName" style="color:#E0F2FE">zadmin-bgm-colt.mp3</span></div>
       <input type="file" id="admSongFileInp" accept="audio/*,.mp3,.m4a,.wav,.ogg" onchange="onAdminSongPicked(event)" style="width:100%;margin-bottom:10px;font-size:12px;color:#BAE6FD">
+      <div id="admBgmTrimBox" style="margin:10px 0 12px;padding:10px 12px;border-radius:12px;background:rgba(15,23,42,.55);border:1px solid rgba(56,189,248,.38);">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+          <span style="font-size:11.5px;font-weight:800;color:#7DD3FC;">✂️ Song Play Range (Start → End)</span>
+          <span id="admBgmNowLbl" style="font-size:10.5px;font-weight:700;color:#FDE68A;">Now: 0:00</span>
+        </div>
+        <div style="margin-bottom:8px;">
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:#BAE6FD;margin-bottom:3px;">
+            <span>Start Time (Yahan se baje):</span>
+            <b id="admBgmStartLbl" style="color:#FFFFFF;">0:00</b>
+          </div>
+          <input type="range" id="admBgmStartRange" min="0" max="100" step="1" value="0" oninput="onAdmTrimInput()" style="width:100%;accent-color:#22C55E;">
+        </div>
+        <div style="margin-bottom:10px;">
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:#BAE6FD;margin-bottom:3px;">
+            <span>End Time (Yahan tak baje):</span>
+            <b id="admBgmEndLbl" style="color:#FFFFFF;">0:00</b>
+          </div>
+          <input type="range" id="admBgmEndRange" min="1" max="100" step="1" value="100" oninput="onAdmTrimInput()" style="width:100%;accent-color:#F59E0B;">
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          <button type="button" class="btn sm ice" onclick="previewAdmTrim()" style="padding:6px 10px;">▶ Preview Range</button>
+          <button type="button" class="btn sm" onclick="saveAdmTrim()" style="padding:6px 10px;background:linear-gradient(135deg,#22C55E,#16A34A);color:#fff;">💾 Save Range</button>
+          <button type="button" class="btn sm" onclick="resetAdmTrim()" style="padding:6px 10px;background:rgba(255,255,255,.14);color:#E2E8F0;">↺ Full Song</button>
+        </div>
+        <div id="admBgmTrimSavedHint" style="font-size:10px;color:#93C5FD;margin-top:6px;">Save karne ke baad jab bhi Admin Panel login karenge, gana exactly Start se End tak loop mein bajega!</div>
+      </div>
       <button type="button" class="btn sm red" onclick="resetAdminSong()">↺ Reset Default Song</button>
     </div>
     <div class="card" style="margin-top:12px">
@@ -753,7 +779,7 @@ async function lookupPlayerInfo(){
 
 
 <script>
-const ZAYLO_ADMIN_VERSION = '40';
+const ZAYLO_ADMIN_VERSION = '41';
 window._adminApplyUpdateNow = function(){
   if (window._zayloAdminPendingVer) try{ localStorage.setItem('zaylo_admin_applied_ver', String(window._zayloAdminPendingVer)); }catch(e){}
   const goReload = function(){
@@ -935,17 +961,154 @@ function _clearCustomSongBlob(){
   });
 }
 
+// === V41: Persistent Start -> End Song Range Trimmer ===
+function _fmtSec(sec){
+  sec = Math.max(0, Math.floor(Number(sec) || 0));
+  var m = Math.floor(sec / 60);
+  var s = sec % 60;
+  return m + ':' + (s < 10 ? '0' : '') + s;
+}
+function _getSavedTrim(){
+  try{
+    var raw = JSON.parse(localStorage.getItem('zaylo_adm_bgm_trim') || 'null');
+    if (raw && typeof raw.start === 'number' && typeof raw.end === 'number') return raw;
+  }catch(e){}
+  return null;
+}
+function _setSavedTrim(startSec, endSec){
+  try{
+    localStorage.setItem('zaylo_adm_bgm_trim', JSON.stringify({
+      start: Math.max(0, Math.floor(startSec || 0)),
+      end: Math.max(1, Math.floor(endSec || 0))
+    }));
+  }catch(e){}
+}
+var _admTrimActive = { start: 0, end: 0, dur: 0 };
+
+function _syncTrimSlidersToAudio(){
+  var a = document.getElementById('adminBgmAudio');
+  var sr = document.getElementById('admBgmStartRange');
+  var er = document.getElementById('admBgmEndRange');
+  var sl = document.getElementById('admBgmStartLbl');
+  var el = document.getElementById('admBgmEndLbl');
+  if (!a || !sr || !er) return;
+  var dur = Math.floor(a.duration || 0);
+  if (!isFinite(dur) || dur <= 0) return;
+
+  _admTrimActive.dur = dur;
+  sr.max = String(dur);
+  er.max = String(dur);
+
+  var saved = _getSavedTrim();
+  var st = (saved && saved.start >= 0 && saved.start < dur) ? saved.start : 0;
+  var en = (saved && saved.end > st && saved.end <= dur) ? saved.end : dur;
+
+  _admTrimActive.start = st;
+  _admTrimActive.end = en;
+  sr.value = String(st);
+  er.value = String(en);
+  if (sl) sl.textContent = _fmtSec(st);
+  if (el) el.textContent = _fmtSec(en);
+
+  try{
+    if (a.currentTime < st || a.currentTime >= en) {
+      a.currentTime = st;
+    }
+  }catch(e){}
+}
+
+function onAdmTrimInput(){
+  var sr = document.getElementById('admBgmStartRange');
+  var er = document.getElementById('admBgmEndRange');
+  var sl = document.getElementById('admBgmStartLbl');
+  var el = document.getElementById('admBgmEndLbl');
+  if (!sr || !er) return;
+  var st = parseInt(sr.value, 10) || 0;
+  var en = parseInt(er.value, 10) || 0;
+  if (en <= st) {
+    if (_admTrimActive.dur > 0 && st + 1 <= _admTrimActive.dur) {
+      en = st + 1;
+      er.value = String(en);
+    } else {
+      st = Math.max(0, en - 1);
+      sr.value = String(st);
+    }
+  }
+  _admTrimActive.start = st;
+  _admTrimActive.end = en;
+  if (sl) sl.textContent = _fmtSec(st);
+  if (el) el.textContent = _fmtSec(en);
+}
+
+function previewAdmTrim(){
+  onAdmTrimInput();
+  var a = document.getElementById('adminBgmAudio');
+  if (!a) return;
+  try{ a.currentTime = _admTrimActive.start || 0; }catch(e){}
+  a.play().then(_syncAdmBgmUi).catch(_syncAdmBgmUi);
+  toast('▶ Preview: ' + _fmtSec(_admTrimActive.start) + ' → ' + _fmtSec(_admTrimActive.end));
+}
+
+function saveAdmTrim(){
+  onAdmTrimInput();
+  _setSavedTrim(_admTrimActive.start, _admTrimActive.end);
+  var hint = document.getElementById('admBgmTrimSavedHint');
+  if (hint) hint.textContent = '✅ Saved! Ab har login par gana ' + _fmtSec(_admTrimActive.start) + ' → ' + _fmtSec(_admTrimActive.end) + ' ke beech hi loop mein bajega.';
+  var a = document.getElementById('adminBgmAudio');
+  if (a){
+    try{ a.currentTime = _admTrimActive.start; }catch(e){}
+    a.play().then(_syncAdmBgmUi).catch(_syncAdmBgmUi);
+  }
+  toast('💾 Range saved: ' + _fmtSec(_admTrimActive.start) + ' → ' + _fmtSec(_admTrimActive.end));
+}
+
+function resetAdmTrim(){
+  try{ localStorage.removeItem('zaylo_adm_bgm_trim'); }catch(e){}
+  _syncTrimSlidersToAudio();
+  var hint = document.getElementById('admBgmTrimSavedHint');
+  if (hint) hint.textContent = '↺ Full song selected (0:00 → end).';
+  toast('↺ Full song reset ho gaya!');
+}
+
+function _bindAdmTrimEvents(){
+  var a = document.getElementById('adminBgmAudio');
+  if (!a || a._trimBound) return;
+  a._trimBound = true;
+  a.addEventListener('loadedmetadata', _syncTrimSlidersToAudio);
+  a.addEventListener('play', function(){
+    if (_admTrimActive.dur > 0 && (a.currentTime < _admTrimActive.start || a.currentTime >= _admTrimActive.end)) {
+      try{ a.currentTime = _admTrimActive.start; }catch(e){}
+    }
+  });
+  a.addEventListener('timeupdate', function(){
+    var nl = document.getElementById('admBgmNowLbl');
+    if (nl) nl.textContent = 'Now: ' + _fmtSec(a.currentTime);
+    if (_admTrimActive.dur > 0 && _admTrimActive.end > _admTrimActive.start) {
+      if (a.currentTime >= _admTrimActive.end - 0.15) {
+        try{ a.currentTime = _admTrimActive.start; }catch(e){}
+      } else if (a.currentTime < _admTrimActive.start - 0.35) {
+        try{ a.currentTime = _admTrimActive.start; }catch(e){}
+      }
+    }
+  });
+}
+
 function _applySongSrc(url, name, autoPlay){
   const a = document.getElementById('adminBgmAudio');
   if (!a) return;
+  _bindAdmTrimEvents();
   _admSongName = name || 'zadmin-bgm-colt.mp3';
   try{ localStorage.setItem('zaylo_adm_bgm_name', _admSongName); }catch(e){}
   a.src = url;
   a.load();
   _syncAdmBgmUi();
   if (autoPlay){
-    a.play().then(_syncAdmBgmUi).catch(function(){
+    a.play().then(function(){
+      _syncTrimSlidersToAudio();
+      _syncAdmBgmUi();
+    }).catch(function(){
       const unlock = function(){
+        _syncTrimSlidersToAudio();
         a.play().then(_syncAdmBgmUi).catch(function(){});
         document.removeEventListener('click', unlock);
         document.removeEventListener('touchstart', unlock);
@@ -959,11 +1122,13 @@ function _applySongSrc(url, name, autoPlay){
 function onAdminSongPicked(ev){
   const f = ev && ev.target && ev.target.files && ev.target.files[0];
   if (!f) return;
+  // Reset saved trim for newly chosen file so user can cleanly adjust Start -> End
+  try{ localStorage.removeItem('zaylo_adm_bgm_trim'); }catch(e){}
   _saveCustomSongBlob(f, f.name).then(function(){
     if (_admSongObjUrl) try{ URL.revokeObjectURL(_admSongObjUrl); }catch(e){}
     _admSongObjUrl = URL.createObjectURL(f);
     _applySongSrc(_admSongObjUrl, f.name, true);
-    toast('✅ Song saved & playing: ' + f.name);
+    toast('✅ Song saved! Ab neeche Start → End adjust karke Save Range dabayein.');
   }).catch(function(){
     if (_admSongObjUrl) try{ URL.revokeObjectURL(_admSongObjUrl); }catch(e){}
     _admSongObjUrl = URL.createObjectURL(f);
