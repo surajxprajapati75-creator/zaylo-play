@@ -3788,7 +3788,7 @@ if (fbAuth){
 
 /* ---------------- home ---------------- */
 const GAMES = [
-  { id:'ludo',  name:'Ludo Race',       sub:'Dice board',     em:'🎲', g:'linear-gradient(155deg,#FF9A32,#FF4D2D)' },
+  { id:'ludo',  name:'CLOUDBREAK 3D',   sub:'3D Racing · Live', em:'🏎️', g:'linear-gradient(155deg,#0F172A,#DC2626)' },
   { id:'draw',  name:'Guess My Drawing',sub:'Sketch & guess', em:'🎨', g:'linear-gradient(155deg,#2BDD88,#0A7EA4)' },
   { id:'card',  name:'Oh My Card',      sub:'UNO duel',       em:'🃏', g:'linear-gradient(155deg,#FF5C93,#7C3AED)' },
   { id:'mic',   name:'Mic Grab',        sub:'Lyric buzzer',   em:'🎤', g:'linear-gradient(155deg,#37D2FF,#1B1EFF)' },
@@ -13173,7 +13173,7 @@ setTimeout(_zayloStartBanWatch, 1800);
 /* ===================== END V23 ===================== */
 
 /* ===================== V24 PERMANENT CLOUD WALLET (COINS NEVER RESET ON REFRESH!) + UPDATE POPUP ===================== */
-const ZAYLO_APP_VERSION = '88';
+const ZAYLO_APP_VERSION = '90';
 let _zayloWalletUnsub = null;
 let _zayloWalletHydrated = false;
 let _zayloLastCloudCoins = null;
@@ -19920,7 +19920,7 @@ body:not([data-screen="discoverScreen"]) #zMomentsSnowVid{
 (function(){
   // Safe one-time Service Worker cache flush for v74 (never touches user coins, DPs, friends, or Firestore data)
   try {
-    var FK = 'zaylo_sw_flushed_v88';
+    var FK = 'zaylo_sw_flushed_v90';
     if (!localStorage.getItem(FK) && 'caches' in window) {
       caches.keys().then(function(names){
         names.forEach(function(n){ caches.delete(n); });
@@ -21841,6 +21841,91 @@ body:not([data-screen="discoverScreen"]) #zMomentsSnowVid{
   }
   setTimeout(relocateArcadeTop, 700);
   setInterval(relocateArcadeTop, 2000);
+})();
+</script>
+
+
+<style>
+/* V89: CLOUDBREAK 3D Racing (replaces Ludo Race cleanly inside Zaylo play) */
+#zCloudbreakModal{
+  position:fixed;inset:0;z-index:99997;display:none;
+  flex-direction:column;background:#020617;
+}
+#zCloudbreakModal.open{display:flex;}
+.z-cb-bar{
+  height:48px;padding:0 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:linear-gradient(90deg,#0F172A,#1E1B4B);
+  border-bottom:1.5px solid #F59E0B;color:#FFFFFF;flex-shrink:0;
+}
+.z-cb-frame{
+  flex:1;width:100%;border:none;background:#000000;
+}
+.z-cb-btn{
+  padding:6px 10px;border:none;border-radius:9px;font-size:11px;font-weight:800;cursor:pointer;
+  text-decoration:none;display:inline-flex;align-items:center;gap:4px;
+}
+</style>
+
+<div id="zCloudbreakModal" role="dialog" aria-label="CLOUDBREAK 3D Racing">
+  <div class="z-cb-bar">
+    <div style="font-family:'Fredoka',sans-serif;font-size:14px;font-weight:700;color:#FEF08A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">🏎️ CLOUDBREAK 3D</div>
+    <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+      <a class="z-cb-btn" href="https://cloudbreak.alandev.io.vn" target="_blank" rel="noopener" style="background:#0EA5E9;color:#0F172A;">↗ Full Tab</a>
+      <button type="button" class="z-cb-btn" onclick="window._closeCloudbreak3D()" style="background:#EF4444;color:#FFFFFF;">✕ Back</button>
+    </div>
+  </div>
+  <div style="position:relative;flex:1;width:100%;display:flex;background:#020617;">
+    <div id="zCbLoader" style="position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:radial-gradient(circle at 50% 40%,#1E1B4B,#020617);color:#FFFFFF;text-align:center;padding:20px;">
+      <div style="font-size:40px;">🏎️</div>
+      <div style="font-family:'Fredoka',sans-serif;font-size:18px;font-weight:700;color:#FEF08A;">Loading CLOUDBREAK 3D...</div>
+      <div style="font-size:11.5px;color:#94A3B8;max-width:260px;">Agar kuch seconds mein load na ho ya screen black dikhe, to neeche button se seedha full screen kholein.</div>
+      <a class="z-cb-btn" href="https://cloudbreak.alandev.io.vn" target="_blank" rel="noopener" style="margin-top:6px;padding:10px 16px;font-size:13px;background:linear-gradient(135deg,#FACC15,#D97706);color:#451A03;">↗ Play Fullscreen Now</a>
+    </div>
+    <iframe id="zCloudbreakFrame" class="z-cb-frame" src="about:blank" onload="if(this.getAttribute('src')!=='about:blank'){var ld=document.getElementById('zCbLoader');if(ld)ld.style.display='none';}" allow="fullscreen; accelerometer; gyroscope; autoplay" allowfullscreen></iframe>
+  </div>
+</div>
+
+<script>
+(function(){
+  var CB_URL = 'https://cloudbreak.alandev.io.vn';
+
+  window._openCloudbreak3D = function(){
+    var m = document.getElementById('zCloudbreakModal');
+    var fr = document.getElementById('zCloudbreakFrame');
+    var ld = document.getElementById('zCbLoader');
+    if (ld) ld.style.display = 'flex';
+    if (fr && fr.getAttribute('src') !== CB_URL) fr.setAttribute('src', CB_URL);
+    if (m) m.classList.add('open');
+  };
+  window._closeCloudbreak3D = function(){
+    var m = document.getElementById('zCloudbreakModal');
+    var fr = document.getElementById('zCloudbreakFrame');
+    if (m) m.classList.remove('open');
+    if (fr) fr.setAttribute('src', 'about:blank'); // free GPU/battery on close
+  };
+
+  // Intercept startGame('ludo') cleanly so clicking CLOUDBREAK 3D launches the real 3D racing game!
+  var _origStartGameV89 = (typeof startGame === 'function') ? startGame : null;
+  if (_origStartGameV89){
+    startGame = function(id){
+      if (id === 'ludo'){
+        window._openCloudbreak3D();
+        return;
+      }
+      return _origStartGameV89.apply(this, arguments);
+    };
+  }
+
+  // Upgrade the CLOUDBREAK 3D tile background image to our real supercar WebP asset
+  function styleCbTile(){
+    var t = document.querySelector("#homeScreen #gameGrid .tile[onclick*=\"'ludo'\"]");
+    if (!t || t.dataset.zCb === '1') return;
+    t.dataset.zCb = '1';
+    var bg = t.querySelector('.tilebg');
+    if (bg) bg.style.backgroundImage = "url('ztheme-mist-bmw.webp')";
+  }
+  setTimeout(styleCbTile, 500);
+  setInterval(styleCbTile, 1800);
 })();
 </script>
 
