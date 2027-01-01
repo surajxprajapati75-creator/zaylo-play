@@ -7318,6 +7318,13 @@ function toggleBgChristmasMusic(){
 /* ---------------- Animated Red Packet Rain (Zaylo play-style) ---------------- */
 function openRpDropModal(){
   setCoins();
+  var rps = (typeof state !== 'undefined' && state && Array.isArray(state.redPackets)) ? state.redPackets : [];
+  if (rps.length === 0){
+    // V84: Zero Red Packets -> jump directly to Red Packet Packs in Buy Coins & VIP store (1 tap!)
+    if (typeof openRedPacketStore === 'function') openRedPacketStore();
+    else openModal('rechargeModal');
+    return;
+  }
   openModal('rpDropModal');
 }
 function dropRedPacketRain(poolCoins, isDemo){
@@ -8942,9 +8949,9 @@ function openRedPacketStore(){
   else openModal('rechargeModal');
   renderRpVipStore();
   setTimeout(function(){
-    const el = document.getElementById('rpVipStoreSec');
+    const el = document.getElementById('rpVipStoreSec') || document.getElementById('zStoreSplitWrap');
     if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }, 220);
+  }, 180);
 }
 function pickRpVipPack(idx){
   selRpVipIdx = idx;
@@ -13166,7 +13173,7 @@ setTimeout(_zayloStartBanWatch, 1800);
 /* ===================== END V23 ===================== */
 
 /* ===================== V24 PERMANENT CLOUD WALLET (COINS NEVER RESET ON REFRESH!) + UPDATE POPUP ===================== */
-const ZAYLO_APP_VERSION = '83';
+const ZAYLO_APP_VERSION = '84';
 let _zayloWalletUnsub = null;
 let _zayloWalletHydrated = false;
 let _zayloLastCloudCoins = null;
@@ -19913,7 +19920,7 @@ body:not([data-screen="discoverScreen"]) #zMomentsSnowVid{
 (function(){
   // Safe one-time Service Worker cache flush for v74 (never touches user coins, DPs, friends, or Firestore data)
   try {
-    var FK = 'zaylo_sw_flushed_v83';
+    var FK = 'zaylo_sw_flushed_v84';
     if (!localStorage.getItem(FK) && 'caches' in window) {
       caches.keys().then(function(names){
         names.forEach(function(n){ caches.delete(n); });
