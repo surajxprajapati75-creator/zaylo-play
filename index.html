@@ -12637,7 +12637,7 @@ function _zayloInjectFamPayQr(){
     '<div style="display:inline-block;padding:8px;background:#fff;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.35)">' +
       '<img src="' + qrImgUrl + '" alt="FamPay QR" style="width:176px;height:176px;display:block;border-radius:8px" onerror="this.style.display=\'none\'">' +
     '</div>' +
-    '<div style="margin-top:8px;font-size:12px;color:#E2E8F0;font-weight:700">' + ZAYLO_UPI_NAME + '</div>' +
+    '' +
     '<div style="display:flex;align-items:center;justify-content:center;gap:6px;margin-top:4px">' +
       '<code style="font-size:12px;background:rgba(255,255,255,.12);padding:4px 9px;border-radius:99px;color:#FDE68A">' + ZAYLO_UPI_ID + '</code>' +
       '<button type="button" onclick="try{navigator.clipboard.writeText(\'' + ZAYLO_UPI_ID + '\');toast(\'UPI ID copied!\')}catch(e){toast(\'' + ZAYLO_UPI_ID + '\')}" style="border:none;background:#334155;color:#fff;font-size:10.5px;font-weight:700;padding:4px 9px;border-radius:99px;cursor:pointer">Copy</button>' +
@@ -13033,7 +13033,7 @@ function openZayloPayPage(inr, coins, label){
       '<div style="display:inline-block;padding:10px;background:#fff;border-radius:16px;box-shadow:0 10px 28px rgba(0,0,0,.45)">' +
         '<img src="' + qrImgUrl + '" alt="FamPay QR" style="width:196px;height:196px;display:block;border-radius:8px">' +
       '</div>' +
-      '<div style="margin-top:9px;font-size:13px;font-weight:700;color:#F8FAFC">' + ZAYLO_UPI_NAME + '</div>' +
+      '' +
       '<div style="font-size:11px;color:#94A3B8;margin-top:4px">Scan QR Code above or tap button below to pay securely</div>' +
       '<a href="' + upiUrl + '" style="display:block;margin:12px 0 10px;padding:11px 14px;border-radius:13px;background:linear-gradient(135deg,#F59E0B,#EF4444);color:#fff;text-decoration:none;font-family:Fredoka;font-size:14.5px;font-weight:700;box-shadow:0 6px 18px rgba(245,158,11,.35)">📲 Pay ₹' + payInr + ' in FamPay / UPI App</a>' +
       '<div style="text-align:left;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:10px">' +
@@ -13173,7 +13173,7 @@ setTimeout(_zayloStartBanWatch, 1800);
 /* ===================== END V23 ===================== */
 
 /* ===================== V24 PERMANENT CLOUD WALLET (COINS NEVER RESET ON REFRESH!) + UPDATE POPUP ===================== */
-const ZAYLO_APP_VERSION = '86';
+const ZAYLO_APP_VERSION = '87';
 let _zayloWalletUnsub = null;
 let _zayloWalletHydrated = false;
 let _zayloLastCloudCoins = null;
@@ -19920,7 +19920,7 @@ body:not([data-screen="discoverScreen"]) #zMomentsSnowVid{
 (function(){
   // Safe one-time Service Worker cache flush for v74 (never touches user coins, DPs, friends, or Firestore data)
   try {
-    var FK = 'zaylo_sw_flushed_v86';
+    var FK = 'zaylo_sw_flushed_v87';
     if (!localStorage.getItem(FK) && 'caches' in window) {
       caches.keys().then(function(names){
         names.forEach(function(n){ caches.delete(n); });
@@ -20730,7 +20730,27 @@ body:not([data-screen="discoverScreen"]) #zMomentsSnowVid{
     if (window.ZayloRedPacket && typeof window.ZayloRedPacket.showDropToast === 'function'){
       window.ZayloRedPacket.showDropToast(payload);
     }
-    window._launchExactRpRain(amt, sec, sender);
+    // V87: Wait for full countdown timer BEFORE dropping envelopes!
+    var _cdLeft = Math.max(1, parseInt(sec, 10) || 3);
+    var _cdPill = document.getElementById('zRpCountdownPill');
+    if (!_cdPill){
+      _cdPill = document.createElement('div');
+      _cdPill.id = 'zRpCountdownPill';
+      _cdPill.style.cssText = 'position:fixed;top:116px;left:50%;transform:translateX(-50%);z-index:99995;padding:7px 14px;border-radius:999px;background:rgba(15,23,42,.92);border:1.5px solid #FACC15;color:#FEF08A;font-size:12.5px;font-weight:900;box-shadow:0 8px 24px rgba(0,0,0,.5);pointer-events:none;';
+      document.body.appendChild(_cdPill);
+    }
+    _cdPill.style.display = 'block';
+    _cdPill.textContent = '🧧 Red Packet dropping in ' + _cdLeft + 's...';
+    var _cdTimer = setInterval(function(){
+      _cdLeft--;
+      if (_cdLeft > 0){
+        _cdPill.textContent = '🧧 Red Packet dropping in ' + _cdLeft + 's...';
+      } else {
+        clearInterval(_cdTimer);
+        _cdPill.style.display = 'none';
+        window._launchExactRpRain(amt, 10, sender);
+      }
+    }, 1000);
   };
 
   window._giftRpToFriend = function(){
@@ -21843,7 +21863,15 @@ body:not([data-screen="discoverScreen"]) #zMomentsSnowVid{
         '</div>' +
       '</div>' +
       '<button type="button" class="z-ab-btn">Play ›</button>';
-    if (gamesGrid && gamesGrid.parentNode){
+    var pkCard = null;
+    home.querySelectorAll('div, button, a').forEach(function(el){
+      if (!pkCard && el.textContent && el.textContent.indexOf('PK Battle Arena') !== -1 && el.offsetHeight > 40 && el.offsetHeight < 140){
+        pkCard = el;
+      }
+    });
+    if (pkCard && pkCard.parentNode){
+      pkCard.parentNode.insertBefore(b, pkCard);
+    } else if (gamesGrid && gamesGrid.parentNode){
       gamesGrid.parentNode.insertBefore(b, gamesGrid);
     } else {
       var firstChild = home.children[1] || home.firstChild;
@@ -22006,6 +22034,65 @@ body:not([data-screen="discoverScreen"]) #zMomentsSnowVid{
 
   setTimeout(upgradeGameCardsV86, 400);
   setInterval(upgradeGameCardsV86, 1500);
+})();
+</script>
+
+
+<style>
+/* V87: Cohesive Royal Blue Glass Theme (matching Video Room) + visible real thumbnails */
+#homeScreen #gameGrid .tile.z-pro-tile{
+  background:linear-gradient(145deg,#1E3A8A 0%,#1D4ED8 55%,#0284C7 100%) !important;
+  border:1.5px solid rgba(125,211,252,.72) !important;
+  box-shadow:0 10px 26px rgba(29,78,216,.38), inset 0 1px 0 rgba(255,255,255,.32) !important;
+}
+#homeScreen #gameGrid .tile.z-pro-tile .tilebg{
+  opacity:.58 !important;
+  filter:saturate(1.22) contrast(1.08) !important;
+}
+#homeScreen #gameGrid .tile.z-pro-tile .glow{
+  background:linear-gradient(180deg, rgba(14,165,233,.16) 0%, rgba(29,78,216,.58) 58%, rgba(15,23,42,.88) 100%) !important;
+}
+#homeScreen #gameGrid .tile.z-pro-tile p{
+  color:#BAE6FD !important;
+}
+.z-pro-badge{
+  background:rgba(15,23,42,.72) !important;
+  border-color:rgba(125,211,252,.7) !important;
+  color:#E0F2FE !important;
+}
+#homeScreen .banner.z-pro-banner{
+  background:linear-gradient(135deg,#1E3A8A 0%,#1D4ED8 58%,#0369A1 100%) !important;
+  border:1.5px solid rgba(125,211,252,.65) !important;
+  box-shadow:0 10px 26px rgba(29,78,216,.35), inset 0 1px 0 rgba(255,255,255,.28) !important;
+}
+#homeScreen .banner.z-pro-banner .bgrad{
+  background:linear-gradient(95deg, rgba(15,23,42,.86) 8%, rgba(30,64,175,.68) 58%, rgba(14,165,233,.28) 100%) !important;
+}
+#homeScreen .banner.z-pro-banner .kicker{
+  color:#BAE6FD !important;
+}
+</style>
+<script>
+(function(){
+  // Ensure existing #zArcadeHomeBanner moves right above PK Battle Arena immediately
+  function relocateArcadeTop(){
+    var b = document.getElementById('zArcadeHomeBanner');
+    var home = document.getElementById('homeScreen');
+    if (!b || !home || b.dataset.zTop === '1') return;
+    var pkCard = null;
+    home.querySelectorAll('button, .banner, div').forEach(function(el){
+      if (pkCard || el.id === 'zArcadeHomeBanner') return;
+      if (el.textContent && el.textContent.indexOf('PK Battle Arena') !== -1 && el.children.length >= 2 && el.children.length <= 5 && el.offsetHeight > 40 && el.offsetHeight < 140){
+        pkCard = el;
+      }
+    });
+    if (pkCard && pkCard.parentNode){
+      pkCard.parentNode.insertBefore(b, pkCard);
+      b.dataset.zTop = '1';
+    }
+  }
+  setTimeout(relocateArcadeTop, 700);
+  setInterval(relocateArcadeTop, 2000);
 })();
 </script>
 
