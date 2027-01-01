@@ -13173,7 +13173,7 @@ setTimeout(_zayloStartBanWatch, 1800);
 /* ===================== END V23 ===================== */
 
 /* ===================== V24 PERMANENT CLOUD WALLET (COINS NEVER RESET ON REFRESH!) + UPDATE POPUP ===================== */
-const ZAYLO_APP_VERSION = '87';
+const ZAYLO_APP_VERSION = '88';
 let _zayloWalletUnsub = null;
 let _zayloWalletHydrated = false;
 let _zayloLastCloudCoins = null;
@@ -19920,7 +19920,7 @@ body:not([data-screen="discoverScreen"]) #zMomentsSnowVid{
 (function(){
   // Safe one-time Service Worker cache flush for v74 (never touches user coins, DPs, friends, or Firestore data)
   try {
-    var FK = 'zaylo_sw_flushed_v87';
+    var FK = 'zaylo_sw_flushed_v88';
     if (!localStorage.getItem(FK) && 'caches' in window) {
       caches.keys().then(function(names){
         names.forEach(function(n){ caches.delete(n); });
@@ -21168,45 +21168,34 @@ body:not([data-screen="discoverScreen"]) #zMomentsSnowVid{
 
 
 <style>
-/* V85: 3D Shining Royal Arcade (Real Assets, 3D Metallic Bevels, Glass Sheen) */
+/* V88: 3D Royal Arcade (No Ice Wings, Combo Spins, Controlled Odds, 24h Trial + Coin/FamPay Vault) */
 .z-arcade-banner{
-  margin:10px 12px 6px;
-  padding:13px 14px;
-  border-radius:18px;
+  margin:10px 12px 6px;padding:13px 14px;border-radius:18px;
   background:linear-gradient(135deg,#0B1120 0%,#1E1B4B 48%,#3B0764 100%);
   border:1.5px solid rgba(250,204,21,.75);
-  box-shadow:0 10px 26px rgba(2,6,23,.55), inset 0 1px 0 rgba(255,255,255,.28), inset 0 -2px 8px rgba(0,0,0,.45);
+  box-shadow:0 10px 26px rgba(2,6,23,.55), inset 0 1px 0 rgba(255,255,255,.28);
   display:flex;align-items:center;justify-content:space-between;gap:10px;
   cursor:pointer;position:relative;overflow:hidden;
-  transform:translateZ(0);
 }
 .z-arcade-banner::after{
   content:'';position:absolute;top:-50%;left:-60%;width:45%;height:200%;
   background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent);
-  transform:rotate(24deg);
-  animation:zShineSweep 3.8s infinite ease-in-out;
-  pointer-events:none;
+  transform:rotate(24deg);animation:zShineSweep 3.8s infinite ease-in-out;pointer-events:none;
 }
-@keyframes zShineSweep{
-  0%,65%{left:-60%}
-  100%{left:140%}
-}
+@keyframes zShineSweep{0%,65%{left:-60%}100%{left:140%}}
 .z-ab-thumb{
   width:50px;height:50px;border-radius:14px;flex-shrink:0;
   background:radial-gradient(circle at 30% 25%,rgba(250,204,21,.35),rgba(15,23,42,.95));
-  border:1.5px solid #FACC15;
-  box-shadow:0 4px 14px rgba(250,204,21,.3);
-  overflow:hidden;display:flex;align-items:center;justify-content:center;
+  border:1.5px solid #FACC15;overflow:hidden;display:flex;align-items:center;justify-content:center;
 }
 .z-ab-thumb img{width:100%;height:100%;object-fit:cover;display:block;}
 .z-ab-btn{
   flex-shrink:0;padding:8px 13px;border:none;border-radius:999px;
   background:linear-gradient(180deg,#FEF08A 0%,#F59E0B 100%);
-  color:#451A03;font-size:12px;font-weight:900;letter-spacing:.3px;
+  color:#451A03;font-size:12px;font-weight:900;
   box-shadow:0 4px 12px rgba(245,158,11,.5), inset 0 1px 0 #FFFFFF;
 }
 
-/* Fullscreen 3D Royal Arcade Modal */
 #zRoyalArcadeModal{
   position:fixed;inset:0;z-index:99994;display:none;
   align-items:flex-end;justify-content:center;
@@ -21217,13 +21206,9 @@ body:not([data-screen="discoverScreen"]) #zMomentsSnowVid{
   width:100%;max-width:460px;max-height:92vh;overflow-y:auto;
   border-radius:26px 26px 0 0;padding:14px 14px 24px;
   background:linear-gradient(180deg,#0F172A 0%,#111827 55%,#090D16 100%);
-  border-top:2.5px solid #FACC15;
-  box-shadow:0 -12px 45px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.22);
-  color:#F8FAFC;position:relative;
+  border-top:2.5px solid #FACC15;color:#F8FAFC;position:relative;
 }
-.z-ra-head{
-  display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;
-}
+.z-ra-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;}
 .z-ra-title{
   font-family:'Fredoka',sans-serif;font-size:18px;font-weight:700;
   background:linear-gradient(90deg,#FEF08A,#F59E0B,#FDE68A);
@@ -21238,173 +21223,87 @@ body:not([data-screen="discoverScreen"]) #zMomentsSnowVid{
   width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,255,255,.2);
   background:rgba(30,41,59,.9);color:#E2E8F0;font-size:15px;font-weight:800;cursor:pointer;
 }
-.z-ra-tabs{
-  display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px;
-}
+.z-ra-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px;}
 .z-ra-tab{
   padding:8px 4px;border-radius:12px;border:1px solid rgba(148,163,184,.25);
-  background:rgba(30,41,59,.65);color:#CBD5E1;font-size:10.5px;font-weight:800;
-  cursor:pointer;text-align:center;transition:all .16s ease;
+  background:rgba(30,41,59,.65);color:#CBD5E1;font-size:10.5px;font-weight:800;cursor:pointer;
 }
 .z-ra-tab.active{
-  background:linear-gradient(135deg,#F59E0B,#D97706);
-  color:#0F172A;border-color:#FEF08A;
-  box-shadow:0 4px 14px rgba(245,158,11,.4);
+  background:linear-gradient(135deg,#F59E0B,#D97706);color:#0F172A;border-color:#FEF08A;
 }
-.z-ra-pane{display:none;}
-.z-ra-pane.active{display:block;}
-
-/* Mythic Pity Bar */
+.z-ra-pane{display:none;}.z-ra-pane.active{display:block;}
 .z-ra-pity{
-  margin-bottom:12px;padding:8px 11px;border-radius:13px;
+  margin-bottom:10px;padding:8px 11px;border-radius:13px;
   background:rgba(30,41,59,.75);border:1px solid rgba(56,189,248,.35);
 }
-.z-ra-pity-track{
-  height:7px;border-radius:999px;background:#0F172A;overflow:hidden;margin-top:5px;
-}
-.z-ra-pity-fill{
-  height:100%;border-radius:999px;
-  background:linear-gradient(90deg,#38BDF8,#A855F7,#FACC15);
-  transition:width .35s ease;
-}
+.z-ra-pity-track{height:7px;border-radius:999px;background:#0F172A;overflow:hidden;margin-top:5px;}
+.z-ra-pity-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#38BDF8,#A855F7,#FACC15);transition:width .35s ease;}
 
-/* 3D Metallic Spin Wheel */
-.z-wheel-stage{
-  position:relative;width:274px;height:274px;margin:6px auto 14px;
-  perspective:900px;
-}
+.z-wheel-stage{position:relative;width:274px;height:274px;margin:6px auto 12px;}
 .z-wheel-pointer{
   position:absolute;top:-10px;left:50%;transform:translateX(-50%);z-index:8;
   width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;
-  border-top:24px solid #FACC15;
-  filter:drop-shadow(0 4px 6px rgba(0,0,0,.7));
+  border-top:24px solid #FACC15;filter:drop-shadow(0 4px 6px rgba(0,0,0,.7));
 }
 .z-wheel-rim{
   width:274px;height:274px;border-radius:50%;padding:11px;box-sizing:border-box;
   background:conic-gradient(from 0deg,#FACC15,#92400E,#FEF08A,#B45309,#FACC15,#78350F,#FEF08A,#FACC15);
-  box-shadow:0 16px 38px rgba(0,0,0,.7), 0 0 28px rgba(250,204,21,.22), inset 0 2px 6px rgba(255,255,255,.6);
-  position:relative;
+  box-shadow:0 16px 38px rgba(0,0,0,.7), 0 0 28px rgba(250,204,21,.22);position:relative;
 }
 .z-wheel-disc{
   width:100%;height:100%;border-radius:50%;position:relative;overflow:hidden;
   background:conic-gradient(
-    #1E293B 0deg 45deg,
-    #312E81 45deg 90deg,
-    #0F172A 90deg 135deg,
-    #4C1D95 135deg 180deg,
-    #1E293B 180deg 225deg,
-    #7F1D1D 225deg 270deg,
-    #0F172A 270deg 315deg,
-    #1E3A8A 315deg 360deg
+    #1E293B 0deg 45deg,#312E81 45deg 90deg,#0F172A 90deg 135deg,#4C1D95 135deg 180deg,
+    #1E293B 180deg 225deg,#7F1D1D 225deg 270deg,#0F172A 270deg 315deg,#1E3A8A 315deg 360deg
   );
-  border:2px solid rgba(255,255,255,.3);
-  transition:transform 4.2s cubic-bezier(.16,.84,.18,1);
-  box-shadow:inset 0 0 22px rgba(0,0,0,.65);
+  border:2px solid rgba(255,255,255,.3);transition:transform 4.1s cubic-bezier(.16,.84,.18,1);
 }
-.z-wheel-item{
-  position:absolute;left:50%;top:50%;width:52px;height:52px;
-  transform-origin:0 0;pointer-events:none;
-}
+.z-wheel-item{position:absolute;left:50%;top:50%;width:44px;height:44px;transform-origin:0 0;pointer-events:none;}
 .z-wheel-item-inner{
   width:42px;height:42px;border-radius:10px;overflow:hidden;
-  border:1.5px solid rgba(250,204,21,.85);
-  background:rgba(2,6,23,.85);
-  box-shadow:0 3px 8px rgba(0,0,0,.6);
-  display:flex;align-items:center;justify-content:center;
+  border:1.5px solid rgba(250,204,21,.85);background:rgba(2,6,23,.9);
+  display:flex;align-items:center;justify-content:center;color:#FEF08A;font-size:10px;font-weight:900;text-align:center;line-height:1.1;
 }
 .z-wheel-item-inner img{width:100%;height:100%;object-fit:cover;display:block;}
 .z-wheel-hub{
   position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:7;
   width:70px;height:70px;border-radius:50%;border:3px solid #FEF08A;
   background:radial-gradient(circle at 30% 28%,#FDE047,#B45309 78%,#451A03 100%);
-  color:#451A03;font-size:13px;font-weight:900;cursor:pointer;
-  box-shadow:0 6px 20px rgba(0,0,0,.7), inset 0 2px 4px rgba(255,255,255,.8);
+  color:#451A03;font-size:12px;font-weight:900;cursor:pointer;
 }
 .z-wheel-hub:disabled{opacity:.65;cursor:not-allowed;}
-.z-stake-row{
-  display:flex;gap:8px;justify-content:center;margin-bottom:10px;
-}
+.z-stake-row{display:flex;gap:7px;justify-content:center;margin-bottom:8px;flex-wrap:wrap;}
 .z-stake-btn{
-  padding:7px 13px;border-radius:999px;border:1.5px solid rgba(250,204,21,.35);
-  background:rgba(30,41,59,.85);color:#E2E8F0;font-size:11.5px;font-weight:800;cursor:pointer;
+  padding:6px 11px;border-radius:999px;border:1.5px solid rgba(250,204,21,.35);
+  background:rgba(30,41,59,.85);color:#E2E8F0;font-size:11px;font-weight:800;cursor:pointer;
 }
-.z-stake-btn.active{
-  background:#FACC15;color:#451A03;border-color:#FEF08A;
-  box-shadow:0 3px 12px rgba(250,204,21,.4);
+.z-stake-btn.active{background:#FACC15;color:#451A03;border-color:#FEF08A;}
+.z-combo-btn{
+  flex:1;padding:9px 8px;border:none;border-radius:11px;
+  background:linear-gradient(135deg,#DC2626,#991B1B);color:#FEF08A;
+  font-size:11.5px;font-weight:900;cursor:pointer;
 }
+.z-combo-btn.x10{background:linear-gradient(135deg,#7C3AED,#4C1D95);color:#FFFFFF;}
 
-/* 3D Card Flip Grid */
-.z-flip-grid{
-  display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0 12px;
-  perspective:900px;
-}
-.z-flip-card{
-  aspect-ratio:1/1.15;border-radius:14px;cursor:pointer;position:relative;
-  transform-style:preserve-3d;transition:transform .48s cubic-bezier(.2,.8,.2,1);
-}
+.z-flip-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0 12px;perspective:900px;}
+.z-flip-card{aspect-ratio:1/1.15;border-radius:14px;cursor:pointer;position:relative;transform-style:preserve-3d;transition:transform .48s cubic-bezier(.2,.8,.2,1);}
 .z-flip-card.flipped{transform:rotateY(180deg);}
-.z-fc-face{
-  position:absolute;inset:0;border-radius:14px;backface-visibility:hidden;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
-  border:1.5px solid rgba(250,204,21,.6);
-  box-shadow:0 8px 18px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.3);
-}
-.z-fc-front{
-  background:linear-gradient(145deg,#1E293B,#0F172A 55%,#312E81);
-  color:#FEF08A;font-size:24px;font-weight:900;
-}
-.z-fc-back{
-  transform:rotateY(180deg);
-  background:linear-gradient(145deg,#064E3B,#047857);
-  color:#ECFDF5;font-size:13px;font-weight:900;
-}
-.z-fc-back.bomb{
-  background:linear-gradient(145deg,#7F1D1D,#DC2626);
-}
+.z-fc-face{position:absolute;inset:0;border-radius:14px;backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:1.5px solid rgba(250,204,21,.6);}
+.z-fc-front{background:linear-gradient(145deg,#1E293B,#0F172A 55%,#312E81);color:#FEF08A;font-size:24px;font-weight:900;}
+.z-fc-back{transform:rotateY(180deg);background:linear-gradient(145deg,#064E3B,#047857);color:#ECFDF5;font-size:13px;font-weight:900;}
+.z-fc-back.bomb{background:linear-gradient(145deg,#7F1D1D,#DC2626);}
 
-/* Vault & Ride Cards */
-.z-vault-grid{
-  display:grid;grid-template-columns:repeat(2,1fr);gap:10px;
-}
-.z-vault-card{
-  border-radius:15px;padding:10px;text-align:center;
-  background:linear-gradient(160deg,#1E293B,#0F172A);
-  border:1.5px solid rgba(250,204,21,.4);
-  box-shadow:0 8px 18px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.15);
-  position:relative;overflow:hidden;
-}
-.z-vault-card img{
-  width:72px;height:72px;object-fit:cover;border-radius:12px;
-  border:1.5px solid rgba(250,204,21,.75);margin-bottom:6px;
-}
-.z-vault-btn{
-  width:100%;margin-top:6px;padding:6px 8px;border:none;border-radius:9px;
-  background:linear-gradient(135deg,#FACC15,#D97706);color:#451A03;
-  font-size:11px;font-weight:900;cursor:pointer;
-}
-.z-vault-btn.eq{
-  background:#22C55E;color:#052E16;
-}
+.z-vault-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
+.z-vault-card{border-radius:15px;padding:10px;text-align:center;background:linear-gradient(160deg,#1E293B,#0F172A);border:1.5px solid rgba(250,204,21,.4);}
+.z-vault-card img{width:68px;height:68px;object-fit:cover;border-radius:12px;border:1.5px solid rgba(250,204,21,.75);margin-bottom:6px;}
+.z-vault-btn{width:100%;margin-top:5px;padding:6px 8px;border:none;border-radius:9px;background:linear-gradient(135deg,#FACC15,#D97706);color:#451A03;font-size:10.5px;font-weight:900;cursor:pointer;}
+.z-vault-btn.eq{background:#22C55E;color:#052E16;}
+.z-vault-btn.qr{background:linear-gradient(135deg,#EC4899,#BE185D);color:#FFFFFF;}
 
-/* Shining Win Reveal Overlay */
-#zRaReveal{
-  position:fixed;inset:0;z-index:99999;display:none;
-  align-items:center;justify-content:center;padding:18px;
-  background:rgba(2,6,23,.86);backdrop-filter:blur(7px);
-}
+#zRaReveal{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(2,6,23,.86);backdrop-filter:blur(7px);}
 #zRaReveal.open{display:flex;}
-.z-rev-card{
-  width:100%;max-width:310px;border-radius:22px;padding:20px 16px;text-align:center;
-  background:linear-gradient(165deg,#1E1B4B,#0F172A);
-  border:2.5px solid #FACC15;
-  box-shadow:0 20px 55px rgba(0,0,0,.7), 0 0 36px rgba(250,204,21,.35);
-  color:#FFFFFF;
-}
-.z-rev-card img{
-  width:110px;height:110px;object-fit:cover;border-radius:18px;
-  border:2px solid #FEF08A;margin:10px auto;display:block;
-  box-shadow:0 0 28px rgba(250,204,21,.5);
-}
+.z-rev-card{width:100%;max-width:310px;border-radius:22px;padding:20px 16px;text-align:center;background:linear-gradient(165deg,#1E1B4B,#0F172A);border:2.5px solid #FACC15;color:#FFFFFF;}
+.z-rev-card img{width:96px;height:96px;object-fit:cover;border-radius:16px;border:2px solid #FEF08A;margin:10px auto;display:block;}
 </style>
 
 <div id="zRoyalArcadeModal" role="dialog" aria-label="3D Royal Arcade">
@@ -21412,7 +21311,7 @@ body:not([data-screen="discoverScreen"]) #zMomentsSnowVid{
     <div class="z-ra-head">
       <div>
         <div class="z-ra-title">👑 3D Royal Arcade</div>
-        <div style="font-size:10.5px;color:#94A3B8;font-weight:700;">Real Shining Frames · Badges · Themes · Ride</div>
+        <div style="font-size:10.5px;color:#94A3B8;font-weight:700;">Frames (24h Trial) · Text Effects · Badges · Ride</div>
       </div>
       <div style="display:flex;align-items:center;gap:7px;">
         <span class="z-ra-bal" id="zRaBal">🪙 0</span>
@@ -21427,11 +21326,10 @@ body:not([data-screen="discoverScreen"]) #zMomentsSnowVid{
       <button type="button" class="z-ra-tab" onclick="window._zRaTab('ride', this)">🏎️ Ride</button>
     </div>
 
-    <!-- TAB 1: 3D SPIN WHEEL -->
     <div class="z-ra-pane active" id="zRaPaneWheel">
       <div class="z-ra-pity">
         <div style="display:flex;justify-content:space-between;font-size:10.5px;font-weight:800;color:#E0F2FE;">
-          <span>❄️ Mythic Pity (Ice Wings Guaranteed)</span>
+          <span>🔥 Mythic Pity (Blue Phoenix 24h)</span>
           <span id="zRaPityTxt">0 / 100</span>
         </div>
         <div class="z-ra-pity-track"><div class="z-ra-pity-fill" id="zRaPityBar" style="width:0%"></div></div>
@@ -21445,16 +21343,18 @@ body:not([data-screen="discoverScreen"]) #zMomentsSnowVid{
 
       <div class="z-wheel-stage">
         <div class="z-wheel-pointer"></div>
-        <div class="z-wheel-rim">
-          <div class="z-wheel-disc" id="zWheelDisc"></div>
-        </div>
-        <button type="button" class="z-wheel-hub" id="zWheelSpinBtn" onclick="window._zRaSpin()">SPIN</button>
+        <div class="z-wheel-rim"><div class="z-wheel-disc" id="zWheelDisc"></div></div>
+        <button type="button" class="z-wheel-hub" id="zWheelSpinBtn" onclick="window._zRaSpin(1)">SPIN ×1</button>
+      </div>
+
+      <div style="display:flex;gap:8px;margin-bottom:10px;">
+        <button type="button" class="z-combo-btn" id="zSpinX5Btn" onclick="window._zRaSpin(5)">⚡ Combo ×5</button>
+        <button type="button" class="z-combo-btn x10" id="zSpinX10Btn" onclick="window._zRaSpin(10)">👑 Combo ×10</button>
       </div>
 
       <div id="zRaPrizeStrip" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px;"></div>
     </div>
 
-    <!-- TAB 2: 3D CARD FLIP -->
     <div class="z-ra-pane" id="zRaPaneFlip">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
         <div style="font-size:11.5px;font-weight:800;color:#FEF08A;">Multiplier: <span id="zFlipMult">1.0×</span></div>
@@ -21472,40 +21372,47 @@ body:not([data-screen="discoverScreen"]) #zMomentsSnowVid{
       </div>
     </div>
 
-    <!-- TAB 3: SKIN VAULT -->
     <div class="z-ra-pane" id="zRaPaneVault">
-      <div style="font-size:11.5px;color:#CBD5E1;margin-bottom:8px;">Jeete huye real 3D frames, badges &amp; themes yahan save rehte hain!</div>
+      <div style="font-size:11px;color:#CBD5E1;margin-bottom:8px;">Spin se mile frames <b>24 hours</b> ke liye valid hain. Permanent buy ke liye <b>2,500+ Coins</b> ya <b>FamPay QR</b> use karein!</div>
       <div class="z-vault-grid" id="zVaultGrid"></div>
     </div>
 
-    <!-- TAB 4: LUXURY RIDE UPGRADE -->
-    <div class="z-ra-pane" id="zRaPaneRide">
-      <div id="zRideBox"></div>
-    </div>
+    <div class="z-ra-pane" id="zRaPaneRide"><div id="zRideBox"></div></div>
   </div>
 </div>
 
 <div id="zRaReveal" role="dialog" aria-label="Reward Unlocked">
   <div class="z-rev-card">
-    <div style="font-family:'Fredoka',sans-serif;font-size:20px;font-weight:700;color:#FEF08A;">✨ Reward Unlocked!</div>
-    <img id="zRevImg" src="zframe-ice-wings.webp" alt="Reward">
-    <div id="zRevTitle" style="font-size:15px;font-weight:900;margin-bottom:4px;">Ice Wings Frame</div>
-    <div id="zRevSub" style="font-size:11.5px;color:#CBD5E1;margin-bottom:14px;">Saved in your Skin Vault!</div>
-    <button type="button" onclick="document.getElementById('zRaReveal').classList.remove('open')" style="width:100%;padding:10px;border:none;border-radius:12px;background:linear-gradient(135deg,#FACC15,#D97706);color:#451A03;font-size:13px;font-weight:900;cursor:pointer;">Awesome!</button>
+    <div style="font-family:'Fredoka',sans-serif;font-size:19px;font-weight:700;color:#FEF08A;">✨ Spin Result</div>
+    <img id="zRevImg" src="zframe-blue-phoenix.webp" alt="Reward">
+    <div id="zRevTitle" style="font-size:15px;font-weight:900;margin-bottom:4px;">Result</div>
+    <div id="zRevSub" style="font-size:11.5px;color:#CBD5E1;margin-bottom:14px;">Details</div>
+    <button type="button" onclick="document.getElementById('zRaReveal').classList.remove('open')" style="width:100%;padding:10px;border:none;border-radius:12px;background:linear-gradient(135deg,#FACC15,#D97706);color:#451A03;font-size:13px;font-weight:900;cursor:pointer;">OK</button>
   </div>
 </div>
 
 <script>
 (function(){
+  // V88: Ice Wings REMOVED permanently! Controlled odds with Blank, 5, 25, 50 coins + 24h Trial frames & VIP Text Effect!
   var PRIZES = [
-    { id:'ice_wings', name:'Ice Wings Frame', img:'zframe-ice-wings.webp', type:'frame', coins:0, rare:'MYTHIC' },
-    { id:'coins_150', name:'Coin Jackpot', img:'ztheme-money.webp', type:'coins', coins:150, rare:'GOLD' },
-    { id:'blue_phoenix', name:'Blue Phoenix', img:'zframe-blue-phoenix.webp', type:'frame', coins:0, rare:'EPIC' },
-    { id:'conqueror', name:'Conqueror Badge', img:'zrank-conqueror.webp', type:'badge', coins:0, rare:'RARE' },
-    { id:'gothic_ruby', name:'Gothic Ruby', img:'zframe-gothic-ruby.webp', type:'frame', coins:0, rare:'EPIC' },
-    { id:'coins_350', name:'Mega Coins', img:'ztheme-cards.webp', type:'coins', coins:350, rare:'GOLD' },
-    { id:'grandmaster', name:'Grandmaster', img:'zrank-grandmaster.webp', type:'badge', coins:0, rare:'RARE' },
-    { id:'diamond_tiger', name:'Diamond Tiger', img:'ztheme-diamond-tiger.webp', type:'theme', coins:0, rare:'MYTHIC' }
+    { id:'blank',        name:'Empty Slot',     label:'—',         img:'',                        type:'blank', coins:0,  weight:32, rare:'EMPTY' },
+    { id:'c_5',          name:'5 Coins',        label:'+5',        img:'',                        type:'coins', coins:5,  weight:28, rare:'SMALL' },
+    { id:'blue_phoenix', name:'Blue Phoenix',   label:'24h',       img:'zframe-blue-phoenix.webp',type:'frame', coins:0,  weight:1,  rare:'MYTHIC' },
+    { id:'c_25',         name:'25 Coins',       label:'+25',       img:'',                        type:'coins', coins:25, weight:20, rare:'COIN' },
+    { id:'gothic_ruby',  name:'Gothic Ruby',    label:'24h',       img:'zframe-gothic-ruby.webp', type:'frame', coins:0,  weight:1,  rare:'EPIC' },
+    { id:'c_50',         name:'50 Coins',       label:'+50',       img:'',                        type:'coins', coins:50, weight:13, rare:'COIN' },
+    { id:'royal_text',   name:'Royal Text FX',  label:'✨ FX',     img:'',                        type:'text',  coins:0,  weight:3,  rare:'VIP FX' },
+    { id:'conqueror',    name:'Conqueror',      label:'24h',       img:'zrank-conqueror.webp',    type:'badge', coins:0,  weight:2,  rare:'RARE' }
+  ];
+
+  // Vault Shop (Coins starting 2,500 + Expensive items via FamPay QR!)
+  var SHOP_ITEMS = [
+    { id:'conqueror',     name:'Conqueror Badge',   img:'zrank-conqueror.webp',      buyType:'coins', priceCoins:2500, priceInr:0,   rare:'RARE' },
+    { id:'royal_text',    name:'Royal Text Effect', img:'ztheme-cards.webp',         buyType:'coins', priceCoins:3000, priceInr:0,   rare:'VIP FX' },
+    { id:'grandmaster',   name:'Grandmaster Badge', img:'zrank-grandmaster.webp',    buyType:'coins', priceCoins:3500, priceInr:0,   rare:'EPIC' },
+    { id:'gothic_ruby',   name:'Gothic Ruby Frame', img:'zframe-gothic-ruby.webp',   buyType:'coins', priceCoins:5000, priceInr:0,   rare:'EPIC' },
+    { id:'blue_phoenix',  name:'Blue Phoenix Frame',img:'zframe-blue-phoenix.webp',  buyType:'qr',    priceCoins:0,    priceInr:499, rare:'MYTHIC' },
+    { id:'diamond_tiger', name:'Diamond Tiger Skin',img:'ztheme-diamond-tiger.webp', buyType:'qr',    priceCoins:0,    priceInr:799, rare:'LEGEND' }
   ];
 
   var RIDES = [
@@ -21514,24 +21421,20 @@ body:not([data-screen="discoverScreen"]) #zMomentsSnowVid{
     { lv:20, name:'Pink BMW Edition',   img:'ztheme-pink-bmw.webp' },
     { lv:30, name:'Diamond Tiger Ride', img:'ztheme-diamond-tiger.webp' },
     { lv:40, name:'Blue Phoenix Aura',  img:'zframe-blue-phoenix.webp' },
-    { lv:50, name:'Ice Wings Sovereign',img:'zframe-ice-wings.webp' }
+    { lv:50, name:'Royal Sovereign',    img:'zframe-gothic-ruby.webp' }
   ];
 
   var _stake = 100, _spinning = false, _rot = 0;
   var _flipStake = 50, _flipActive = false, _flipBomb = -1, _flipHits = 0;
   var MULTS = [1.0, 1.3, 1.7, 2.3, 3.2, 4.5, 6.5, 10.0];
 
-  function getCoins(){
-    return (typeof state !== 'undefined' && state && Number(state.coins)) ? Number(state.coins) : 0;
-  }
+  function getCoins(){ return (typeof state !== 'undefined' && state && Number(state.coins)) ? Number(state.coins) : 0; }
   function syncCoinsUI(){
     var el = document.getElementById('zRaBal');
     if (el) el.textContent = '🪙 ' + getCoins().toLocaleString();
     try{ if (typeof setCoins === 'function') setCoins(); }catch(e){}
   }
-  function getPity(){
-    try{ return Math.max(0, Number(localStorage.getItem('zaylo_royal_pity') || 0)); }catch(e){ return 0; }
-  }
+  function getPity(){ try{ return Math.max(0, Number(localStorage.getItem('zaylo_royal_pity') || 0)); }catch(e){ return 0; } }
   function setPity(v){
     try{ localStorage.setItem('zaylo_royal_pity', String(v)); }catch(e){}
     var t = document.getElementById('zRaPityTxt');
@@ -21546,21 +21449,31 @@ body:not([data-screen="discoverScreen"]) #zMomentsSnowVid{
       return Array.isArray(arr) ? arr : [];
     }catch(e){ return []; }
   }
-  function saveVault(arr){
-    try{ localStorage.setItem('zaylo_royal_vault', JSON.stringify(arr)); }catch(e){}
-  }
-  function addVaultItem(p){
+  function saveVault(arr){ try{ localStorage.setItem('zaylo_royal_vault', JSON.stringify(arr)); }catch(e){} }
+  function grantVaultItem(p, permanent){
     var v = getVault();
-    if (!v.some(function(x){ return x.id === p.id; })){
-      v.push({ id:p.id, name:p.name, img:p.img, type:p.type, rare:p.rare, at:Date.now() });
-      saveVault(v);
+    var exp = permanent ? 0 : (Date.now() + 86400000); // 24 hours trial unless bought permanently!
+    var ex = v.find(function(x){ return x.id === p.id; });
+    if (ex){
+      if (permanent) ex.expiresAt = 0;
+      else if (ex.expiresAt !== 0) ex.expiresAt = Math.max(ex.expiresAt || 0, exp);
+    } else {
+      v.push({ id:p.id, name:p.name, img:p.img || 'ztheme-cards.webp', type:p.type || 'frame', rare:p.rare || 'RARE', expiresAt:exp });
     }
+    saveVault(v);
   }
-  function getRideLv(){
-    try{ return Math.max(1, Math.min(50, Number(localStorage.getItem('zaylo_royal_ride') || 1))); }catch(e){ return 1; }
-  }
-  function setRideLv(lv){
-    try{ localStorage.setItem('zaylo_royal_ride', String(lv)); }catch(e){}
+  function getRideLv(){ try{ return Math.max(1, Math.min(50, Number(localStorage.getItem('zaylo_royal_ride') || 1))); }catch(e){ return 1; } }
+  function setRideLv(lv){ try{ localStorage.setItem('zaylo_royal_ride', String(lv)); }catch(e){} }
+
+  function pickWeightedIdx(){
+    var total = 0;
+    PRIZES.forEach(function(p){ total += p.weight; });
+    var r = Math.random() * total;
+    for (var i = 0; i < PRIZES.length; i++){
+      r -= PRIZES[i].weight;
+      if (r <= 0) return i;
+    }
+    return 0;
   }
 
   function showReveal(title, sub, img){
@@ -21568,11 +21481,13 @@ body:not([data-screen="discoverScreen"]) #zMomentsSnowVid{
     var im = document.getElementById('zRevImg');
     var ti = document.getElementById('zRevTitle');
     var su = document.getElementById('zRevSub');
-    if (im) im.src = img;
+    if (im){
+      if (img){ im.src = img; im.style.display = 'block'; }
+      else { im.style.display = 'none'; }
+    }
     if (ti) ti.textContent = title;
     if (su) su.textContent = sub;
     if (m) m.classList.add('open');
-    try{ if (typeof sfx !== 'undefined' && sfx && sfx.win) sfx.win(); }catch(e){}
   }
 
   function buildWheel(){
@@ -21584,14 +21499,18 @@ body:not([data-screen="discoverScreen"]) #zMomentsSnowVid{
       var wrap = document.createElement('div');
       wrap.className = 'z-wheel-item';
       wrap.style.transform = 'rotate(' + angle + 'deg) translate(0px, -96px) rotate(' + (-angle) + 'deg) translate(-21px, -21px)';
-      wrap.innerHTML = '<div class="z-wheel-item-inner"><img src="' + p.img + '" alt="' + p.name + '"></div>';
+      if (p.img){
+        wrap.innerHTML = '<div class="z-wheel-item-inner"><img src="' + p.img + '" alt="' + p.name + '"></div>';
+      } else {
+        wrap.innerHTML = '<div class="z-wheel-item-inner">' + p.label + '</div>';
+      }
       disc.appendChild(wrap);
     });
     if (strip){
       strip.innerHTML = PRIZES.map(function(p){
         return '<div style="padding:5px;border-radius:10px;background:rgba(30,41,59,.75);border:1px solid rgba(250,204,21,.28);text-align:center;">' +
-          '<img src="' + p.img + '" style="width:32px;height:32px;border-radius:8px;object-fit:cover;">' +
-          '<div style="font-size:9px;font-weight:800;color:#E2E8F0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + p.name.replace(' Frame','') + '</div>' +
+          (p.img ? '<img src="' + p.img + '" style="width:28px;height:28px;border-radius:7px;object-fit:cover;">' : '<div style="height:28px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:#FEF08A;">' + p.label + '</div>') +
+          '<div style="font-size:8.5px;font-weight:800;color:#E2E8F0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + p.name + '</div>' +
         '</div>';
       }).join('');
     }
@@ -21628,56 +21547,76 @@ body:not([data-screen="discoverScreen"]) #zMomentsSnowVid{
     if (btn) btn.classList.add('active');
   };
 
-  window._zRaSpin = function(){
+  window._zRaSpin = function(count){
+    count = Math.max(1, parseInt(count, 10) || 1);
     if (_spinning) return;
-    if (getCoins() < _stake){
-      if (typeof toast === 'function') toast('⚠️ Kam coins! Recharge karke 3D Spin khelein.');
+    var cost = _stake * count;
+    if (getCoins() < cost){
+      if (typeof toast === 'function') toast('⚠️ ' + cost.toLocaleString() + ' coins chahiye Combo ×' + count + ' ke liye!');
       return;
     }
     _spinning = true;
-    var spinBtn = document.getElementById('zWheelSpinBtn');
-    if (spinBtn) spinBtn.disabled = true;
+    ['zWheelSpinBtn','zSpinX5Btn','zSpinX10Btn'].forEach(function(id){ var b=document.getElementById(id); if(b) b.disabled=true; });
 
     try{
-      if (typeof addCoins === 'function') addCoins(-_stake);
-      else state.coins = Math.max(0, getCoins() - _stake);
+      if (typeof addCoins === 'function') addCoins(-cost);
       if (typeof save === 'function') save();
       if (typeof saveToCloud === 'function') saveToCloud(true);
     }catch(e){}
     syncCoinsUI();
 
-    var pity = getPity() + 1;
-    var winIdx = pity >= 100 ? 0 : Math.floor(Math.random() * PRIZES.length);
-    if (winIdx === 0) pity = 0;
-    var targetDeg = (360 - (winIdx * 45 + 22.5)) % 360;
-    _rot += 360 * 6 + ((targetDeg - (_rot % 360) + 360) % 360);
+    var pity = getPity();
+    var mult = _stake / 100;
+    var totalCoinsWon = 0;
+    var wonItems = [];
+    var lastIdx = 0;
+
+    for (var k = 0; k < count; k++){
+      pity++;
+      var wIdx = pity >= 100 ? 2 : pickWeightedIdx(); // Pity hits Blue Phoenix (idx 2)
+      if (wIdx === 2) pity = 0;
+      lastIdx = wIdx;
+      var p = PRIZES[wIdx];
+      if (p.type === 'coins'){
+        totalCoinsWon += Math.round(p.coins * mult);
+      } else if (p.type === 'frame' || p.type === 'badge' || p.type === 'text'){
+        grantVaultItem(p, false); // 24-hour trial!
+        wonItems.push(p.name + ' (24h)');
+      }
+    }
+
+    var targetDeg = (360 - (lastIdx * 45 + 22.5)) % 360;
+    _rot += 360 * (count > 1 ? 7 : 6) + ((targetDeg - (_rot % 360) + 360) % 360);
     var disc = document.getElementById('zWheelDisc');
     if (disc) disc.style.transform = 'rotate(' + _rot + 'deg)';
 
     setTimeout(function(){
       _spinning = false;
-      if (spinBtn) spinBtn.disabled = false;
+      ['zWheelSpinBtn','zSpinX5Btn','zSpinX10Btn'].forEach(function(id){ var b=document.getElementById(id); if(b) b.disabled=false; });
       setPity(pity);
-      var p = PRIZES[winIdx];
-      if (p.type === 'coins'){
-        var mult = _stake / 100;
-        var won = Math.round(p.coins * mult);
+      if (totalCoinsWon > 0){
         try{
-          if (typeof addCoins === 'function') addCoins(won);
+          if (typeof addCoins === 'function') addCoins(totalCoinsWon);
           if (typeof save === 'function') save();
           if (typeof saveToCloud === 'function') saveToCloud(true);
         }catch(e){}
         syncCoinsUI();
-        showReveal('+' + won.toLocaleString() + ' Coins!', 'Added to your Zaylo play wallet!', p.img);
-      } else {
-        addVaultItem(p);
-        showReveal(p.name + ' (' + p.rare + ')', 'Real 3D Skin saved in your Skin Vault!', p.img);
-        renderVault();
       }
-    }, 4350);
+      renderVault();
+      var lp = PRIZES[lastIdx];
+      if (count === 1){
+        if (lp.type === 'blank') showReveal('Empty Slot!', 'Better luck next spin!', '');
+        else if (lp.type === 'coins') showReveal('+' + totalCoinsWon + ' Coins!', 'Added to wallet!', 'ztheme-money.webp');
+        else showReveal(lp.name + ' (24h Trial)', 'Valid for 24 hours — check Vault!', lp.img || 'ztheme-cards.webp');
+      } else {
+        var msg = [];
+        if (totalCoinsWon > 0) msg.push('+' + totalCoinsWon + ' Coins');
+        if (wonItems.length) msg.push(wonItems.join(', '));
+        showReveal('Combo ×' + count + ' Complete!', msg.length ? msg.join(' · ') : 'Koi rare item nahi mila — try again!', wonItems.length ? 'zframe-blue-phoenix.webp' : '');
+      }
+    }, 4200);
   };
 
-  // TAB 2: 3D CARD FLIP
   window._zFlipStake = function(amt, btn){
     if (_flipActive) return;
     _flipStake = amt;
@@ -21685,7 +21624,6 @@ body:not([data-screen="discoverScreen"]) #zMomentsSnowVid{
     if (row) row.querySelectorAll('.z-stake-btn').forEach(function(b){ b.classList.remove('active'); });
     if (btn) btn.classList.add('active');
   };
-
   function renderFlipBoard(){
     var g = document.getElementById('zFlipGrid');
     if (!g) return;
@@ -21700,101 +21638,121 @@ body:not([data-screen="discoverScreen"]) #zMomentsSnowVid{
       })(i);
     }
   }
-
   window._zFlipStart = function(){
     if (_flipActive) return;
-    if (getCoins() < _flipStake){
-      if (typeof toast === 'function') toast('⚠️ Kam coins! Recharge karke 3D Flip khelein.');
-      return;
-    }
-    try{
-      if (typeof addCoins === 'function') addCoins(-_flipStake);
-      if (typeof save === 'function') save();
-      if (typeof saveToCloud === 'function') saveToCloud(true);
-    }catch(e){}
+    if (getCoins() < _flipStake){ if (typeof toast === 'function') toast('⚠️ Kam coins!'); return; }
+    try{ if (typeof addCoins === 'function') addCoins(-_flipStake); if (typeof save === 'function') save(); if (typeof saveToCloud === 'function') saveToCloud(true); }catch(e){}
     syncCoinsUI();
-    _flipActive = true;
-    _flipHits = 0;
-    _flipBomb = Math.floor(Math.random() * 9);
+    _flipActive = true; _flipHits = 0; _flipBomb = Math.floor(Math.random() * 9);
     renderFlipBoard();
     document.getElementById('zFlipMult').textContent = '1.0×';
     document.getElementById('zFlipPot').textContent = '0';
-    var cb = document.getElementById('zFlipCashBtn');
-    cb.disabled = true; cb.style.opacity = '.5';
+    var cb = document.getElementById('zFlipCashBtn'); cb.disabled = true; cb.style.opacity = '.5';
     document.getElementById('zFlipStartBtn').disabled = true;
   };
-
   function handleFlipTap(idx, el){
     if (!_flipActive || el.classList.contains('flipped')) return;
     var back = el.querySelector('.z-fc-back');
     if (idx === _flipBomb){
-      back.classList.add('bomb');
-      back.textContent = '💥 BOOM';
-      el.classList.add('flipped');
-      _flipActive = false;
-      document.getElementById('zFlipStartBtn').disabled = false;
-      var cb = document.getElementById('zFlipCashBtn');
-      cb.disabled = true; cb.style.opacity = '.5';
-      if (typeof toast === 'function') toast('💥 Bomb! Dobara try karein.');
+      back.classList.add('bomb'); back.textContent = '💥 BOOM'; el.classList.add('flipped');
+      _flipActive = false; document.getElementById('zFlipStartBtn').disabled = false;
+      var cb = document.getElementById('zFlipCashBtn'); cb.disabled = true; cb.style.opacity = '.5';
       return;
     }
     _flipHits++;
     var mult = MULTS[Math.min(MULTS.length - 1, _flipHits)];
-    var pot = Math.round(_flipStake * mult);
     back.innerHTML = '💎<div style="font-size:11px;">' + mult.toFixed(1) + '×</div>';
     el.classList.add('flipped');
     document.getElementById('zFlipMult').textContent = mult.toFixed(1) + '×';
-    document.getElementById('zFlipPot').textContent = pot.toLocaleString();
-    var cb = document.getElementById('zFlipCashBtn');
-    cb.disabled = false; cb.style.opacity = '1';
+    document.getElementById('zFlipPot').textContent = Math.round(_flipStake * mult).toLocaleString();
+    var cb = document.getElementById('zFlipCashBtn'); cb.disabled = false; cb.style.opacity = '1';
     if (_flipHits >= 8) window._zFlipCashOut();
   }
-
   window._zFlipCashOut = function(){
     if (!_flipActive || _flipHits <= 0) return;
     var mult = MULTS[Math.min(MULTS.length - 1, _flipHits)];
     var won = Math.round(_flipStake * mult);
     _flipActive = false;
-    try{
-      if (typeof addCoins === 'function') addCoins(won);
-      if (typeof save === 'function') save();
-      if (typeof saveToCloud === 'function') saveToCloud(true);
-    }catch(e){}
+    try{ if (typeof addCoins === 'function') addCoins(won); if (typeof save === 'function') save(); if (typeof saveToCloud === 'function') saveToCloud(true); }catch(e){}
     syncCoinsUI();
     document.getElementById('zFlipStartBtn').disabled = false;
-    var cb = document.getElementById('zFlipCashBtn');
-    cb.disabled = true; cb.style.opacity = '.5';
-    showReveal('+' + won.toLocaleString() + ' Coins!', 'Cashed out at ' + mult.toFixed(1) + '× multiplier!', 'ztheme-diamond-tiger.webp');
+    var cb = document.getElementById('zFlipCashBtn'); cb.disabled = true; cb.style.opacity = '.5';
+    showReveal('+' + won.toLocaleString() + ' Coins!', 'Cashed out at ' + mult.toFixed(1) + '×!', 'ztheme-money.webp');
   };
 
-  // TAB 3: SKIN VAULT
+  function fmtLeft(exp){
+    if (exp === 0) return 'Permanent ✓';
+    var diff = exp - Date.now();
+    if (diff <= 0) return 'Expired (24h khatam)';
+    var h = Math.floor(diff / 3600000);
+    var m = Math.floor((diff % 3600000) / 60000);
+    return '⏳ ' + h + 'h ' + m + 'm left';
+  }
+
   function renderVault(){
     var g = document.getElementById('zVaultGrid');
     if (!g) return;
-    var v = getVault();
+    var owned = getVault();
     var eq = '';
     try{ eq = localStorage.getItem('zaylo_royal_equipped') || ''; }catch(e){}
-    if (!v.length){
-      g.innerHTML = '<div style="grid-column:1/-1;padding:18px;border-radius:14px;background:rgba(30,41,59,.65);border:1px dashed rgba(250,204,21,.4);text-align:center;font-size:12px;color:#CBD5E1;">Abhi Vault khali hai. <b>3D Spin Wheel</b> khelkar real frames, badges &amp; themes jeetein!</div>';
-      return;
-    }
-    g.innerHTML = v.map(function(item){
-      var isEq = (eq === item.id);
+    g.innerHTML = SHOP_ITEMS.map(function(s){
+      var own = owned.find(function(x){ return x.id === s.id; });
+      var active = own && (own.expiresAt === 0 || own.expiresAt > Date.now());
+      var isEq = active && (eq === s.id);
+      var status = active ? fmtLeft(own.expiresAt) : (own ? 'Expired — Buy again!' : 'Locked · ' + s.rare);
+      var buyBtn = '';
+      if (!active || (own && own.expiresAt > 0)){
+        if (s.buyType === 'coins'){
+          buyBtn = '<button type="button" class="z-vault-btn" onclick="window._zBuyVaultCoins(\'' + s.id + '\')">Buy · ' + s.priceCoins.toLocaleString() + ' 🪙</button>';
+        } else {
+          buyBtn = '<button type="button" class="z-vault-btn qr" onclick="window._zBuyVaultQR(\'' + s.id + '\')">FamPay QR · ₹' + s.priceInr + '</button>';
+        }
+      }
+      var eqBtn = active
+        ? '<button type="button" class="z-vault-btn ' + (isEq ? 'eq' : '') + '" onclick="window._zEquipSkin(\'' + s.id + '\')">' + (isEq ? 'Equipped ✓' : 'Equip Now') + '</button>'
+        : '';
       return '<div class="z-vault-card">' +
-        '<img src="' + item.img + '" alt="' + item.name + '">' +
-        '<div style="font-size:11.5px;font-weight:900;color:#FEF08A;">' + item.name + '</div>' +
-        '<div style="font-size:9.5px;color:#94A3B8;">' + item.rare + '</div>' +
-        '<button type="button" class="z-vault-btn ' + (isEq ? 'eq' : '') + '" onclick="window._zEquipSkin(\'' + item.id + '\')">' + (isEq ? 'Equipped ✓' : 'Equip Skin') + '</button>' +
+        '<img src="' + s.img + '" alt="' + s.name + '">' +
+        '<div style="font-size:11.5px;font-weight:900;color:#FEF08A;">' + s.name + '</div>' +
+        '<div style="font-size:9.5px;color:#BAE6FD;margin:2px 0;">' + status + '</div>' +
+        eqBtn + buyBtn +
       '</div>';
     }).join('');
   }
+
   window._zEquipSkin = function(id){
     try{ localStorage.setItem('zaylo_royal_equipped', id); }catch(e){}
     renderVault();
-    if (typeof toast === 'function') toast('✨ 3D Skin equipped!');
+    if (typeof toast === 'function') toast('✨ Skin equipped!');
+  };
+  window._zBuyVaultCoins = function(id){
+    var item = SHOP_ITEMS.find(function(x){ return x.id === id; });
+    if (!item) return;
+    if (getCoins() < item.priceCoins){
+      if (typeof toast === 'function') toast('⚠️ ' + item.priceCoins.toLocaleString() + ' coins chahiye!');
+      return;
+    }
+    try{
+      if (typeof addCoins === 'function') addCoins(-item.priceCoins);
+      if (typeof save === 'function') save();
+      if (typeof saveToCloud === 'function') saveToCloud(true);
+    }catch(e){}
+    grantVaultItem(item, true);
+    syncCoinsUI();
+    renderVault();
+    showReveal(item.name + ' Unlocked!', 'Permanent skin saved in your Vault!', item.img);
+  };
+  window._zBuyVaultQR = function(id){
+    var item = SHOP_ITEMS.find(function(x){ return x.id === id; });
+    if (!item) return;
+    document.getElementById('zRoyalArcadeModal').classList.remove('open');
+    if (typeof openZayloPayPage === 'function'){
+      openZayloPayPage(item.priceInr, 0, item.name + ' (Permanent Skin)');
+    } else if (typeof openRecharge === 'function'){
+      openRecharge();
+    }
   };
 
-  // TAB 4: LUXURY RIDE UPGRADE
   function renderRide(){
     var box = document.getElementById('zRideBox');
     if (!box) return;
@@ -21803,275 +21761,65 @@ body:not([data-screen="discoverScreen"]) #zMomentsSnowVid{
     RIDES.forEach(function(r){ if (lv >= r.lv) cur = r; });
     var pct = Math.min(100, Math.round((lv / 50) * 100));
     box.innerHTML = '<div style="padding:14px;border-radius:18px;background:linear-gradient(155deg,#1E293B,#0F172A);border:1.5px solid #FACC15;text-align:center;">' +
-      '<img src="' + cur.img + '" style="width:128px;height:128px;object-fit:cover;border-radius:18px;border:2px solid #FEF08A;box-shadow:0 0 26px rgba(250,204,21,.4);">' +
+      '<img src="' + cur.img + '" style="width:128px;height:128px;object-fit:cover;border-radius:18px;border:2px solid #FEF08A;">' +
       '<div style="font-family:Fredoka,sans-serif;font-size:18px;font-weight:700;color:#FEF08A;margin-top:8px;">' + cur.name + '</div>' +
       '<div style="font-size:11.5px;color:#CBD5E1;margin-top:2px;">Ride Level <b>' + lv + ' / 50</b></div>' +
       '<div class="z-ra-pity-track" style="margin:10px 0 12px;"><div class="z-ra-pity-fill" style="width:' + pct + '%"></div></div>' +
       '<button type="button" onclick="window._zUpgradeRide()" ' + (lv >= 50 ? 'disabled' : '') + ' style="width:100%;padding:11px;border:none;border-radius:12px;background:linear-gradient(135deg,#FACC15,#D97706);color:#451A03;font-size:13px;font-weight:900;cursor:pointer;">' +
         (lv >= 50 ? 'MAX LEVEL 👑' : 'Upgrade Ride (+1 Lv · 200 🪙)') +
       '</button>' +
-      '<button type="button" onclick="window._zPreviewRideEntry()" style="width:100%;margin-top:8px;padding:9px;border:1px solid rgba(56,189,248,.6);border-radius:12px;background:rgba(15,23,42,.9);color:#BAE6FD;font-size:12px;font-weight:800;cursor:pointer;">✨ Preview Grand Entry</button>' +
     '</div>';
   }
   window._zUpgradeRide = function(){
     var lv = getRideLv();
     if (lv >= 50) return;
-    if (getCoins() < 200){
-      if (typeof toast === 'function') toast('⚠️ Kam coins! 200 coins chahiye Ride upgrade ke liye.');
-      return;
-    }
-    try{
-      if (typeof addCoins === 'function') addCoins(-200);
-      if (typeof save === 'function') save();
-      if (typeof saveToCloud === 'function') saveToCloud(true);
-    }catch(e){}
-    lv++;
-    setRideLv(lv);
-    syncCoinsUI();
-    renderRide();
-    var unlocked = RIDES.find(function(r){ return r.lv === lv; });
-    if (unlocked){
-      addVaultItem({ id:'ride_' + unlocked.lv, name:unlocked.name, img:unlocked.img, type:'ride', rare:'LEGEND' });
-      showReveal(unlocked.name + ' Unlocked!', 'Reached Ride Level ' + lv + '!', unlocked.img);
-    } else if (typeof toast === 'function'){
-      toast('🏎️ Ride Upgraded to Level ' + lv + '!');
-    }
-  };
-  window._zPreviewRideEntry = function(){
-    var lv = getRideLv();
-    var cur = RIDES[0];
-    RIDES.forEach(function(r){ if (lv >= r.lv) cur = r; });
-    showReveal(cur.name + ' (Lv.' + lv + ')', 'Grand Room Entry Preview!', cur.img);
+    if (getCoins() < 200){ if (typeof toast === 'function') toast('⚠️ 200 coins chahiye!'); return; }
+    try{ if (typeof addCoins === 'function') addCoins(-200); if (typeof save === 'function') save(); if (typeof saveToCloud === 'function') saveToCloud(true); }catch(e){}
+    lv++; setRideLv(lv); syncCoinsUI(); renderRide();
+    var u = RIDES.find(function(r){ return r.lv === lv; });
+    if (u) showReveal(u.name + ' Unlocked!', 'Reached Ride Level ' + lv + '!', u.img);
   };
 
-  // Inject sleek shining banner on Home screen safely (zero existing layout disturbance)
   function injectHomeBanner(){
     if (document.getElementById('zArcadeHomeBanner')) return;
     var home = document.getElementById('homeScreen');
     if (!home) return;
-    var gamesGrid = document.getElementById('gameGrid') || home.querySelector('.games, .game-grid, #gamesGrid');
     var b = document.createElement('div');
     b.id = 'zArcadeHomeBanner';
     b.className = 'z-arcade-banner';
     b.onclick = window.openRoyalArcade;
     b.innerHTML =
       '<div style="display:flex;align-items:center;gap:10px;min-width:0;">' +
-        '<div class="z-ab-thumb"><img src="zframe-ice-wings.webp" alt="3D Royal Arcade"></div>' +
+        '<div class="z-ab-thumb"><img src="zframe-blue-phoenix.webp" alt="3D Royal Arcade"></div>' +
         '<div style="min-width:0;">' +
           '<div style="font-family:Fredoka,sans-serif;font-size:15px;font-weight:700;color:#FEF08A;">👑 3D Royal Arcade</div>' +
-          '<div style="font-size:10.5px;color:#E2E8F0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">3D Spin · Card Flip · Vault · Ride</div>' +
+          '<div style="font-size:10.5px;color:#E2E8F0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Combo Spin · 24h Trial · Vault · Ride</div>' +
         '</div>' +
       '</div>' +
       '<button type="button" class="z-ab-btn">Play ›</button>';
     var pkCard = null;
-    home.querySelectorAll('div, button, a').forEach(function(el){
-      if (!pkCard && el.textContent && el.textContent.indexOf('PK Battle Arena') !== -1 && el.offsetHeight > 40 && el.offsetHeight < 140){
+    home.querySelectorAll('button, .banner, div').forEach(function(el){
+      if (!pkCard && el.textContent && el.textContent.indexOf('PK Battle Arena') !== -1 && el.children.length >= 2 && el.children.length <= 5 && el.offsetHeight > 40 && el.offsetHeight < 140){
         pkCard = el;
       }
     });
-    if (pkCard && pkCard.parentNode){
-      pkCard.parentNode.insertBefore(b, pkCard);
-    } else if (gamesGrid && gamesGrid.parentNode){
-      gamesGrid.parentNode.insertBefore(b, gamesGrid);
-    } else {
-      var firstChild = home.children[1] || home.firstChild;
-      if (firstChild) home.insertBefore(b, firstChild);
+    if (pkCard && pkCard.parentNode) pkCard.parentNode.insertBefore(b, pkCard);
+    else {
+      var gamesGrid = document.getElementById('gameGrid');
+      if (gamesGrid && gamesGrid.parentNode) gamesGrid.parentNode.insertBefore(b, gamesGrid);
       else home.appendChild(b);
     }
   }
-  setTimeout(injectHomeBanner, 600);
+  setTimeout(injectHomeBanner, 500);
   setInterval(injectHomeBanner, 2500);
 })();
 </script>
 
 
-<style>
-/* V86: Real-Game Cinematic Makeover for ALL Home Games (Video Room 100% Untouched!) */
-#homeScreen #gameGrid .tile.z-pro-tile{
-  background:#090D16 !important;
-  border:1.5px solid rgba(250,204,21,.42) !important;
-  box-shadow:0 12px 28px rgba(2,6,23,.55), inset 0 1px 0 rgba(255,255,255,.22) !important;
-  position:relative !important;
-  overflow:hidden !important;
-  border-radius:18px !important;
-  min-height:132px !important;
-  display:flex !important;
-  flex-direction:column !important;
-  justify-content:flex-end !important;
-  align-items:flex-start !important;
-  text-align:left !important;
-  padding:13px 12px !important;
-  transition:transform .16s ease, box-shadow .16s ease !important;
-}
-#homeScreen #gameGrid .tile.z-pro-tile:active{
-  transform:scale(.96) !important;
-}
-#homeScreen #gameGrid .tile.z-pro-tile .tilebg{
-  opacity:.72 !important;
-  filter:contrast(1.12) saturate(1.15) !important;
-  background-size:cover !important;
-  background-position:center !important;
-}
-#homeScreen #gameGrid .tile.z-pro-tile .glow{
-  background:linear-gradient(180deg, rgba(2,6,23,.18) 0%, rgba(2,6,23,.68) 55%, rgba(2,6,23,.94) 100%) !important;
-  opacity:1 !important;
-}
-#homeScreen #gameGrid .tile.z-pro-tile .em{
-  display:none !important;
-}
-#homeScreen #gameGrid .tile.z-pro-tile::before,
-#homeScreen #gameGrid .tile.z-pro-tile::after{
-  display:none !important;
-}
-#homeScreen #gameGrid .tile.z-pro-tile h4{
-  position:relative;z-index:2;
-  font-family:'Fredoka',sans-serif !important;
-  font-size:15px !important;font-weight:700 !important;
-  color:#FFFFFF !important;margin:0 !important;
-  text-shadow:0 2px 8px rgba(0,0,0,.85) !important;
-}
-#homeScreen #gameGrid .tile.z-pro-tile p{
-  position:relative;z-index:2;
-  font-size:10px !important;font-weight:800 !important;
-  letter-spacing:.7px !important;color:#FDE047 !important;
-  margin:2px 0 0 !important;text-transform:uppercase !important;
-  text-shadow:0 1px 4px rgba(0,0,0,.9) !important;
-}
-.z-pro-badge{
-  position:absolute;top:9px;left:9px;z-index:3;
-  padding:3px 7px;border-radius:999px;
-  background:rgba(2,6,23,.78);
-  border:1px solid rgba(250,204,21,.65);
-  color:#FEF08A;font-size:9px;font-weight:900;letter-spacing:.6px;
-}
-.z-pro-play{
-  position:absolute;top:9px;right:9px;z-index:3;
-  padding:3px 8px;border-radius:999px;
-  background:linear-gradient(135deg,#FACC15,#D97706);
-  color:#451A03;font-size:9.5px;font-weight:900;
-  box-shadow:0 2px 8px rgba(245,158,11,.45);
-}
-
-/* Cinematic makeover for Featured Banners (Who's the Spy & Space Werewolf) */
-#homeScreen .banner.z-pro-banner{
-  border:1.5px solid rgba(250,204,21,.55) !important;
-  box-shadow:0 12px 30px rgba(2,6,23,.58), inset 0 1px 0 rgba(255,255,255,.22) !important;
-  background:#090D16 !important;
-}
-#homeScreen .banner.z-pro-banner .bgrad{
-  background:linear-gradient(95deg, rgba(2,6,23,.94) 10%, rgba(15,23,42,.78) 58%, rgba(2,6,23,.32) 100%) !important;
-}
-#homeScreen .banner.z-pro-banner .kicker{
-  color:#FACC15 !important;font-weight:900 !important;
-}
-#homeScreen .banner.z-pro-banner .go{
-  background:linear-gradient(135deg,#FEF08A,#F59E0B) !important;
-  color:#451A03 !important;font-weight:900 !important;
-  box-shadow:0 4px 14px rgba(245,158,11,.5) !important;
-}
-</style>
-
-<script>
-(function(){
-  // V86: Upgrade all game tiles EXCEPT Video Room (100% untouched!)
-  var PRO_META = {
-    ludo:   { img:'ztheme-money.webp',          name:'Ludo Pro Arena',  sub:'DICE · REAL STAKES', badge:'PRO ARENA' },
-    draw:   { img:'ztheme-cards.webp',          name:'Sketch Duel Pro', sub:'FAST GUESS · LVL',   badge:'LIVE DUEL' },
-    card:   { img:'ztheme-glam-tiger.webp',     name:'Royal Card Duel', sub:'HIGH STAKES · UNO',  badge:'VIP TABLE' },
-    mic:    { img:'ztheme-magenta-sea.webp',    name:'Live Mic Battle', sub:'STAGE · BUZZER',     badge:'CONCERT' },
-    surv:   { img:'ztheme-mist-bmw.webp',       name:'Vault Survival',  sub:'RISK · ESCAPE',      badge:'HARDCORE' },
-    alpaca: { img:'ztheme-pink-bmw.webp',       name:'Turbo Run Pro',   sub:'SPEED · REFLEX',     badge:'RACING' },
-    spy:    { img:'ztheme-shadow.webp',         name:'Spy Protocol',    sub:'WORD BLUFF · 4-8P',  badge:'TACTICAL' }
-  };
-
-  function upgradeGameCardsV86(){
-    // 1. Featured banners
-    var banners = document.querySelectorAll('#homeScreen .banner');
-    banners.forEach(function(b){
-      var oc = b.getAttribute('onclick') || '';
-      var bimg = b.querySelector('.bimg');
-      if (oc.indexOf("'spy'") !== -1){
-        b.classList.add('z-pro-banner');
-        if (bimg) bimg.style.backgroundImage = "url('ztheme-shadow.webp')";
-      } else if (oc.indexOf("'wolf'") !== -1){
-        b.classList.add('z-pro-banner');
-        if (bimg) bimg.style.backgroundImage = "url('ztheme-diamond-tiger.webp')";
-      }
-    });
-
-    // 2. Grid tiles (NEVER touch video!)
-    var tiles = document.querySelectorAll('#homeScreen #gameGrid .tile');
-    tiles.forEach(function(t){
-      var oc = t.getAttribute('onclick') || '';
-      var m = oc.match(/startGame\('([^']+)'\)/);
-      if (!m) return;
-      var gid = m[1];
-      if (gid === 'video') return; // Video Room 100% UNTOUCHED!
-      var meta = PRO_META[gid];
-      if (!meta || t.dataset.zPro === '1') return;
-      t.dataset.zPro = '1';
-      t.classList.add('z-pro-tile');
-      var bg = t.querySelector('.tilebg');
-      if (bg) bg.style.backgroundImage = "url('" + meta.img + "')";
-      var h4 = t.querySelector('h4');
-      if (h4) h4.textContent = meta.name;
-      var p = t.querySelector('p');
-      if (p) p.textContent = meta.sub;
-      if (!t.querySelector('.z-pro-badge')){
-        var bd = document.createElement('span');
-        bd.className = 'z-pro-badge';
-        bd.textContent = meta.badge;
-        t.appendChild(bd);
-      }
-      if (!t.querySelector('.z-pro-play')){
-        var pl = document.createElement('span');
-        pl.className = 'z-pro-play';
-        pl.textContent = 'PLAY ›';
-        t.appendChild(pl);
-      }
-    });
-  }
-
-  setTimeout(upgradeGameCardsV86, 400);
-  setInterval(upgradeGameCardsV86, 1500);
-})();
-</script>
 
 
-<style>
-/* V87: Cohesive Royal Blue Glass Theme (matching Video Room) + visible real thumbnails */
-#homeScreen #gameGrid .tile.z-pro-tile{
-  background:linear-gradient(145deg,#1E3A8A 0%,#1D4ED8 55%,#0284C7 100%) !important;
-  border:1.5px solid rgba(125,211,252,.72) !important;
-  box-shadow:0 10px 26px rgba(29,78,216,.38), inset 0 1px 0 rgba(255,255,255,.32) !important;
-}
-#homeScreen #gameGrid .tile.z-pro-tile .tilebg{
-  opacity:.58 !important;
-  filter:saturate(1.22) contrast(1.08) !important;
-}
-#homeScreen #gameGrid .tile.z-pro-tile .glow{
-  background:linear-gradient(180deg, rgba(14,165,233,.16) 0%, rgba(29,78,216,.58) 58%, rgba(15,23,42,.88) 100%) !important;
-}
-#homeScreen #gameGrid .tile.z-pro-tile p{
-  color:#BAE6FD !important;
-}
-.z-pro-badge{
-  background:rgba(15,23,42,.72) !important;
-  border-color:rgba(125,211,252,.7) !important;
-  color:#E0F2FE !important;
-}
-#homeScreen .banner.z-pro-banner{
-  background:linear-gradient(135deg,#1E3A8A 0%,#1D4ED8 58%,#0369A1 100%) !important;
-  border:1.5px solid rgba(125,211,252,.65) !important;
-  box-shadow:0 10px 26px rgba(29,78,216,.35), inset 0 1px 0 rgba(255,255,255,.28) !important;
-}
-#homeScreen .banner.z-pro-banner .bgrad{
-  background:linear-gradient(95deg, rgba(15,23,42,.86) 8%, rgba(30,64,175,.68) 58%, rgba(14,165,233,.28) 100%) !important;
-}
-#homeScreen .banner.z-pro-banner .kicker{
-  color:#BAE6FD !important;
-}
-</style>
+
+
 <script>
 (function(){
   // Ensure existing #zArcadeHomeBanner moves right above PK Battle Arena immediately
